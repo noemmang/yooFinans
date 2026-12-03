@@ -1,10 +1,13 @@
 @use '@angular/material' as mat;
 
-// Tema de Angular Material (M3): paleta azure, tipografía Roboto y densidad estándar
+// Tema de Angular Material (M3): paleta azure, fuente del sistema con respaldo sans-serif y densidad estándar
 html {
   @include mat.theme((
     color: mat.$azure-palette,
-    typography: Roboto,
+    typography: (
+      plain-family: 'system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+      brand-family: 'system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
+    ),
     density: 0
   ));
 }

@@ -1,3 +1,9 @@
+// Barra superior con los colores primarios del tema
+mat-toolbar {
+  --mat-toolbar-container-background-color: var(--mat-sys-primary);
+  --mat-toolbar-container-text-color: var(--mat-sys-on-primary);
+}
+
 main {
   max-width: 1100px;
   margin: 0 auto;
