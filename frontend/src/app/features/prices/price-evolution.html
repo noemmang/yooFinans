@@ -1,0 +1,43 @@
+<ng-container *transloco="let t">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>{{ t('prices.title') }}</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <mat-form-field>
+        <mat-label>{{ t('prices.instrument') }}</mat-label>
+        <mat-select [value]="selectedId()" (selectionChange)="selectedId.set($event.value)">
+          @for (instrument of instruments.value() ?? []; track instrument.id) {
+            <mat-option [value]="instrument.id">{{ instrument.ticker }} - {{ instrument.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+
+      @if (errorCode(); as code) {
+        <p class="error" role="alert">{{ t('errors.' + code) }}</p>
+      } @else if (last(); as last) {
+        <dl class="summary">
+          <div>
+            <dt>{{ t('prices.lastClose') }}</dt>
+            <dd>{{ last.closePrice | number: '1.2-2' }} {{ last.currency }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('prices.lastDate') }}</dt>
+            <dd>{{ last.date | date: 'mediumDate' }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('prices.sessions') }}</dt>
+            <dd>{{ prices.value()?.length }}</dd>
+          </div>
+        </dl>
+        <div echarts class="chart" [options]="chartOptions()"></div>
+      } @else if (!loading()) {
+        <p>{{ t('prices.empty') }}</p>
+      }
+    </mat-card-content>
+  </mat-card>
+</ng-container>

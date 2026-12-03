@@ -1,0 +1,17 @@
+{
+  "app": {
+    "title": "YooFinans"
+  },
+  "prices": {
+    "title": "Price evolution",
+    "instrument": "Instrument",
+    "lastClose": "Last close",
+    "lastDate": "Last close date",
+    "sessions": "Stored sessions",
+    "empty": "There are no stored prices for this instrument yet"
+  },
+  "errors": {
+    "INSTRUMENT_NOT_FOUND": "The instrument does not exist",
+    "UNKNOWN": "The data could not be loaded. Check that the backend is running"
+  }
+}
