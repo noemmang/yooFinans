@@ -66,6 +66,11 @@ public class MarketPriceEntity {
         this.validationStatus = price.validationStatus();
     }
 
+    // Convierte la fila en un precio de dominio
+    public MarketPrice toDomain() {
+        return new MarketPrice(instrumentId, priceDate, closePrice, currency, source, validationStatus);
+    }
+
     public LocalDate getPriceDate() { return priceDate; }
     public BigDecimal getClosePrice() { return closePrice; }
 }

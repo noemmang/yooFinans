@@ -29,6 +29,13 @@ class JpaMarketPriceRepository implements MarketPriceRepository {
         return closes;
     }
 
+    // Devuelve los precios del rango, ordenados por fecha
+    @Override
+    public List<MarketPrice> findByInstrumentIdBetween(Long instrumentId, LocalDate from, LocalDate to) {
+        return jpa.findByInstrumentIdAndPriceDateBetweenOrderByPriceDate(instrumentId, from, to).stream()
+                .map(MarketPriceEntity::toDomain).toList();
+    }
+
     // Inserta los precios en una sola transacción (saveAll de Spring Data ya lo es)
     @Override
     public void saveAll(List<MarketPrice> prices) {
