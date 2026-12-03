@@ -1,0 +1,11 @@
+# Perfil del Job de ingestión: mismo código que el backend, sin servidor web
+spring:
+  main:
+    web-application-type: none
+
+yoofinans:
+  marketdata:
+    alphavantage:
+      base-url: https://www.alphavantage.co
+      # Sin valor por defecto a propósito: si falta la clave, el Job no arranca
+      api-key: ${ALPHAVANTAGE_API_KEY}
