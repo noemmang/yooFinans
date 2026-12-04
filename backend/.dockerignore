@@ -1,0 +1,7 @@
+# Salida de compilaciones locales
+target/
+# Ficheros de IDE y del sistema
+.idea/
+.vscode/
+*.iml
+.gitattributes

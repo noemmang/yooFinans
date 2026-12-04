@@ -1,0 +1,56 @@
+# Publica la imagen del backend en ghcr.io y, si Azure está configurado, apunta el Job de ingestión a esa imagen
+name: Image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/image.yml"
+  workflow_dispatch:
+
+# Una publicación a la vez; no se cancela una que esté a medias
+concurrency:
+  group: image
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/noemmang/yoofinans-backend
+  AZURE_RESOURCE_GROUP: rg-yoofinans
+  AZURE_JOB: job-yoofinans-ingestion
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      # El token temporal del workflow basta para publicar en el registro del propio repositorio
+      - run: echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Cada imagen lleva el SHA del commit (trazable) y la última además lleva latest
+      - run: docker build -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:latest" backend
+      - run: docker push "$IMAGE:$GITHUB_SHA"
+      - run: docker push "$IMAGE:latest"
+
+  # Se salta mientras la variable de repositorio AZURE_CLIENT_ID no exista
+  deploy:
+    needs: image
+    if: ${{ vars.AZURE_CLIENT_ID != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      # Login sin contraseñas guardadas: Azure confía en el token OIDC que GitHub emite para este repositorio y rama
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - run: az extension add --name containerapp --upgrade --only-show-errors
+      # El Job usa la imagen con el SHA, no latest, para saber siempre qué versión corre
+      - run: az containerapp job update --name "$AZURE_JOB" --resource-group "$AZURE_RESOURCE_GROUP" --image "$IMAGE:$GITHUB_SHA"
