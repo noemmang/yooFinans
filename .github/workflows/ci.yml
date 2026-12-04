@@ -1,0 +1,66 @@
+# Integración continua: compila y pasa los tests del backend y del frontend en cada push a main y en cada pull request
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Si llega un commit nuevo a la misma rama, se cancela la ejecución anterior
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      # PostgreSQL desechable que necesita el test de arranque de Spring
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: yoofinans
+          POSTGRES_USER: yoofinans
+          POSTGRES_PASSWORD: ci_only_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U yoofinans -d yoofinans"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Contraseña de la base desechable de arriba; no es ningún secreto real
+      POSTGRES_PASSWORD: ci_only_password
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      # Se invoca con bash para no depender del permiso de ejecución de mvnw
+      - run: bash ./mvnw -B verify
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          # Angular 22.3 exige Node 24.15 o superior dentro de la 24
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx ng build
+      - run: npx ng test --no-watch
