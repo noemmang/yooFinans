@@ -1,0 +1,76 @@
+# Actualizaciones automáticas de dependencias: un aviso semanal por ecosistema, agrupado y con espera de 7 días
+version: 2
+updates:
+  # Backend (Java, Maven)
+  - package-ecosystem: "maven"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:00"
+      timezone: "Europe/Madrid"
+    # Se espera una semana tras cada publicación antes de proponerla
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore (deps)"
+    groups:
+      # Spring Boot y sus librerías gestionadas suben juntas
+      spring-boot:
+        patterns:
+          - "org.springframework.boot:*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # Frontend (Angular, npm)
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:00"
+      timezone: "Europe/Madrid"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore (deps)"
+    groups:
+      angular:
+        patterns:
+          - "@angular/*"
+          - "@angular-devkit/*"
+          - "@schematics/angular"
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # Los saltos de versión mayor de Angular se hacen con `ng update`, no con un pull request suelto
+      - dependency-name: "@angular/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@angular-devkit/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@schematics/angular"
+        update-types: ["version-update:semver-major"]
+      # Angular fija la versión de TypeScript que soporta
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  # PostgreSQL local (Docker Compose)
+  - package-ecosystem: "docker-compose"
+    directory: "/infra/docker"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:00"
+      timezone: "Europe/Madrid"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore (deps)"
+    ignore:
+      # Cambiar de versión mayor de PostgreSQL es una decisión propia, no automática
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]

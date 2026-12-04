@@ -6,8 +6,8 @@ spring:
   config:
     import: optional:file:../infra/docker/.env[.properties]
   datasource:
-    # Conexión a PostgreSQL; el puerto real de cada equipo lo da el .env, no el código
-    url: jdbc:postgresql://${POSTGRES_HOST:127.0.0.1}:${POSTGRES_PORT:5432}/${POSTGRES_DB:yoofinans}
+    # Conexión a PostgreSQL; host, puerto y modo SSL los da el .env o el entorno, no el código (Neon exige sslmode=require)
+    url: jdbc:postgresql://${POSTGRES_HOST:127.0.0.1}:${POSTGRES_PORT:5432}/${POSTGRES_DB:yoofinans}?sslmode=${POSTGRES_SSLMODE:prefer}
     username: ${POSTGRES_USER:yoofinans}
     # Sin valor por defecto a propósito: si falta la contraseña, la aplicación no arranca
     password: ${POSTGRES_PASSWORD}
