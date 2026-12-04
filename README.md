@@ -140,20 +140,26 @@ La aplicación trabaja con **precios diarios reales** de ETF UCITS. Los instrume
 - 🌎 iShares Core S&P 500 UCITS ETF (acumulación)
 - 🌐 iShares Core MSCI World UCITS ETF (acumulación)
 
-La fuente de precios está en evaluación. El acceso a los datos se hace a través de una capa de integración, de modo que el proveedor puede cambiarse sin tocar el motor de inversión. Los datos nunca se inventan: si faltan, se registra el hueco.
+La primera fuente de precios es **Alpha Vantage** (cierres diarios de Xetra en euros, con el histórico limitado que permite su plan gratuito). El acceso se hace a través de un puerto con adaptadores intercambiables, de modo que el proveedor puede cambiarse sin tocar el motor de inversión. Los datos nunca se inventan: si faltan, se registra el hueco.
 
 ## 🔌 API
 
-La API REST estará documentada con OpenAPI (Swagger UI) y protegida con JWT. Esta sección se completará cuando exista.
+API REST de solo lectura por ahora, con errores devueltos como código (`{"code": "..."}`) que el frontend traduce:
+
+| Método y ruta | Descripción |
+|---|---|
+| `GET /api/instruments` | Catálogo de instrumentos |
+| `GET /api/instruments/{id}` | Un instrumento (404 `INSTRUMENT_NOT_FOUND` si no existe) |
+| `GET /api/instruments/{id}/prices?from=&to=` | Cierres diarios ordenados por fecha, con rango opcional |
+| `GET /actuator/health` | Estado de la aplicación |
+
+La documentación con OpenAPI (Swagger UI) y la protección con JWT llegarán con la Fase 2.
 
 ## 🔄 CI/CD
 
-🚧 Previsto. Un workflow de GitHub Actions que, en cada pull request y en cada push a `main`:
-
-- 🔨 Compila el backend y el frontend.
-- 🧪 Ejecuta los tests, incluidos los de arquitectura.
-- 🐳 Construye la imagen de contenedor.
-- ☁️ Despliega en Azure desde `main`.
+- 🔨 **CI** (GitHub Actions): en cada push a `main` y en cada pull request compila y ejecuta los tests del backend (contra un PostgreSQL desechable) y del frontend.
+- 🤖 **Dependabot**: propone cada semana las actualizaciones de Maven, npm, Docker Compose y GitHub Actions; las de tipo patch y minor se fusionan solas si la CI está en verde.
+- 🚧 Previsto: construir la imagen de contenedor y desplegar en Azure desde `main`.
 
 ## ☁️ Despliegue en Azure
 
@@ -174,8 +180,8 @@ Se aceptan arranques en frío del backend a cambio de mantener el gasto muy bajo
 
 | Fase | Contenido | Estado |
 |---|---|---|
-| 0 | Repositorio y estructura base | 🟡 En curso |
-| 1 | Datos de mercado y actualización diaria | ⬜ Pendiente |
+| 0 | Repositorio y estructura base | ✅ Hecha |
+| 1 | Datos de mercado y actualización diaria | 🟡 En curso: catálogo, ingestión de precios, API de consulta y gráfico listos; falta la ejecución diaria programada |
 | 2 | Usuarios y carteras | ⬜ Pendiente |
 | 3 | Compras y ventas | ⬜ Pendiente |
 | 4 | Dashboard y análisis | ⬜ Pendiente |
@@ -192,7 +198,6 @@ yoofinans/
 ├── backend/     API Spring Boot
 ├── frontend/    aplicación Angular
 ├── infra/       Docker y notas de Azure
-├── docs/        documentación
 └── .github/     workflows de GitHub Actions
 ```
 
