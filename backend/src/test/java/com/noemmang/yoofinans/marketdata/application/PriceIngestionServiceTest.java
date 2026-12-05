@@ -1,6 +1,7 @@
 package com.noemmang.yoofinans.marketdata.application;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -25,7 +26,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-// Reglas de la ingestión: solo fechas nuevas, marca de sospechoso y aislamiento de fallos
+// Reglas de la ingestión: solo fechas nuevas, marca de sospechoso, precios no positivos, sin sobrescribir y aislamiento de fallos
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class PriceIngestionServiceTest {
@@ -39,14 +40,20 @@ class PriceIngestionServiceTest {
 
     @BeforeEach
     void setUp() {
-        instrument = mock(Instrument.class);
-        when(instrument.getId()).thenReturn(1L);
-        when(instrument.getTicker()).thenReturn("SXR8");
-        when(instrument.getExchangeMic()).thenReturn("XETR");
-        when(instrument.getCurrency()).thenReturn("EUR");
+        instrument = mockInstrument(1L, "SXR8");
         when(instrumentRepository.findAll()).thenReturn(List.of(instrument));
         when(priceProvider.sourceName()).thenReturn("TEST");
         service = new PriceIngestionService(instrumentRepository, priceProvider, marketPriceRepository);
+    }
+
+    // Crea un instrumento simulado de Xetra en euros con ese id y ticker
+    private Instrument mockInstrument(Long id, String ticker) {
+        Instrument mocked = mock(Instrument.class);
+        when(mocked.getId()).thenReturn(id);
+        when(mocked.getTicker()).thenReturn(ticker);
+        when(mocked.getExchangeMic()).thenReturn("XETR");
+        when(mocked.getCurrency()).thenReturn("EUR");
+        return mocked;
     }
 
     @Test
@@ -90,5 +97,54 @@ class PriceIngestionServiceTest {
 
         assertEquals(1, failures);
         verify(marketPriceRepository, never()).saveAll(any());
+    }
+
+    @Test
+    void discardsNonPositivePrices() {
+        LocalDate valid = LocalDate.of(2026, 12, 3);
+        when(priceProvider.fetchDailyCloses("SXR8", "XETR")).thenReturn(List.of(
+                new DailyClose(LocalDate.of(2026, 12, 1), BigDecimal.ZERO),
+                new DailyClose(LocalDate.of(2026, 12, 2), new BigDecimal("-5")),
+                new DailyClose(valid, new BigDecimal("100"))));
+        when(marketPriceRepository.findClosesByInstrumentId(1L)).thenReturn(Map.of());
+
+        service.ingestAll();
+
+        ArgumentCaptor<List<MarketPrice>> saved = ArgumentCaptor.forClass(List.class);
+        verify(marketPriceRepository).saveAll(saved.capture());
+        assertEquals(1, saved.getValue().size());
+        assertEquals(valid, saved.getValue().get(0).priceDate());
+    }
+
+    @Test
+    void doesNotOverwriteStoredPriceWhenSourceCorrectsIt() {
+        LocalDate day = LocalDate.of(2026, 12, 1);
+        when(priceProvider.fetchDailyCloses("SXR8", "XETR")).thenReturn(List.of(
+                new DailyClose(day, new BigDecimal("101.00"))));
+        when(marketPriceRepository.findClosesByInstrumentId(1L)).thenReturn(Map.of(day, new BigDecimal("100.00")));
+
+        service.ingestAll();
+
+        ArgumentCaptor<List<MarketPrice>> saved = ArgumentCaptor.forClass(List.class);
+        verify(marketPriceRepository).saveAll(saved.capture());
+        assertTrue(saved.getValue().isEmpty());
+    }
+
+    @Test
+    void failureOfOneInstrumentDoesNotStopTheOthers() {
+        Instrument second = mockInstrument(2L, "EUNL");
+        LocalDate day = LocalDate.of(2026, 12, 1);
+        when(instrumentRepository.findAll()).thenReturn(List.of(instrument, second));
+        when(priceProvider.fetchDailyCloses("SXR8", "XETR")).thenThrow(new IllegalStateException("sin datos"));
+        when(priceProvider.fetchDailyCloses("EUNL", "XETR")).thenReturn(List.of(
+                new DailyClose(day, new BigDecimal("120"))));
+        when(marketPriceRepository.findClosesByInstrumentId(2L)).thenReturn(Map.of());
+
+        int failures = service.ingestAll();
+
+        ArgumentCaptor<List<MarketPrice>> saved = ArgumentCaptor.forClass(List.class);
+        verify(marketPriceRepository).saveAll(saved.capture());
+        assertEquals(1, failures);
+        assertEquals(2L, saved.getValue().get(0).instrumentId());
     }
 }
