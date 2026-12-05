@@ -157,20 +157,22 @@ La documentación con OpenAPI (Swagger UI) y la protección con JWT llegarán co
 
 ## 🔄 CI/CD
 
-- 🔨 **CI** (GitHub Actions): en cada push a `main` y en cada pull request compila y ejecuta los tests del backend (contra un PostgreSQL desechable) y del frontend.
-- 🤖 **Dependabot**: propone cada semana las actualizaciones de Maven, npm, Docker Compose y GitHub Actions; las de tipo patch y minor se fusionan solas si la CI está en verde.
-- 🚧 Previsto: construir la imagen de contenedor y desplegar en Azure desde `main`.
+- 🔨 **CI** (GitHub Actions): en cada push a `main` y en cada pull request compila y ejecuta los tests del backend (con PostgreSQL real en un contenedor desechable, mediante Testcontainers) y del frontend.
+- 🐳 **Imagen**: cuando cambia `backend/`, un workflow construye la imagen Docker del backend y la publica en GitHub Container Registry.
+- 🚀 **Despliegue**: el mismo workflow apunta el Job de ingestión de Azure a la nueva imagen, con un acceso sin contraseñas guardadas (OIDC).
+- 🤖 **Dependabot**: propone cada semana las actualizaciones de Maven, npm, Docker, Docker Compose y GitHub Actions; las de tipo patch y minor se fusionan solas si la CI está en verde.
 
 ## ☁️ Despliegue en Azure
 
-🚧 Previsto. El objetivo es un coste mensual de unos 10 € como máximo, con escalado a cero:
+El objetivo es un coste mensual de unos 10 € como máximo, con escalado a cero:
 
-| Componente | Servicio |
-|---|---|
-| Backend | Azure Container Apps (puede bajar a cero réplicas) |
-| Actualización diaria de precios | Azure Container Apps Jobs |
-| Frontend | Azure Static Web Apps |
-| Base de datos | Neon (Frankfurt) |
+| Componente | Servicio | Estado |
+|---|---|---|
+| Actualización diaria de precios | Azure Container Apps Jobs (cada día laborable a las 18:30 UTC) | ✅ Desplegado |
+| Base de datos | Neon (Frankfurt) | ✅ En uso |
+| Imágenes de contenedor | GitHub Container Registry | ✅ En uso |
+| Backend | Azure Container Apps (puede bajar a cero réplicas) | 🚧 Previsto |
+| Frontend | Azure Static Web Apps | 🚧 Previsto |
 
 Se aceptan arranques en frío del backend a cambio de mantener el gasto muy bajo.
 
@@ -181,7 +183,7 @@ Se aceptan arranques en frío del backend a cambio de mantener el gasto muy bajo
 | Fase | Contenido | Estado |
 |---|---|---|
 | 0 | Repositorio y estructura base | ✅ Hecha |
-| 1 | Datos de mercado y actualización diaria | 🟡 En curso: catálogo, ingestión de precios, API de consulta y gráfico listos; falta la ejecución diaria programada |
+| 1 | Datos de mercado y actualización diaria | 🟡 En curso: catálogo, ingestión, API de consulta, gráfico y Job diario desplegado en Azure; falta verificar su primera ejecución programada |
 | 2 | Usuarios y carteras | ⬜ Pendiente |
 | 3 | Compras y ventas | ⬜ Pendiente |
 | 4 | Dashboard y análisis | ⬜ Pendiente |
