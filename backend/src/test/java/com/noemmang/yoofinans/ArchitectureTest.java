@@ -13,6 +13,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 
 // Reglas de la arquitectura hexagonal: domain no depende de nada externo, application solo de domain y los adaptadores de application
 class ArchitectureTest {
@@ -56,12 +58,12 @@ class ArchitectureTest {
                 .check(classes);
     }
 
-    // Excepción consciente: los casos de uso solo pueden usar estas tres anotaciones de Spring
+        // Excepción consciente: los casos de uso solo pueden usar estas anotaciones de Spring y los tipos internos de @Transactional
     @Test
     void applicationUsesOnlyAllowedSpringAnnotations() {
         DescribedPredicate<JavaClass> notAllowedSpring = JavaClass.Predicates.resideInAPackage("org.springframework..")
                 .and(DescribedPredicate.not(JavaClass.Predicates.belongToAnyOf(Service.class, Transactional.class,
-                        Profile.class)));
+                        Profile.class, Isolation.class, Propagation.class)));
 
         noClasses().that().resideInAPackage("..application..")
                 .should().dependOnClassesThat(notAllowedSpring)
