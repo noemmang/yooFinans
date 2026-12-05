@@ -17,24 +17,6 @@ concurrency:
 jobs:
   backend:
     runs-on: ubuntu-latest
-    services:
-      # PostgreSQL desechable que necesita el test de arranque de Spring
-      postgres:
-        image: postgres:18-alpine
-        env:
-          POSTGRES_DB: yoofinans
-          POSTGRES_USER: yoofinans
-          POSTGRES_PASSWORD: ci_only_password
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U yoofinans -d yoofinans"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      # Contraseña de la base desechable de arriba; no es ningún secreto real
-      POSTGRES_PASSWORD: ci_only_password
     defaults:
       run:
         working-directory: backend
@@ -45,6 +27,7 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
+      # Los tests de integración arrancan su propio PostgreSQL con Testcontainers (Docker ya viene en el runner)
       # Se invoca con bash para no depender del permiso de ejecución de mvnw
       - run: bash ./mvnw -B verify
 
