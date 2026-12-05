@@ -1,4 +1,4 @@
-# Integración continua: compila y pasa los tests del backend y del frontend en cada push a main y en cada pull request
+# Integración continua: tests del backend y del frontend en cada push a main y en cada pull request; si pasan en main, publica la imagen y despliega
 name: CI
 
 on:
@@ -9,10 +9,10 @@ on:
 permissions:
   contents: read
 
-# Si llega un commit nuevo a la misma rama, se cancela la ejecución anterior
+# En ramas y pull requests un commit nuevo cancela la ejecución anterior; en main no, para no cortar un despliegue a medias
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   backend:
@@ -47,3 +47,13 @@ jobs:
       - run: npm ci
       - run: npx ng build
       - run: npx ng test --no-watch
+
+  # Solo en push a main y solo si backend y frontend han pasado; los permisos deben cubrir los de image.yml
+  image:
+    needs: [backend, frontend]
+    if: ${{ github.event_name == 'push' }}
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: ./.github/workflows/image.yml

@@ -1,12 +1,9 @@
 # Publica la imagen del backend en ghcr.io y, si Azure está configurado, apunta el Job de ingestión a esa imagen
+# Lo llama ci.yml tras pasar los tests; el lanzamiento manual se salta la CI a propósito
 name: Image
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "backend/**"
-      - ".github/workflows/image.yml"
+  workflow_call:
   workflow_dispatch:
 
 # Una publicación a la vez; no se cancela una que esté a medias
