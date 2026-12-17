@@ -24,3 +24,10 @@ management:
       exposure:
         # Solo se expone el estado de salud
         include: health
+
+yoofinans:
+  security:
+    # Clave para firmar los tokens (mínimo 32 caracteres); sin valor por defecto a propósito
+    jwt-secret: ${JWT_SECRET}
+    # Duración del token de acceso
+    access-token-minutes: 15
