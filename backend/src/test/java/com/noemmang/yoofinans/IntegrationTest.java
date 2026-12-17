@@ -8,10 +8,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 
 // Test de integración con servidor real en puerto aleatorio y PostgreSQL en contenedor
-// La contraseña es un valor de relleno: la conexión real la pone el contenedor
+// La contraseña de la base de datos y la clave JWT son valores de relleno: la conexión real la pone el contenedor
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "POSTGRES_PASSWORD=unused-in-tests")
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+        "POSTGRES_PASSWORD=unused-in-tests", "JWT_SECRET=test-only-secret-with-more-than-32-characters" })
 @Import(TestcontainersConfiguration.class)
 public @interface IntegrationTest {
 }
