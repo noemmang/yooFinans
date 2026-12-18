@@ -31,3 +31,5 @@ yoofinans:
     jwt-secret: ${JWT_SECRET}
     # Duración del token de acceso
     access-token-minutes: 15
+    # Duración del refresh token
+    refresh-token-days: 14
