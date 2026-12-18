@@ -1,6 +1,7 @@
 package com.noemmang.yoofinans.identity.adapter.in;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.noemmang.yoofinans.IntegrationTest;
@@ -14,12 +15,11 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
 
-// API de autenticación contra el servidor real: registro, login, token, rutas públicas y protegidas
+// API de autenticación contra el servidor real: registro, login, renovación, cierre de sesión, rutas públicas y protegidas
 @IntegrationTest
 class AuthApiIntegrationTest {
 
     private static final String PASSWORD = "secret-pass";
-    private static final Pattern TOKEN = Pattern.compile("\"accessToken\":\"([^\"]+)\"");
 
     @Value("${local.server.port}") int port;
 
@@ -45,13 +45,24 @@ class AuthApiIntegrationTest {
         return "{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}";
     }
 
-    // Hace login y devuelve el valor del token de la respuesta
-    private String loginAndGetToken(String email) throws Exception {
-        HttpResponse<String> response = send("POST", "/api/auth/login", credentials(email, PASSWORD), null);
-        assertEquals(200, response.statusCode());
-        Matcher matcher = TOKEN.matcher(response.body());
+    private static String refreshBody(String refreshToken) {
+        return "{\"refreshToken\":\"" + refreshToken + "\"}";
+    }
+
+    // Extrae el valor de un campo de texto de una respuesta JSON
+    private static String field(String body, String name) {
+        Matcher matcher = Pattern.compile("\"" + name + "\":\"([^\"]+)\"").matcher(body);
         assertTrue(matcher.find());
         return matcher.group(1);
+    }
+
+    // Registra un usuario nuevo, hace login y devuelve el cuerpo de la respuesta con los dos tokens
+    private String registerAndLogin() throws Exception {
+        String email = uniqueEmail();
+        send("POST", "/api/auth/register", credentials(email, PASSWORD), null);
+        HttpResponse<String> response = send("POST", "/api/auth/login", credentials(email, PASSWORD), null);
+        assertEquals(200, response.statusCode());
+        return response.body();
     }
 
     @Test
@@ -93,12 +104,20 @@ class AuthApiIntegrationTest {
     }
 
     @Test
+    void loginReturnsAccessAndRefreshTokens() throws Exception {
+        String body = registerAndLogin();
+
+        assertNotEquals(field(body, "accessToken"), field(body, "refreshToken"));
+        assertEquals("Bearer", field(body, "tokenType"));
+    }
+
+    @Test
     void logsInAndReadsOwnProfileWithTheToken() throws Exception {
         String email = uniqueEmail();
         send("POST", "/api/auth/register", credentials(email, PASSWORD), null);
+        String body = send("POST", "/api/auth/login", credentials(email, PASSWORD), null).body();
 
-        String token = loginAndGetToken(email);
-        HttpResponse<String> me = send("GET", "/api/users/me", null, token);
+        HttpResponse<String> me = send("GET", "/api/users/me", null, field(body, "accessToken"));
 
         assertEquals(200, me.statusCode());
         assertTrue(me.body().contains("\"email\":\"" + email + "\""));
@@ -116,6 +135,66 @@ class AuthApiIntegrationTest {
         assertEquals("{\"code\":\"INVALID_CREDENTIALS\"}", wrongPassword.body());
         assertEquals(401, unknownEmail.statusCode());
         assertEquals("{\"code\":\"INVALID_CREDENTIALS\"}", unknownEmail.body());
+    }
+
+    @Test
+    void refreshRotatesTheTokenAndTheNewAccessTokenWorks() throws Exception {
+        String oldRefresh = field(registerAndLogin(), "refreshToken");
+
+        HttpResponse<String> refreshed = send("POST", "/api/auth/refresh", refreshBody(oldRefresh), null);
+
+        assertEquals(200, refreshed.statusCode());
+        assertNotEquals(oldRefresh, field(refreshed.body(), "refreshToken"));
+        assertEquals(200, send("GET", "/api/users/me", null, field(refreshed.body(), "accessToken")).statusCode());
+    }
+
+    @Test
+    void reusingARotatedTokenRevokesTheWholeSession() throws Exception {
+        String oldRefresh = field(registerAndLogin(), "refreshToken");
+        String newRefresh = field(send("POST", "/api/auth/refresh", refreshBody(oldRefresh), null).body(), "refreshToken");
+
+        HttpResponse<String> reuse = send("POST", "/api/auth/refresh", refreshBody(oldRefresh), null);
+        HttpResponse<String> newTokenAfterReuse = send("POST", "/api/auth/refresh", refreshBody(newRefresh), null);
+
+        assertEquals(401, reuse.statusCode());
+        assertEquals("{\"code\":\"INVALID_REFRESH_TOKEN\"}", reuse.body());
+        assertEquals(401, newTokenAfterReuse.statusCode());
+        assertEquals("{\"code\":\"INVALID_REFRESH_TOKEN\"}", newTokenAfterReuse.body());
+    }
+
+    @Test
+    void logoutRevokesTheRefreshToken() throws Exception {
+        String refresh = field(registerAndLogin(), "refreshToken");
+
+        HttpResponse<String> logout = send("POST", "/api/auth/logout", refreshBody(refresh), null);
+        HttpResponse<String> refreshAfterLogout = send("POST", "/api/auth/refresh", refreshBody(refresh), null);
+
+        assertEquals(204, logout.statusCode());
+        assertEquals(401, refreshAfterLogout.statusCode());
+        assertEquals("{\"code\":\"INVALID_REFRESH_TOKEN\"}", refreshAfterLogout.body());
+    }
+
+    @Test
+    void logoutWithUnknownTokenStillReturnsNoContent() throws Exception {
+        HttpResponse<String> response = send("POST", "/api/auth/logout", refreshBody("unknown-token"), null);
+
+        assertEquals(204, response.statusCode());
+    }
+
+    @Test
+    void refreshRejectsUnknownToken() throws Exception {
+        HttpResponse<String> response = send("POST", "/api/auth/refresh", refreshBody("unknown-token"), null);
+
+        assertEquals(401, response.statusCode());
+        assertEquals("{\"code\":\"INVALID_REFRESH_TOKEN\"}", response.body());
+    }
+
+    @Test
+    void refreshRejectsBlankTokenWithValidationCode() throws Exception {
+        HttpResponse<String> response = send("POST", "/api/auth/refresh", refreshBody(""), null);
+
+        assertEquals(400, response.statusCode());
+        assertEquals("{\"code\":\"VALIDATION_ERROR\"}", response.body());
     }
 
     @Test

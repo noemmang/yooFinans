@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 
 import com.noemmang.yoofinans.identity.domain.EmailAlreadyRegisteredException;
 import com.noemmang.yoofinans.identity.domain.InvalidCredentialsException;
+import com.noemmang.yoofinans.identity.domain.InvalidRefreshTokenException;
 import com.noemmang.yoofinans.identity.domain.PasswordTooLongException;
 import com.noemmang.yoofinans.identity.domain.User;
 import java.time.Instant;
@@ -23,7 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-// Reglas de registro y login: correo normalizado, contraseña solo hasheada, límite de 72 bytes y errores sin distinguir causa
+// Reglas de registro, login, renovación y cierre de sesión: correo normalizado, contraseña solo hasheada, límite de 72 bytes y errores sin distinguir causa
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class AuthenticationServiceTest {
@@ -35,12 +36,13 @@ class AuthenticationServiceTest {
     @Mock UserRepository userRepository;
     @Mock PasswordHasher passwordHasher;
     @Mock AccessTokenIssuer accessTokenIssuer;
+    @Mock RefreshTokenService refreshTokenService;
 
     private AuthenticationService service;
 
     @BeforeEach
     void setUp() {
-        service = new AuthenticationService(userRepository, passwordHasher, accessTokenIssuer);
+        service = new AuthenticationService(userRepository, passwordHasher, accessTokenIssuer, refreshTokenService);
     }
 
     @Test
@@ -72,14 +74,18 @@ class AuthenticationServiceTest {
     }
 
     @Test
-    void issuesTokenForValidCredentials() {
+    void issuesAccessAndRefreshTokensForValidCredentials() {
         User user = new User(1L, "ana@example.com", "HASHED", Instant.now());
-        AccessToken token = new AccessToken("jwt", 900);
+        AccessToken accessToken = new AccessToken("jwt", 900);
         when(userRepository.findByEmail("ana@example.com")).thenReturn(Optional.of(user));
         when(passwordHasher.matches(PASSWORD, "HASHED")).thenReturn(true);
-        when(accessTokenIssuer.issue(user)).thenReturn(token);
+        when(accessTokenIssuer.issue(user)).thenReturn(accessToken);
+        when(refreshTokenService.issueFor(1L)).thenReturn("refresh-raw");
 
-        assertSame(token, service.login(" Ana@Example.com", PASSWORD));
+        AuthTokens tokens = service.login(" Ana@Example.com", PASSWORD);
+
+        assertSame(accessToken, tokens.accessToken());
+        assertEquals("refresh-raw", tokens.refreshToken());
     }
 
     @Test
@@ -88,6 +94,7 @@ class AuthenticationServiceTest {
 
         assertThrows(InvalidCredentialsException.class, () -> service.login("ana@example.com", PASSWORD));
         verify(accessTokenIssuer, never()).issue(any());
+        verify(refreshTokenService, never()).issueFor(any());
     }
 
     @Test
@@ -98,6 +105,7 @@ class AuthenticationServiceTest {
 
         assertThrows(InvalidCredentialsException.class, () -> service.login("ana@example.com", "other-pass"));
         verify(accessTokenIssuer, never()).issue(any());
+        verify(refreshTokenService, never()).issueFor(any());
     }
 
     @Test
@@ -107,5 +115,45 @@ class AuthenticationServiceTest {
 
         assertThrows(InvalidCredentialsException.class, () -> service.login("ana@example.com", TOO_LONG_IN_BYTES));
         verify(passwordHasher, never()).matches(any(), any());
+    }
+
+    @Test
+    void refreshSpendsTheOldTokenAndIssuesANewPair() {
+        User user = new User(1L, "ana@example.com", "HASHED", Instant.now());
+        AccessToken accessToken = new AccessToken("jwt", 900);
+        when(refreshTokenService.consume("old-raw")).thenReturn(1L);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(accessTokenIssuer.issue(user)).thenReturn(accessToken);
+        when(refreshTokenService.issueFor(1L)).thenReturn("new-raw");
+
+        AuthTokens tokens = service.refresh("old-raw");
+
+        assertSame(accessToken, tokens.accessToken());
+        assertEquals("new-raw", tokens.refreshToken());
+    }
+
+    @Test
+    void refreshIssuesNothingWhenTheTokenIsInvalid() {
+        when(refreshTokenService.consume("bad-raw")).thenThrow(new InvalidRefreshTokenException());
+
+        assertThrows(InvalidRefreshTokenException.class, () -> service.refresh("bad-raw"));
+        verify(accessTokenIssuer, never()).issue(any());
+        verify(refreshTokenService, never()).issueFor(any());
+    }
+
+    @Test
+    void refreshRejectsTokenWhoseUserNoLongerExists() {
+        when(refreshTokenService.consume("old-raw")).thenReturn(1L);
+        when(userRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThrows(InvalidRefreshTokenException.class, () -> service.refresh("old-raw"));
+        verify(refreshTokenService, never()).issueFor(any());
+    }
+
+    @Test
+    void logoutRevokesTheRefreshToken() {
+        service.logout("raw");
+
+        verify(refreshTokenService).revoke("raw");
     }
 }
