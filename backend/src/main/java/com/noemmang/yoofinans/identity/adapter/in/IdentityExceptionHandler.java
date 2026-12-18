@@ -2,6 +2,7 @@ package com.noemmang.yoofinans.identity.adapter.in;
 
 import com.noemmang.yoofinans.identity.domain.EmailAlreadyRegisteredException;
 import com.noemmang.yoofinans.identity.domain.InvalidCredentialsException;
+import com.noemmang.yoofinans.identity.domain.InvalidRefreshTokenException;
 import com.noemmang.yoofinans.identity.domain.PasswordTooLongException;
 import com.noemmang.yoofinans.identity.domain.UserNotFoundException;
 import com.noemmang.yoofinans.shared.ErrorResponse;
@@ -24,6 +25,12 @@ public class IdentityExceptionHandler {
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<ErrorResponse> handleInvalidCredentials() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("INVALID_CREDENTIALS"));
+    }
+
+    // Refresh token no válido (desconocido, caducado, ya usado): 401 con código INVALID_REFRESH_TOKEN
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidRefreshToken() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("INVALID_REFRESH_TOKEN"));
     }
 
     // Contraseña demasiado larga en bytes: 400 con código PASSWORD_TOO_LONG

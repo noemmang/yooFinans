@@ -1,12 +1,13 @@
 package com.noemmang.yoofinans.identity.adapter.in;
 
-import com.noemmang.yoofinans.identity.application.AccessToken;
+import com.noemmang.yoofinans.identity.application.AuthTokens;
 
-// Respuesta del login: el token, su tipo y los segundos que dura
-public record TokenResponse(String accessToken, String tokenType, long expiresInSeconds) {
+// Respuesta de login y refresh: access token, refresh token, tipo y segundos que dura el access token
+public record TokenResponse(String accessToken, String refreshToken, String tokenType, long expiresInSeconds) {
 
-    // Convierte el token emitido en su respuesta
-    static TokenResponse from(AccessToken token) {
-        return new TokenResponse(token.value(), "Bearer", token.expiresInSeconds());
+    // Convierte el par de tokens emitido en su respuesta
+    static TokenResponse from(AuthTokens tokens) {
+        return new TokenResponse(tokens.accessToken().value(), tokens.refreshToken(), "Bearer",
+                tokens.accessToken().expiresInSeconds());
     }
 }

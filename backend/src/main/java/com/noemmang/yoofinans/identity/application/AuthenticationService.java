@@ -2,6 +2,7 @@ package com.noemmang.yoofinans.identity.application;
 
 import com.noemmang.yoofinans.identity.domain.EmailAlreadyRegisteredException;
 import com.noemmang.yoofinans.identity.domain.InvalidCredentialsException;
+import com.noemmang.yoofinans.identity.domain.InvalidRefreshTokenException;
 import com.noemmang.yoofinans.identity.domain.PasswordTooLongException;
 import com.noemmang.yoofinans.identity.domain.User;
 import java.nio.charset.StandardCharsets;
@@ -9,7 +10,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// Casos de uso de registro y login; no existe en el Job de ingestión, que no tiene API ni clave de firma
+// Casos de uso de registro, login, renovación y cierre de sesión; no existe en el Job de ingestión, que no tiene API ni clave de firma
 @Service
 @Profile("!ingestion")
 public class AuthenticationService {
@@ -20,12 +21,14 @@ public class AuthenticationService {
     private final UserRepository userRepository;
     private final PasswordHasher passwordHasher;
     private final AccessTokenIssuer accessTokenIssuer;
+    private final RefreshTokenService refreshTokenService;
 
     public AuthenticationService(UserRepository userRepository, PasswordHasher passwordHasher,
-                                 AccessTokenIssuer accessTokenIssuer) {
+                                 AccessTokenIssuer accessTokenIssuer, RefreshTokenService refreshTokenService) {
         this.userRepository = userRepository;
         this.passwordHasher = passwordHasher;
         this.accessTokenIssuer = accessTokenIssuer;
+        this.refreshTokenService = refreshTokenService;
     }
 
     // Registra un usuario con el correo normalizado y la contraseña hasheada; lanza si la contraseña es demasiado larga o el correo ya existe
@@ -41,15 +44,34 @@ public class AuthenticationService {
         return userRepository.save(new User(null, normalizedEmail, passwordHasher.hash(rawPassword), null));
     }
 
-    // Comprueba correo y contraseña y devuelve un token de acceso; lanza InvalidCredentialsException si no coinciden
-    @Transactional(readOnly = true)
-    public AccessToken login(String email, String rawPassword) {
+    // Comprueba correo y contraseña y devuelve access y refresh token; lanza InvalidCredentialsException si no coinciden
+    @Transactional
+    public AuthTokens login(String email, String rawPassword) {
         User user = userRepository.findByEmail(User.normalizeEmail(email))
                 .orElseThrow(InvalidCredentialsException::new);
         if (isTooLong(rawPassword) || !passwordHasher.matches(rawPassword, user.passwordHash())) {
             throw new InvalidCredentialsException();
         }
-        return accessTokenIssuer.issue(user);
+        return issueTokens(user);
+    }
+
+    // Cambia un refresh token por un par nuevo (el viejo queda revocado); sin rollback para que la revocación por reutilización se conserve
+    @Transactional(noRollbackFor = InvalidRefreshTokenException.class)
+    public AuthTokens refresh(String rawRefreshToken) {
+        Long userId = refreshTokenService.consume(rawRefreshToken);
+        User user = userRepository.findById(userId).orElseThrow(InvalidRefreshTokenException::new);
+        return issueTokens(user);
+    }
+
+    // Cierra la sesión revocando el refresh token; si no existe no hace nada
+    @Transactional
+    public void logout(String rawRefreshToken) {
+        refreshTokenService.revoke(rawRefreshToken);
+    }
+
+    // Emite el access token y un refresh token nuevo para el usuario
+    private AuthTokens issueTokens(User user) {
+        return new AuthTokens(accessTokenIssuer.issue(user), refreshTokenService.issueFor(user.id()));
     }
 
     // Indica si la contraseña, en bytes UTF-8, supera el máximo del hash
