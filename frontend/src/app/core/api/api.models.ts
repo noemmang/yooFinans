@@ -27,3 +27,33 @@ export interface Price {
 export interface ApiError {
   code: string;
 }
+
+// Respuesta de POST /api/auth/login y /api/auth/refresh
+export interface TokenResponse {
+  accessToken: string;
+  refreshToken: string;
+  tokenType: string;
+  expiresInSeconds: number;
+}
+
+// Usuario autenticado tal como lo devuelve GET /api/users/me y POST /api/auth/register
+export interface User {
+  id: number;
+  email: string;
+}
+
+// Cartera tal como la devuelve /api/portfolios (los importes se muestran como number, los cálculos son del backend)
+export interface Portfolio {
+  id: number;
+  name: string;
+  currency: string;
+  initialCash: number;
+  cashBalance: number;
+  createdAt: string;
+}
+
+// Cuerpo de POST /api/portfolios
+export interface CreatePortfolioRequest {
+  name: string;
+  initialCash: number;
+}
