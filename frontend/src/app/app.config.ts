@@ -1,13 +1,24 @@
 import { registerLocaleData } from '@angular/common';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import localeEs from '@angular/common/locales/es';
-import { ApplicationConfig, LOCALE_ID, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  ApplicationConfig,
+  LOCALE_ID,
+  inject,
+  isDevMode,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { provideTransloco } from '@jsverse/transloco';
 import { LineChart } from 'echarts/charts';
 import { DataZoomComponent, GridComponent, TooltipComponent } from 'echarts/components';
 import * as echarts from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
 import { provideEchartsCore } from 'ngx-echarts';
+import { routes } from './app.routes';
+import { authInterceptor } from './core/auth/auth.interceptor';
+import { AuthService } from './core/auth/auth.service';
 import { TranslocoHttpLoader } from './transloco-loader';
 
 // Formato de números y fechas en español
@@ -19,7 +30,10 @@ echarts.use([LineChart, GridComponent, TooltipComponent, DataZoomComponent, Canv
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(),
+    provideRouter(routes),
+    provideHttpClient(withInterceptors([authInterceptor])),
+    // Antes de pintar la primera pantalla intenta recuperar la sesión con el refresh token guardado
+    provideAppInitializer(() => inject(AuthService).restoreSession()),
     provideEchartsCore({ echarts }),
     provideTransloco({
       config: {

@@ -1,0 +1,79 @@
+<ng-container *transloco="let t">
+  <h1>{{ t('portfolios.title') }}</h1>
+
+  <mat-card class="create">
+    <mat-card-header>
+      <mat-card-title>{{ t('portfolios.create.title') }}</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="create()" novalidate>
+        <mat-form-field>
+          <mat-label>{{ t('portfolios.create.name') }}</mat-label>
+          <input matInput formControlName="name" autocomplete="off" />
+          @if (form.controls.name.hasError('required') || form.controls.name.hasError('pattern')) {
+            <mat-error>{{ t('validation.required') }}</mat-error>
+          } @else if (form.controls.name.hasError('maxlength')) {
+            <mat-error>{{ t('validation.maxLength', { max: 50 }) }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>{{ t('portfolios.create.initialCash') }}</mat-label>
+          <input matInput type="number" step="0.01" inputmode="decimal" formControlName="initialCash" />
+          <mat-hint>{{ t('portfolios.create.initialCashHint') }}</mat-hint>
+          @if (form.controls.initialCash.hasError('required')) {
+            <mat-error>{{ t('validation.required') }}</mat-error>
+          } @else if (form.controls.initialCash.hasError('min')) {
+            <mat-error>{{ t('portfolios.create.errorMin') }}</mat-error>
+          } @else if (form.controls.initialCash.hasError('max')) {
+            <mat-error>{{ t('portfolios.create.errorMax') }}</mat-error>
+          } @else if (form.controls.initialCash.hasError('pattern')) {
+            <mat-error>{{ t('portfolios.create.errorDecimals') }}</mat-error>
+          }
+        </mat-form-field>
+
+        @if (createErrorCode(); as code) {
+          <p class="error" role="alert">{{ t('errors.' + code) }}</p>
+        }
+
+        @if (saving()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+
+        <button mat-flat-button type="submit" [disabled]="saving()">{{ t('portfolios.create.submit') }}</button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  @if (portfolios.isLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (loadErrorCode(); as code) {
+    <p class="error" role="alert">{{ t('errors.' + code) }}</p>
+  } @else if (portfolios.value(); as list) {
+    @if (list.length === 0) {
+      <p>{{ t('portfolios.empty') }}</p>
+    } @else {
+      <div class="portfolios">
+        @for (portfolio of list; track portfolio.id) {
+          <mat-card>
+            <mat-card-header>
+              <mat-card-title>{{ portfolio.name }}</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <dl>
+                <dt>{{ t('portfolios.balance') }}</dt>
+                <dd class="balance">
+                  {{ portfolio.cashBalance | currency: portfolio.currency : 'symbol' : '1.2-2' : language.current() }}
+                </dd>
+                <dt>{{ t('portfolios.initialCash') }}</dt>
+                <dd>{{ portfolio.initialCash | currency: portfolio.currency : 'symbol' : '1.2-2' : language.current() }}</dd>
+              </dl>
+            </mat-card-content>
+          </mat-card>
+        }
+      </div>
+    }
+  }
+</ng-container>

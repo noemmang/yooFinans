@@ -2,6 +2,42 @@
   "app": {
     "title": "YooFinans"
   },
+  "nav": {
+    "prices": "Prices",
+    "portfolios": "Portfolios",
+    "login": "Log in",
+    "logout": "Log out",
+    "language": "Change language"
+  },
+  "auth": {
+    "loginTitle": "Log in",
+    "registerTitle": "Create account",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters",
+    "loginSubmit": "Log in",
+    "registerSubmit": "Create account",
+    "noAccount": "Don't have an account?",
+    "goRegister": "Create one",
+    "haveAccount": "Already have an account?",
+    "goLogin": "Log in"
+  },
+  "portfolios": {
+    "title": "My portfolios",
+    "empty": "You don't have any portfolios yet. Create the first one.",
+    "balance": "Available cash",
+    "initialCash": "Initial cash",
+    "create": {
+      "title": "New portfolio",
+      "name": "Name",
+      "initialCash": "Initial cash (EUR)",
+      "initialCashHint": "Between 0.01 and 10,000,000, with up to 2 decimals",
+      "submit": "Create portfolio",
+      "errorMin": "The minimum amount is 0.01",
+      "errorMax": "The maximum amount is 10,000,000",
+      "errorDecimals": "At most 2 decimals"
+    }
+  },
   "prices": {
     "title": "Price evolution",
     "instrument": "Instrument",
@@ -10,8 +46,26 @@
     "sessions": "Stored sessions",
     "empty": "There are no stored prices for this instrument yet"
   },
+  "validation": {
+    "required": "Required field",
+    "email": "Enter a valid email",
+    "minLength": "At least {{min}} characters",
+    "maxLength": "At most {{max}} characters"
+  },
   "errors": {
     "INSTRUMENT_NOT_FOUND": "The instrument does not exist",
+    "EMAIL_ALREADY_REGISTERED": "That email is already registered",
+    "INVALID_CREDENTIALS": "Incorrect email or password",
+    "INVALID_REFRESH_TOKEN": "Your session has expired. Log in again",
+    "PASSWORD_TOO_LONG": "The password is too long (maximum 72 bytes)",
+    "USER_NOT_FOUND": "The user does not exist",
+    "VALIDATION_ERROR": "Check the data you entered",
+    "INVALID_REQUEST": "The request is not valid",
+    "UNAUTHORIZED": "You need to log in",
+    "FORBIDDEN": "You are not allowed to do this",
+    "PORTFOLIO_NOT_FOUND": "The portfolio does not exist",
+    "PORTFOLIO_NAME_ALREADY_USED": "You already have a portfolio with that name",
+    "PORTFOLIO_LIMIT_REACHED": "You have reached the maximum of 10 portfolios",
     "UNKNOWN": "The data could not be loaded. Check that the backend is running"
   }
 }

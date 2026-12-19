@@ -1,11 +1,37 @@
-// Barra superior con los colores primarios del tema
+// Barra superior con los colores de superficie del tema (así el cambio a tema oscuro no obliga a tocarla)
 mat-toolbar {
-  --mat-toolbar-container-background-color: var(--mat-sys-primary);
-  --mat-toolbar-container-text-color: var(--mat-sys-on-primary);
+  gap: 8px;
+}
+
+.brand {
+  color: var(--mat-sys-primary);
+  font: var(--mat-sys-title-large);
+  text-decoration: none;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+// El correo solo se muestra desde tamaño tableta para que la barra no desborde en móvil
+.email {
+  display: none;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-large);
 }
 
 main {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 16px;
+}
+
+@media (min-width: 600px) {
+  .email {
+    display: inline;
+  }
+
+  main {
+    padding: 24px;
+  }
 }

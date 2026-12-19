@@ -2,6 +2,42 @@
   "app": {
     "title": "YooFinans"
   },
+  "nav": {
+    "prices": "Precios",
+    "portfolios": "Carteras",
+    "login": "Iniciar sesión",
+    "logout": "Cerrar sesión",
+    "language": "Cambiar idioma"
+  },
+  "auth": {
+    "loginTitle": "Iniciar sesión",
+    "registerTitle": "Crear cuenta",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "passwordHint": "Mínimo 8 caracteres",
+    "loginSubmit": "Entrar",
+    "registerSubmit": "Crear cuenta",
+    "noAccount": "¿No tienes cuenta?",
+    "goRegister": "Crea una",
+    "haveAccount": "¿Ya tienes cuenta?",
+    "goLogin": "Inicia sesión"
+  },
+  "portfolios": {
+    "title": "Mis carteras",
+    "empty": "Todavía no tienes carteras. Crea la primera.",
+    "balance": "Saldo disponible",
+    "initialCash": "Saldo inicial",
+    "create": {
+      "title": "Nueva cartera",
+      "name": "Nombre",
+      "initialCash": "Saldo inicial (EUR)",
+      "initialCashHint": "Entre 0,01 y 10.000.000, con hasta 2 decimales",
+      "submit": "Crear cartera",
+      "errorMin": "El saldo mínimo es 0,01",
+      "errorMax": "El saldo máximo es 10.000.000",
+      "errorDecimals": "Como máximo 2 decimales"
+    }
+  },
   "prices": {
     "title": "Evolución de precios",
     "instrument": "Instrumento",
@@ -10,8 +46,26 @@
     "sessions": "Sesiones almacenadas",
     "empty": "Todavía no hay precios guardados para este instrumento"
   },
+  "validation": {
+    "required": "Campo obligatorio",
+    "email": "Introduce un correo válido",
+    "minLength": "Mínimo {{min}} caracteres",
+    "maxLength": "Máximo {{max}} caracteres"
+  },
   "errors": {
     "INSTRUMENT_NOT_FOUND": "El instrumento no existe",
+    "EMAIL_ALREADY_REGISTERED": "Ese correo ya está registrado",
+    "INVALID_CREDENTIALS": "Correo o contraseña incorrectos",
+    "INVALID_REFRESH_TOKEN": "La sesión ha caducado. Inicia sesión de nuevo",
+    "PASSWORD_TOO_LONG": "La contraseña es demasiado larga (máximo 72 bytes)",
+    "USER_NOT_FOUND": "El usuario no existe",
+    "VALIDATION_ERROR": "Revisa los datos introducidos",
+    "INVALID_REQUEST": "La petición no es válida",
+    "UNAUTHORIZED": "Necesitas iniciar sesión",
+    "FORBIDDEN": "No tienes permiso para hacer esto",
+    "PORTFOLIO_NOT_FOUND": "La cartera no existe",
+    "PORTFOLIO_NAME_ALREADY_USED": "Ya tienes una cartera con ese nombre",
+    "PORTFOLIO_LIMIT_REACHED": "Has alcanzado el máximo de 10 carteras",
     "UNKNOWN": "No se han podido cargar los datos. Comprueba que el backend está en marcha"
   }
 }
