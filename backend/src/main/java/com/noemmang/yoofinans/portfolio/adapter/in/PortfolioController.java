@@ -1,0 +1,51 @@
+package com.noemmang.yoofinans.portfolio.adapter.in;
+
+import com.noemmang.yoofinans.portfolio.application.PortfolioService;
+import jakarta.validation.Valid;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+// API REST de carteras; el usuario sale siempre del token, nunca de la petición
+@RestController
+@RequestMapping("/api/portfolios")
+public class PortfolioController {
+
+    private final PortfolioService portfolioService;
+
+    public PortfolioController(PortfolioService portfolioService) {
+        this.portfolioService = portfolioService;
+    }
+
+    // POST /api/portfolios: crea una cartera del usuario y devuelve 201; 409 si el nombre está en uso o se llegó al límite
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public PortfolioResponse create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody CreatePortfolioRequest request) {
+        return PortfolioResponse.from(portfolioService.create(userId(jwt), request.name(), request.initialCash()));
+    }
+
+    // GET /api/portfolios: carteras del usuario
+    @GetMapping
+    public List<PortfolioResponse> list(@AuthenticationPrincipal Jwt jwt) {
+        return portfolioService.listFor(userId(jwt)).stream().map(PortfolioResponse::from).toList();
+    }
+
+    // GET /api/portfolios/{id}: una cartera del usuario; 404 si no existe o es de otro
+    @GetMapping("/{id}")
+    public PortfolioResponse get(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        return PortfolioResponse.from(portfolioService.getFor(userId(jwt), id));
+    }
+
+    // Id del usuario autenticado: está en el sub del JWT
+    private static Long userId(Jwt jwt) {
+        return Long.valueOf(jwt.getSubject());
+    }
+}
