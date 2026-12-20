@@ -1,15 +1,70 @@
 @use '@angular/material' as mat;
 
-// Tema de Angular Material (M3): paleta azure, fuente del sistema con respaldo sans-serif y densidad estándar
+// Familia tipográfica del sistema con respaldo sans-serif
+$font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+// Escribe un token tipográfico entero (el compuesto y sus partes) para poder cambiar su tamaño por tamaño de pantalla
+@mixin type-token($name, $size, $line-height) {
+  --mat-sys-#{$name}: 400 #{$size} / #{$line-height} #{$font-family};
+  --mat-sys-#{$name}-size: #{$size};
+  --mat-sys-#{$name}-line-height: #{$line-height};
+}
+
+// Tema de Angular Material (M3) como base; debajo se sustituyen los colores por la paleta de la marca
 html {
   @include mat.theme((
-    color: mat.$azure-palette,
+    color: mat.$orange-palette,
     typography: (
       plain-family: 'system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
       brand-family: 'system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
     ),
     density: 0
   ));
+
+  // Paleta 60 / 30 / 10 y tema oscuro fijo: tostado de base (60), ámbar como color de acción (30) y coral como sello (10)
+  color-scheme: dark;
+  --mat-sys-background: #21140d;
+  --mat-sys-on-background: #fff8ec;
+  --mat-sys-surface: #21140d;
+  --mat-sys-on-surface: #fff8ec;
+  --mat-sys-surface-variant: #4a3128;
+  --mat-sys-on-surface-variant: #cdb9aa;
+  --mat-sys-surface-dim: #1a100a;
+  --mat-sys-surface-bright: #4a3128;
+  --mat-sys-surface-container-lowest: #1a100a;
+  --mat-sys-surface-container-low: #3b241a;
+  --mat-sys-surface-container: #422a1f;
+  --mat-sys-surface-container-high: #4a3128;
+  --mat-sys-surface-container-highest: #523930;
+  --mat-sys-surface-tint: #efa459;
+  --mat-sys-outline: #9a8274;
+  --mat-sys-outline-variant: #5a4236;
+  --mat-sys-primary: #efa459;
+  --mat-sys-on-primary: #2a1810;
+  --mat-sys-primary-container: #5e3a1c;
+  --mat-sys-on-primary-container: #ffddb8;
+  --mat-sys-secondary: #e0c0a0;
+  --mat-sys-on-secondary: #2e1d12;
+  --mat-sys-secondary-container: #5a4034;
+  --mat-sys-on-secondary-container: #f5dcc6;
+  --mat-sys-tertiary: #ff5236;
+  --mat-sys-on-tertiary: #2a0c06;
+  --mat-sys-tertiary-container: #6a2214;
+  --mat-sys-on-tertiary-container: #ffdad3;
+  --mat-sys-inverse-surface: #f2e0d0;
+  --mat-sys-inverse-on-surface: #3b241a;
+  --mat-sys-inverse-primary: #8a5100;
+  --mat-sys-shadow: #000000;
+  --mat-sys-scrim: #000000;
+}
+
+// En móvil los títulos bajan un escalón para que no se vean desproporcionados en pantallas estrechas
+@media (max-width: 599.98px) {
+  html {
+    @include type-token(headline-medium, 1.5rem, 2rem);
+    @include type-token(headline-small, 1.25rem, 1.75rem);
+    @include type-token(title-large, 1.125rem, 1.5rem);
+  }
 }
 
 body {
