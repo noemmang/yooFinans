@@ -90,7 +90,7 @@ El dominio no depende de Spring ni de JPA. Las reglas de dependencia entre capas
 
 ### ⚙️ Backend
 - ☕ Java 25 (LTS)
-- 🌱 Spring Boot 4.1
+- 🌱 Spring Boot 4.2
 - 📦 Maven
 - 🗄️ Spring Data JPA / Hibernate
 - 🔀 Flyway (migraciones de base de datos)
@@ -140,25 +140,34 @@ La aplicación trabaja con **precios diarios reales** de ETF UCITS. Los instrume
 - 🌎 iShares Core S&P 500 UCITS ETF (acumulación)
 - 🌐 iShares Core MSCI World UCITS ETF (acumulación)
 
-La primera fuente de precios es **Alpha Vantage** (cierres diarios de Xetra en euros, con el histórico limitado que permite su plan gratuito). El acceso se hace a través de un puerto con adaptadores intercambiables, de modo que el proveedor puede cambiarse sin tocar el motor de inversión. Los datos nunca se inventan: si faltan, se registra el hueco.
+La primera fuente de precios es **Alpha Vantage** (cierres diarios de Xetra en euros, con el histórico limitado que permite su plan gratuito). El acceso se hace a través de un puerto con adaptadores intercambiables, de modo que el proveedor puede cambiarse sin tocar el motor de inversión. Los datos nunca se inventan: si faltan, se registra el hueco. Si la fuente corrige un cierre ya guardado, la corrección pasa a ser el precio vigente y el anterior se conserva, nunca se sobrescribe en silencio.
 
 ## 🔌 API
 
-API REST de solo lectura por ahora, con errores devueltos como código (`{"code": "..."}`) que el frontend traduce:
+API REST con errores devueltos como código (`{"code": "..."}`) que el frontend traduce. Las rutas marcadas con 🔒 exigen la cabecera `Authorization: Bearer <access token>`.
 
 | Método y ruta | Descripción |
 |---|---|
+| `POST /api/auth/register` | Crea una cuenta con correo y contraseña |
+| `POST /api/auth/login` | Devuelve un access token (15 minutos) y un refresh token |
+| `POST /api/auth/refresh` | Cambia un refresh token por un par nuevo; los tokens se rotan en cada uso |
+| `POST /api/auth/logout` | Revoca el refresh token |
+| `GET /api/users/me` 🔒 | Perfil del usuario autenticado |
+| `PUT /api/users/me/profile` 🔒 | Nombre de usuario y foto de perfil |
+| `POST /api/portfolios` 🔒 | Crea una cartera con su saldo inicial |
+| `GET /api/portfolios` 🔒 | Carteras del usuario |
+| `GET /api/portfolios/{id}` 🔒 | Una cartera propia (404 si no existe o es de otro usuario) |
 | `GET /api/instruments` | Catálogo de instrumentos |
 | `GET /api/instruments/{id}` | Un instrumento (404 `INSTRUMENT_NOT_FOUND` si no existe) |
-| `GET /api/instruments/{id}/prices?from=&to=` | Cierres diarios ordenados por fecha, con rango opcional |
+| `GET /api/instruments/{id}/prices?from=&to=` | Cierres diarios vigentes ordenados por fecha, con rango opcional |
 | `GET /actuator/health` | Estado de la aplicación |
 
-La documentación con OpenAPI (Swagger UI) y la protección con JWT llegarán con la Fase 2.
+La documentación con OpenAPI (Swagger UI) está pendiente.
 
 ## 🔄 CI/CD
 
 - 🔨 **CI** (GitHub Actions): en cada push a `main` y en cada pull request compila y ejecuta los tests del backend (con PostgreSQL real en un contenedor desechable, mediante Testcontainers) y del frontend.
-- 🐳 **Imagen**: cuando cambia `backend/`, un workflow construye la imagen Docker del backend y la publica en GitHub Container Registry.
+- 🐳 **Imagen**: cuando la CI pasa en `main`, un workflow construye la imagen Docker del backend y la publica en GitHub Container Registry.
 - 🚀 **Despliegue**: el mismo workflow apunta el Job de ingestión de Azure a la nueva imagen, con un acceso sin contraseñas guardadas (OIDC).
 - 🤖 **Dependabot**: propone cada semana las actualizaciones de Maven, npm, Docker, Docker Compose y GitHub Actions; las de tipo patch y minor se fusionan solas si la CI está en verde.
 
@@ -183,8 +192,8 @@ Se aceptan arranques en frío del backend a cambio de mantener el gasto muy bajo
 | Fase | Contenido | Estado |
 |---|---|---|
 | 0 | Repositorio y estructura base | ✅ Hecha |
-| 1 | Datos de mercado y actualización diaria | 🟡 En curso: catálogo, ingestión, API de consulta, gráfico y Job diario desplegado en Azure; falta verificar su primera ejecución programada |
-| 2 | Usuarios y carteras | ⬜ Pendiente |
+| 1 | Datos de mercado y actualización diaria | ✅ Hecha: catálogo, ingestión, API de consulta, gráfico y Job diario en Azure |
+| 2 | Usuarios y carteras | ✅ Hecha: registro, login con JWT y refresh token, perfil, carteras con saldo y su frontend |
 | 3 | Compras y ventas | ⬜ Pendiente |
 | 4 | Dashboard y análisis | ⬜ Pendiente |
 | 5 | Planes periódicos y simulaciones | ⬜ Pendiente |
