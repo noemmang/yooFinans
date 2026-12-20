@@ -17,7 +17,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
-// Caso de uso de ingestión: descarga los cierres de cada instrumento y guarda solo los de fechas nuevas
+// Caso de uso de ingestión: descarga los cierres de cada instrumento, guarda los de fechas nuevas y registra las correcciones de la fuente
 // Solo con el perfil ingestion, igual que la fuente de precios de la que depende
 @Service
 @Profile("ingestion")
@@ -53,13 +53,14 @@ public class PriceIngestionService {
         return failures;
     }
 
-    // Descarga la serie de un instrumento y guarda solo las fechas que aún no tiene; no sobrescribe nada
+    // Descarga la serie de un instrumento: guarda las fechas nuevas y, si la fuente ha cambiado un cierre ya guardado, lo guarda como vigente conservando el anterior
     private void ingest(Instrument instrument) {
         List<DailyClose> closes = priceProvider.fetchDailyCloses(instrument.getTicker(), instrument.getExchangeMic())
                 .stream().sorted(Comparator.comparing(DailyClose::date)).toList();
         Map<LocalDate, BigDecimal> stored = marketPriceRepository.findClosesByInstrumentId(instrument.getId());
 
         List<MarketPrice> newPrices = new ArrayList<>();
+        List<MarketPrice> corrections = new ArrayList<>();
         DailyClose previous = null;
         for (DailyClose close : closes) {
             if (close.closePrice().signum() <= 0) {
@@ -67,18 +68,21 @@ public class PriceIngestionService {
                 continue;
             }
             BigDecimal storedClose = stored.get(close.date());
+            MarketPrice price = new MarketPrice(instrument.getId(), close.date(), close.closePrice(),
+                    instrument.getCurrency(), priceProvider.sourceName(), statusOf(previous, close));
             if (storedClose == null) {
-                newPrices.add(new MarketPrice(instrument.getId(), close.date(), close.closePrice(),
-                        instrument.getCurrency(), priceProvider.sourceName(), statusOf(previous, close)));
+                newPrices.add(price);
             } else if (storedClose.compareTo(close.closePrice()) != 0) {
-                // La fuente ha cambiado un dato ya guardado: se avisa y se conserva el original
                 log.warn("La fuente corrige {} del {}: guardado {}, ahora {}", instrument.getTicker(), close.date(),
                         storedClose, close.closePrice());
+                corrections.add(price);
             }
             previous = close;
         }
         marketPriceRepository.saveAll(newPrices);
-        log.info("{}: {} precios recibidos, {} nuevos", instrument.getTicker(), closes.size(), newPrices.size());
+        marketPriceRepository.saveCorrections(corrections);
+        log.info("{}: {} precios recibidos, {} nuevos, {} corregidos", instrument.getTicker(), closes.size(),
+                newPrices.size(), corrections.size());
     }
 
     // Marca SUSPECT si el cierre se aleja más del umbral respecto al día anterior de la serie

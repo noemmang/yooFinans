@@ -52,6 +52,10 @@ public class MarketPriceEntity {
     @Column(name = "downloaded_at", nullable = false, updatable = false)
     private Instant downloadedAt;
 
+    // Fecha en que una corrección de la fuente sustituyó este precio; null mientras sea el vigente
+    @Column(name = "superseded_at")
+    private Instant supersededAt;
+
     // Constructor sin argumentos que exige JPA
     protected MarketPriceEntity() {
     }
