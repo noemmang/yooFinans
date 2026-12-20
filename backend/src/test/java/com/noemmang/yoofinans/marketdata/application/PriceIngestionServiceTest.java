@@ -26,7 +26,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-// Reglas de la ingestión: solo fechas nuevas, marca de sospechoso, precios no positivos, sin sobrescribir y aislamiento de fallos
+// Reglas de la ingestión: fechas nuevas, marca de sospechoso, precios no positivos, correcciones de la fuente sin sobrescribir y aislamiento de fallos
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class PriceIngestionServiceTest {
@@ -97,6 +97,7 @@ class PriceIngestionServiceTest {
 
         assertEquals(1, failures);
         verify(marketPriceRepository, never()).saveAll(any());
+        verify(marketPriceRepository, never()).saveCorrections(any());
     }
 
     @Test
@@ -117,7 +118,7 @@ class PriceIngestionServiceTest {
     }
 
     @Test
-    void doesNotOverwriteStoredPriceWhenSourceCorrectsIt() {
+    void savesACorrectionAsACorrectionInsteadOfANewDate() {
         LocalDate day = LocalDate.of(2026, 12, 1);
         when(priceProvider.fetchDailyCloses("SXR8", "XETR")).thenReturn(List.of(
                 new DailyClose(day, new BigDecimal("101.00"))));
@@ -126,8 +127,48 @@ class PriceIngestionServiceTest {
         service.ingestAll();
 
         ArgumentCaptor<List<MarketPrice>> saved = ArgumentCaptor.forClass(List.class);
+        ArgumentCaptor<List<MarketPrice>> corrections = ArgumentCaptor.forClass(List.class);
         verify(marketPriceRepository).saveAll(saved.capture());
+        verify(marketPriceRepository).saveCorrections(corrections.capture());
         assertTrue(saved.getValue().isEmpty());
+        assertEquals(1, corrections.getValue().size());
+        assertEquals(day, corrections.getValue().get(0).priceDate());
+        assertEquals(0, new BigDecimal("101.00").compareTo(corrections.getValue().get(0).closePrice()));
+        assertEquals("TEST", corrections.getValue().get(0).source());
+    }
+
+    @Test
+    void ignoresAStoredPriceWhenTheSourceSendsTheSameValue() {
+        LocalDate day = LocalDate.of(2026, 12, 1);
+        when(priceProvider.fetchDailyCloses("SXR8", "XETR")).thenReturn(List.of(
+                new DailyClose(day, new BigDecimal("100.000"))));
+        when(marketPriceRepository.findClosesByInstrumentId(1L)).thenReturn(Map.of(day, new BigDecimal("100.00")));
+
+        service.ingestAll();
+
+        ArgumentCaptor<List<MarketPrice>> saved = ArgumentCaptor.forClass(List.class);
+        ArgumentCaptor<List<MarketPrice>> corrections = ArgumentCaptor.forClass(List.class);
+        verify(marketPriceRepository).saveAll(saved.capture());
+        verify(marketPriceRepository).saveCorrections(corrections.capture());
+        assertTrue(saved.getValue().isEmpty());
+        assertTrue(corrections.getValue().isEmpty());
+    }
+
+    @Test
+    void marksACorrectionSuspectWhenItJumpsMoreThanTwentyPercentFromThePreviousDay() {
+        LocalDate day1 = LocalDate.of(2026, 12, 1);
+        LocalDate day2 = LocalDate.of(2026, 12, 2);
+        when(priceProvider.fetchDailyCloses("SXR8", "XETR")).thenReturn(List.of(
+                new DailyClose(day1, new BigDecimal("100")), new DailyClose(day2, new BigDecimal("130"))));
+        when(marketPriceRepository.findClosesByInstrumentId(1L)).thenReturn(Map.of(
+                day1, new BigDecimal("100"), day2, new BigDecimal("101")));
+
+        service.ingestAll();
+
+        ArgumentCaptor<List<MarketPrice>> corrections = ArgumentCaptor.forClass(List.class);
+        verify(marketPriceRepository).saveCorrections(corrections.capture());
+        assertEquals(1, corrections.getValue().size());
+        assertEquals(ValidationStatus.SUSPECT, corrections.getValue().get(0).validationStatus());
     }
 
     @Test
