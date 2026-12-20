@@ -1,10 +1,13 @@
 package com.noemmang.yoofinans.identity.adapter.in;
 
 import com.noemmang.yoofinans.identity.domain.EmailAlreadyRegisteredException;
+import com.noemmang.yoofinans.identity.domain.InvalidAvatarException;
 import com.noemmang.yoofinans.identity.domain.InvalidCredentialsException;
 import com.noemmang.yoofinans.identity.domain.InvalidRefreshTokenException;
+import com.noemmang.yoofinans.identity.domain.InvalidUsernameException;
 import com.noemmang.yoofinans.identity.domain.PasswordTooLongException;
 import com.noemmang.yoofinans.identity.domain.UserNotFoundException;
+import com.noemmang.yoofinans.identity.domain.UsernameAlreadyUsedException;
 import com.noemmang.yoofinans.shared.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -43,5 +46,23 @@ public class IdentityExceptionHandler {
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleUserNotFound() {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse("USER_NOT_FOUND"));
+    }
+
+    // Nombre de usuario con formato no válido: 400 con código INVALID_USERNAME
+    @ExceptionHandler(InvalidUsernameException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidUsername() {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse("INVALID_USERNAME"));
+    }
+
+    // Foto que no es un JPEG en base64 válido: 400 con código INVALID_AVATAR
+    @ExceptionHandler(InvalidAvatarException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidAvatar() {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse("INVALID_AVATAR"));
+    }
+
+    // Nombre de usuario de otra persona: 409 con código USERNAME_ALREADY_USED
+    @ExceptionHandler(UsernameAlreadyUsedException.class)
+    public ResponseEntity<ErrorResponse> handleUsernameAlreadyUsed() {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse("USERNAME_ALREADY_USED"));
     }
 }

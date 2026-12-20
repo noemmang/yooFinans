@@ -1,6 +1,7 @@
 package com.noemmang.yoofinans.identity.adapter.out;
 
 import com.noemmang.yoofinans.identity.domain.User;
+import com.noemmang.yoofinans.identity.domain.UserProfile;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -25,6 +26,14 @@ public class UserEntity {
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
+    // Nombre de usuario opcional; la base lo impone único sin distinguir mayúsculas
+    @Column(name = "username", length = 30)
+    private String username;
+
+    // Foto opcional: JPEG pequeño como data URL en base64 (sin almacenamiento de ficheros)
+    @Column(name = "avatar", length = 30000)
+    private String avatar;
+
     // Fecha de alta: la rellena Hibernate al insertar y no cambia nunca
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -34,7 +43,7 @@ public class UserEntity {
     protected UserEntity() {
     }
 
-    // Crea la entidad a partir de un usuario de dominio
+    // Crea la entidad a partir de un usuario de dominio (sin perfil: se rellena después)
     public UserEntity(User user) {
         this.email = user.email();
         this.passwordHash = user.passwordHash();
@@ -43,5 +52,16 @@ public class UserEntity {
     // Convierte la fila en un usuario de dominio
     public User toDomain() {
         return new User(id, email, passwordHash, createdAt);
+    }
+
+    // Convierte la fila en el perfil de dominio
+    public UserProfile toProfile() {
+        return new UserProfile(id, email, username, avatar);
+    }
+
+    // Cambia nombre de usuario y foto
+    public void updateProfile(String username, String avatar) {
+        this.username = username;
+        this.avatar = avatar;
     }
 }
