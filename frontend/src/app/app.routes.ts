@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
 
-// Rutas: login y registro solo sin sesión, carteras solo con sesión y precios públicos; todo lo demás va a carteras
+// Rutas: login y registro solo sin sesión, carteras y perfil solo con sesión y precios públicos; todo lo demás va a carteras
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'portfolios' },
   {
@@ -24,6 +24,11 @@ export const routes: Routes = [
     path: 'portfolios',
     canActivate: [authGuard],
     loadComponent: () => import('./features/portfolios/portfolio-list').then((m) => m.PortfolioList),
+  },
+  {
+    path: 'profile',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage),
   },
   { path: '**', redirectTo: 'portfolios' },
 ];

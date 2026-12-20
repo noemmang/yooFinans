@@ -7,6 +7,7 @@
     "portfolios": "Carteras",
     "login": "Iniciar sesión",
     "logout": "Cerrar sesión",
+    "profile": "Perfil",
     "language": "Cambiar idioma"
   },
   "auth": {
@@ -38,6 +39,19 @@
       "errorDecimals": "Como máximo 2 decimales"
     }
   },
+  "profile": {
+    "title": "Mi perfil",
+    "email": "Correo electrónico",
+    "username": "Nombre de usuario",
+    "usernameHint": "De 3 a 30 caracteres: letras, números, punto, guion o guion bajo",
+    "usernameInvalid": "Usa de 3 a 30 caracteres: letras, números, punto, guion o guion bajo",
+    "changePhoto": "Cambiar foto",
+    "removePhoto": "Quitar foto",
+    "photoHint": "La foto se recorta, se reduce y se guarda como una imagen pequeña",
+    "imageError": "No se ha podido usar esa imagen. Prueba con otra",
+    "save": "Guardar cambios",
+    "saved": "Cambios guardados"
+  },
   "prices": {
     "title": "Evolución de precios",
     "instrument": "Instrumento",
@@ -66,6 +80,9 @@
     "PORTFOLIO_NOT_FOUND": "La cartera no existe",
     "PORTFOLIO_NAME_ALREADY_USED": "Ya tienes una cartera con ese nombre",
     "PORTFOLIO_LIMIT_REACHED": "Has alcanzado el máximo de 10 carteras",
+    "INVALID_USERNAME": "El nombre de usuario no es válido (de 3 a 30 letras, números, punto, guion o guion bajo)",
+    "USERNAME_ALREADY_USED": "Ese nombre de usuario ya está en uso",
+    "INVALID_AVATAR": "La foto no es válida",
     "UNKNOWN": "No se han podido cargar los datos. Comprueba que el backend está en marcha"
   }
 }

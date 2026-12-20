@@ -6,6 +6,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthService } from './core/auth/auth.service';
 import { LanguageService } from './core/i18n/language.service';
+import { UserAvatar } from './shared/user-avatar/user-avatar';
 
 // Componente raíz: barra superior (idioma y sesión), pestañas de navegación y la pantalla de la ruta activa
 @Component({
@@ -18,6 +19,7 @@ import { LanguageService } from './core/i18n/language.service';
     RouterLinkActive,
     RouterOutlet,
     TranslocoDirective,
+    UserAvatar,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',

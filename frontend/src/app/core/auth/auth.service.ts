@@ -12,7 +12,7 @@ import {
   tap,
   throwError,
 } from 'rxjs';
-import { TokenResponse, User } from '../api/api.models';
+import { TokenResponse, UpdateProfileRequest, User } from '../api/api.models';
 
 const REFRESH_TOKEN_KEY = 'yoofinans.refreshToken';
 
@@ -67,6 +67,14 @@ export class AuthService {
     return this.refreshInFlight;
   }
 
+  // Guarda nombre de usuario y foto con PUT /api/users/me/profile y actualiza el usuario en memoria; falla con el código de la API
+  updateProfile(request: UpdateProfileRequest): Observable<void> {
+    return this.http.put<User>('/api/users/me/profile', request).pipe(
+      tap((user) => this.userState.set(user)),
+      map(() => undefined),
+    );
+  }
+
   // Indica si hay un refresh token guardado (el interceptor solo intenta renovar si lo hay)
   hasRefreshToken(): boolean {
     return this.readRefreshToken() !== null;
@@ -107,7 +115,7 @@ export class AuthService {
     this.writeRefreshToken(tokens.refreshToken);
   }
 
-  // Carga el usuario con GET /api/users/me; el correo es solo para mostrarlo, así que un fallo no invalida la sesión
+  // Carga el usuario con GET /api/users/me; sus datos son solo para mostrarlos, así que un fallo no invalida la sesión
   private loadUser(): Observable<void> {
     return this.http.get<User>('/api/users/me').pipe(
       tap((user) => this.userState.set(user)),

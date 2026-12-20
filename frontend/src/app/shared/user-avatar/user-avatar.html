@@ -1,0 +1,5 @@
+@if (avatar(); as src) {
+  <img [src]="src" alt="" />
+} @else {
+  <span aria-hidden="true">{{ initial() }}</span>
+}

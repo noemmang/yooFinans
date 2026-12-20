@@ -25,11 +25,22 @@ mat-toolbar {
   flex: 1 1 auto;
 }
 
-// El correo solo se muestra desde tamaño tableta para que la barra no desborde en móvil
-.email {
-  display: none;
+// Avatar y nombre llevan al perfil; el nombre solo se muestra desde tamaño tableta para que la barra no desborde en móvil
+.user {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   color: var(--mat-sys-on-surface-variant);
   font: var(--mat-sys-label-large);
+  text-decoration: none;
+}
+
+.name {
+  display: none;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 main {
@@ -39,7 +50,7 @@ main {
 }
 
 @media (min-width: 600px) {
-  .email {
+  .name {
     display: inline;
   }
 

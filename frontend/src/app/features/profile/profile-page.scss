@@ -1,0 +1,52 @@
+h1 {
+  margin: 0 0 16px;
+  font: var(--mat-sys-headline-small);
+}
+
+// Tarjeta estrecha y centrada: en móvil ocupa todo el ancho y en pantallas grandes se queda en 520 px
+mat-card {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+// Foto y botones: apilados en móvil muy estrecho y en fila en cuanto caben
+.photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hint {
+  margin: 8px 0 0;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 24px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.error {
+  margin: 0 0 12px;
+  color: var(--mat-sys-error);
+}
+
+.success {
+  margin: 0 0 12px;
+  color: var(--mat-sys-primary);
+}

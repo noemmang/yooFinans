@@ -36,10 +36,18 @@ export interface TokenResponse {
   expiresInSeconds: number;
 }
 
-// Usuario autenticado tal como lo devuelve GET /api/users/me y POST /api/auth/register
+// Usuario autenticado tal como lo devuelve GET /api/users/me y PUT /api/users/me/profile (en el registro solo vienen id y correo)
 export interface User {
   id: number;
   email: string;
+  username?: string | null;
+  avatar?: string | null;
+}
+
+// Cuerpo de PUT /api/users/me/profile: la foto es una data URL JPEG en base64, o null para quitarla
+export interface UpdateProfileRequest {
+  username: string;
+  avatar: string | null;
 }
 
 // Cartera tal como la devuelve /api/portfolios (los importes se muestran como number, los cálculos son del backend)

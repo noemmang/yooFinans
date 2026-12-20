@@ -7,6 +7,7 @@
     "portfolios": "Portfolios",
     "login": "Log in",
     "logout": "Log out",
+    "profile": "Profile",
     "language": "Change language"
   },
   "auth": {
@@ -38,6 +39,19 @@
       "errorDecimals": "At most 2 decimals"
     }
   },
+  "profile": {
+    "title": "My profile",
+    "email": "Email",
+    "username": "Username",
+    "usernameHint": "3 to 30 characters: letters, numbers, dot, hyphen or underscore",
+    "usernameInvalid": "Use 3 to 30 characters: letters, numbers, dot, hyphen or underscore",
+    "changePhoto": "Change photo",
+    "removePhoto": "Remove photo",
+    "photoHint": "The photo is cropped, shrunk and saved as a small image",
+    "imageError": "That image could not be used. Try another one",
+    "save": "Save changes",
+    "saved": "Changes saved"
+  },
   "prices": {
     "title": "Price evolution",
     "instrument": "Instrument",
@@ -66,6 +80,9 @@
     "PORTFOLIO_NOT_FOUND": "The portfolio does not exist",
     "PORTFOLIO_NAME_ALREADY_USED": "You already have a portfolio with that name",
     "PORTFOLIO_LIMIT_REACHED": "You have reached the maximum of 10 portfolios",
+    "INVALID_USERNAME": "The username is not valid (3 to 30 letters, numbers, dot, hyphen or underscore)",
+    "USERNAME_ALREADY_USED": "That username is already taken",
+    "INVALID_AVATAR": "The photo is not valid",
     "UNKNOWN": "The data could not be loaded. Check that the backend is running"
   }
 }

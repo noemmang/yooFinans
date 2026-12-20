@@ -3,7 +3,10 @@
     <a class="brand" routerLink="/">{{ t('app.title') }}</a>
     <span class="spacer"></span>
     @if (auth.user(); as user) {
-      <span class="email">{{ user.email }}</span>
+      <a class="user" routerLink="/profile" [attr.aria-label]="t('nav.profile')">
+        <app-user-avatar [avatar]="user.avatar" [name]="user.username ?? user.email" />
+        <span class="name">{{ user.username ?? user.email }}</span>
+      </a>
     }
     <button mat-button type="button" [attr.aria-label]="t('nav.language')" (click)="language.toggle()">
       {{ language.otherLabel() }}
