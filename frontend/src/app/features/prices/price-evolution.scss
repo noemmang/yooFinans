@@ -6,7 +6,7 @@ mat-form-field {
 .summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 32px;
+  gap: 16px 24px;
   margin: 16px 0;
 
   dt {
@@ -20,8 +20,19 @@ mat-form-field {
   }
 }
 
+// Gráfico más bajo en móvil para que quepa con el resumen sin tanto desplazamiento
 .chart {
-  height: 420px;
+  height: 300px;
+}
+
+@media (min-width: 600px) {
+  .summary {
+    gap: 16px 32px;
+  }
+
+  .chart {
+    height: 420px;
+  }
 }
 
 .error {

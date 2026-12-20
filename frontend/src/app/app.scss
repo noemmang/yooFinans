@@ -3,10 +3,22 @@ mat-toolbar {
   gap: 8px;
 }
 
+// Título con un punto coral delante, como el sello de la paleta
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   color: var(--mat-sys-primary);
   font: var(--mat-sys-title-large);
   text-decoration: none;
+
+  &::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--mat-sys-tertiary);
+  }
 }
 
 .spacer {
