@@ -157,6 +157,11 @@ API REST con errores devueltos como código (`{"code": "..."}`) que el frontend 
 | `POST /api/portfolios` 🔒 | Crea una cartera con su saldo inicial |
 | `GET /api/portfolios` 🔒 | Carteras del usuario |
 | `GET /api/portfolios/{id}` 🔒 | Una cartera propia (404 si no existe o es de otro usuario) |
+| `PUT /api/portfolios/{id}/fees` 🔒 | Comisiones de la cartera: fijo y porcentaje de compra y de venta |
+| `POST /api/portfolios/{id}/transactions/buy` 🔒 | Compra por importe al cierre de una sesión; cobra importe más comisión |
+| `POST /api/portfolios/{id}/transactions/sell` 🔒 | Venta total o parcial por participaciones; cobra importe menos comisión |
+| `GET /api/portfolios/{id}/transactions` 🔒 | Historial de operaciones, de la más reciente a la más antigua |
+| `GET /api/portfolios/{id}/holdings` 🔒 | Posiciones actuales de la cartera |
 | `GET /api/instruments` | Catálogo de instrumentos |
 | `GET /api/instruments/{id}` | Un instrumento (404 `INSTRUMENT_NOT_FOUND` si no existe) |
 | `GET /api/instruments/{id}/prices?from=&to=` | Cierres diarios vigentes ordenados por fecha, con rango opcional |
@@ -194,7 +199,7 @@ Se aceptan arranques en frío del backend a cambio de mantener el gasto muy bajo
 | 0 | Repositorio y estructura base | ✅ Hecha |
 | 1 | Datos de mercado y actualización diaria | ✅ Hecha: catálogo, ingestión, API de consulta, gráfico y Job diario en Azure |
 | 2 | Usuarios y carteras | ✅ Hecha: registro, login con JWT y refresh token, perfil, carteras con saldo y su frontend |
-| 3 | Compras y ventas | ⬜ Pendiente |
+| 3 | Compras y ventas | 🟡 En curso: API de compras, ventas, comisiones, posiciones e historial; falta el frontend |
 | 4 | Dashboard y análisis | ⬜ Pendiente |
 | 5 | Planes periódicos y simulaciones | ⬜ Pendiente |
 | 6 | Alertas | ⬜ Pendiente |
