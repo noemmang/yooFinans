@@ -24,7 +24,7 @@
       @if (saved()) {
         <p role="status">{{ t('fees.saved') }}</p>
       }
-      <button mat-stroked-button type="submit" [disabled]="saving()">{{ t('fees.save') }}</button>
+      <button mat-flat-button type="submit" [disabled]="saving()">{{ t('fees.save') }}</button>
     </form>
   </mat-card-content>
 </mat-card>

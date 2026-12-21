@@ -73,3 +73,109 @@ body {
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
 }
+
+// Botones: un solo color, sin borde, con transición suave en fondo, texto y elevación
+html .mat-mdc-button-base,
+html .mat-button-toggle {
+  border: none;
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    transform 220ms ease;
+}
+
+// El selector de dos opciones (comprar o vender) también va sin borde ni línea divisoria
+html .mat-button-toggle-group {
+  border: none;
+}
+
+html .mat-button-toggle {
+  background-color: var(--mat-sys-surface-container-highest);
+  color: var(--mat-sys-on-surface);
+}
+
+html .mat-button-toggle.mat-button-toggle-checked {
+  background-color: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+}
+
+// Color de hover: el botón relleno pasa de ámbar a crema y el de solo texto se rellena de ámbar; en ambos el texto queda oscuro
+@mixin filled-hover {
+  background-color: var(--mat-sys-on-surface);
+  color: var(--mat-sys-on-primary);
+  transform: translateY(-2px);
+}
+
+@mixin text-hover {
+  background-color: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+  transform: translateY(-2px);
+}
+
+// Solo con ratón, para que en móvil el color no se quede pegado tras tocar
+@media (hover: hover) {
+  html .mat-mdc-unelevated-button:not(:disabled):hover,
+  html .mat-button-toggle:not(.mat-button-toggle-disabled):hover {
+    @include filled-hover;
+  }
+
+  html .mat-mdc-button:not(:disabled):hover {
+    @include text-hover;
+  }
+}
+
+// Con teclado se ve el mismo efecto que con el ratón
+html .mat-mdc-unelevated-button:focus-visible,
+html .mat-button-toggle.cdk-keyboard-focused {
+  @include filled-hover;
+}
+
+html .mat-mdc-button:focus-visible {
+  @include text-hover;
+}
+
+// Al pulsar, el botón baja a su sitio
+html .mat-mdc-button-base:not(:disabled):active {
+  transform: translateY(0);
+}
+
+// Quita el velo que Material pone encima al pasar el ratón, que ensuciaría el color nuevo
+html .mat-mdc-button-base .mat-mdc-button-persistent-ripple::before,
+html .mat-button-toggle .mat-button-toggle-focus-overlay {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .mat-mdc-button-base,
+  html .mat-button-toggle {
+    transition: none;
+  }
+}
+
+// Scrolls de toda la app: solo se ve la barra de posición, el carril es transparente y no hay flechas
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--mat-sys-outline);
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--mat-sys-primary);
+}
+
+// Firefox no admite lo anterior y usa las propiedades estándar
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--mat-sys-outline) transparent;
+  }
+}
