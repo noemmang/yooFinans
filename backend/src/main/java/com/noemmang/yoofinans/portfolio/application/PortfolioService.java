@@ -1,5 +1,6 @@
 package com.noemmang.yoofinans.portfolio.application;
 
+import com.noemmang.yoofinans.portfolio.domain.FeeSchedule;
 import com.noemmang.yoofinans.portfolio.domain.Portfolio;
 import com.noemmang.yoofinans.portfolio.domain.PortfolioLimitReachedException;
 import com.noemmang.yoofinans.portfolio.domain.PortfolioNameAlreadyUsedException;
@@ -45,5 +46,23 @@ public class PortfolioService {
     public Portfolio getFor(Long userId, Long portfolioId) {
         return portfolioRepository.findByIdAndUserId(portfolioId, userId)
                 .orElseThrow(() -> new PortfolioNotFoundException(portfolioId));
+    }
+
+    // Devuelve una cartera del usuario con su fila bloqueada hasta el final de la transacción que llama; es lo primero que hace toda operación que cambia el saldo
+    public Portfolio getForUpdate(Long userId, Long portfolioId) {
+        return portfolioRepository.findByIdAndUserIdForUpdate(portfolioId, userId)
+                .orElseThrow(() -> new PortfolioNotFoundException(portfolioId));
+    }
+
+    // Guarda el nuevo saldo de una cartera que el llamador ya tiene bloqueada con getForUpdate
+    public void updateCashBalance(Long portfolioId, BigDecimal cashBalance) {
+        portfolioRepository.updateCashBalance(portfolioId, cashBalance);
+    }
+
+    // Cambia las comisiones de una cartera del usuario; solo afectan a las operaciones futuras
+    public Portfolio updateFees(Long userId, Long portfolioId, FeeSchedule fees) {
+        Portfolio portfolio = getForUpdate(userId, portfolioId);
+        portfolioRepository.updateFees(portfolioId, fees);
+        return portfolio.withFees(fees);
     }
 }

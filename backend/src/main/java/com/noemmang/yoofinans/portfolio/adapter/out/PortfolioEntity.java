@@ -1,5 +1,6 @@
 package com.noemmang.yoofinans.portfolio.adapter.out;
 
+import com.noemmang.yoofinans.portfolio.domain.FeeSchedule;
 import com.noemmang.yoofinans.portfolio.domain.Portfolio;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -39,6 +40,18 @@ public class PortfolioEntity {
     @Column(name = "cash_balance", nullable = false, precision = 19, scale = 2)
     private BigDecimal cashBalance;
 
+    @Column(name = "buy_fee_fixed", nullable = false, precision = 19, scale = 2)
+    private BigDecimal buyFeeFixed;
+
+    @Column(name = "buy_fee_percent", nullable = false, precision = 7, scale = 4)
+    private BigDecimal buyFeePercent;
+
+    @Column(name = "sell_fee_fixed", nullable = false, precision = 19, scale = 2)
+    private BigDecimal sellFeeFixed;
+
+    @Column(name = "sell_fee_percent", nullable = false, precision = 7, scale = 4)
+    private BigDecimal sellFeePercent;
+
     // Fecha de alta: la rellena Hibernate al insertar y no cambia nunca
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -55,10 +68,15 @@ public class PortfolioEntity {
         this.currency = portfolio.currency();
         this.initialCash = portfolio.initialCash();
         this.cashBalance = portfolio.cashBalance();
+        this.buyFeeFixed = portfolio.fees().buyFixed();
+        this.buyFeePercent = portfolio.fees().buyPercent();
+        this.sellFeeFixed = portfolio.fees().sellFixed();
+        this.sellFeePercent = portfolio.fees().sellPercent();
     }
 
     // Convierte la fila en una cartera de dominio
     public Portfolio toDomain() {
-        return new Portfolio(id, userId, name, currency, initialCash, cashBalance, createdAt);
+        FeeSchedule fees = new FeeSchedule(buyFeeFixed, buyFeePercent, sellFeeFixed, sellFeePercent);
+        return new Portfolio(id, userId, name, currency, initialCash, cashBalance, fees, createdAt);
     }
 }

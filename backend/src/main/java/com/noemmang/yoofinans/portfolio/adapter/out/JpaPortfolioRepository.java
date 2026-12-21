@@ -1,12 +1,15 @@
 package com.noemmang.yoofinans.portfolio.adapter.out;
 
 import com.noemmang.yoofinans.portfolio.application.PortfolioRepository;
+import com.noemmang.yoofinans.portfolio.domain.FeeSchedule;
 import com.noemmang.yoofinans.portfolio.domain.Portfolio;
 import com.noemmang.yoofinans.portfolio.domain.PortfolioNameAlreadyUsedException;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 // Implementa el puerto de carteras con JPA y traduce entre entidad y dominio
 @Repository
@@ -43,6 +46,25 @@ class JpaPortfolioRepository implements PortfolioRepository {
     @Override
     public Optional<Portfolio> findByIdAndUserId(Long id, Long userId) {
         return jpa.findByIdAndUserId(id, userId).map(PortfolioEntity::toDomain);
+    }
+
+    // El bloqueo solo dura lo que dure la transacción: por eso exige una (si no hay, abre una que se cierra al volver)
+    @Override
+    @Transactional
+    public Optional<Portfolio> findByIdAndUserIdForUpdate(Long id, Long userId) {
+        return jpa.findByIdAndUserIdForUpdate(id, userId).map(PortfolioEntity::toDomain);
+    }
+
+    @Override
+    @Transactional
+    public void updateCashBalance(Long id, BigDecimal cashBalance) {
+        jpa.updateCashBalance(id, cashBalance);
+    }
+
+    @Override
+    @Transactional
+    public void updateFees(Long id, FeeSchedule fees) {
+        jpa.updateFees(id, fees.buyFixed(), fees.buyPercent(), fees.sellFixed(), fees.sellPercent());
     }
 
     @Override

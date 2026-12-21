@@ -1,6 +1,7 @@
 package com.noemmang.yoofinans.portfolio.adapter.in;
 
 import com.noemmang.yoofinans.portfolio.application.PortfolioService;
+import com.noemmang.yoofinans.portfolio.domain.FeeSchedule;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -9,6 +10,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -42,6 +44,14 @@ public class PortfolioController {
     @GetMapping("/{id}")
     public PortfolioResponse get(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
         return PortfolioResponse.from(portfolioService.getFor(userId(jwt), id));
+    }
+
+    // PUT /api/portfolios/{id}/fees: sustituye las comisiones de la cartera (solo cuentan para las operaciones nuevas); 404 si no es del usuario
+    @PutMapping("/{id}/fees")
+    public PortfolioResponse updateFees(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+                                        @Valid @RequestBody UpdateFeesRequest request) {
+        FeeSchedule fees = new FeeSchedule(request.buyFixed(), request.buyPercent(), request.sellFixed(), request.sellPercent());
+        return PortfolioResponse.from(portfolioService.updateFees(userId(jwt), id, fees));
     }
 
     // Id del usuario autenticado: está en el sub del JWT

@@ -1,6 +1,8 @@
 package com.noemmang.yoofinans.portfolio.application;
 
+import com.noemmang.yoofinans.portfolio.domain.FeeSchedule;
 import com.noemmang.yoofinans.portfolio.domain.Portfolio;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,6 +17,15 @@ public interface PortfolioRepository {
 
     // Busca una cartera solo si pertenece a ese usuario
     Optional<Portfolio> findByIdAndUserId(Long id, Long userId);
+
+    // Como findByIdAndUserId pero bloquea la fila hasta el final de la transacción, para que dos operaciones no cambien el saldo a la vez
+    Optional<Portfolio> findByIdAndUserIdForUpdate(Long id, Long userId);
+
+    // Fija el saldo de la cartera; debe llamarse con la fila bloqueada
+    void updateCashBalance(Long id, BigDecimal cashBalance);
+
+    // Fija las comisiones de la cartera; debe llamarse con la fila bloqueada
+    void updateFees(Long id, FeeSchedule fees);
 
     // Cuenta las carteras de un usuario
     long countByUserId(Long userId);
