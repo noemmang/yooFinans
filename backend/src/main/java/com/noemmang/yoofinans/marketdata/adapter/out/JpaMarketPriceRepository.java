@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +37,19 @@ class JpaMarketPriceRepository implements MarketPriceRepository {
     public List<MarketPrice> findByInstrumentIdBetween(Long instrumentId, LocalDate from, LocalDate to) {
         return jpa.findByInstrumentIdAndPriceDateBetweenAndSupersededAtIsNullOrderByPriceDate(instrumentId, from, to)
                 .stream().map(MarketPriceEntity::toDomain).toList();
+    }
+
+    // Devuelve el precio vigente de la sesión más reciente
+    @Override
+    public Optional<MarketPrice> findLatestByInstrumentId(Long instrumentId) {
+        return jpa.findFirstByInstrumentIdAndSupersededAtIsNullOrderByPriceDateDesc(instrumentId).map(MarketPriceEntity::toDomain);
+    }
+
+    // Devuelve el precio vigente de una fecha exacta
+    @Override
+    public Optional<MarketPrice> findByInstrumentIdAndPriceDate(Long instrumentId, LocalDate priceDate) {
+        return jpa.findFirstByInstrumentIdAndPriceDateAndSupersededAtIsNullOrderByIdDesc(instrumentId, priceDate)
+                .map(MarketPriceEntity::toDomain);
     }
 
     // Inserta los precios en una sola transacción (saveAll de Spring Data ya lo es)
