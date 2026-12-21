@@ -163,6 +163,7 @@ API REST con errores devueltos como código (`{"code": "..."}`) que el frontend 
 | `GET /api/portfolios/{id}/transactions` 🔒 | Historial de operaciones, de la más reciente a la más antigua |
 | `GET /api/portfolios/{id}/holdings` 🔒 | Posiciones actuales de la cartera |
 | `GET /api/portfolios/{id}/summary` 🔒 | Patrimonio, rentabilidad, ganancias, comisiones y distribución |
+| `GET /api/portfolios/{id}/evolution` 🔒 | Patrimonio sesión a sesión desde la primera operación |
 | `GET /api/instruments` | Catálogo de instrumentos |
 | `GET /api/instruments/{id}` | Un instrumento (404 `INSTRUMENT_NOT_FOUND` si no existe) |
 | `GET /api/instruments/{id}/prices?from=&to=` | Cierres diarios vigentes ordenados por fecha, con rango opcional |
@@ -201,7 +202,7 @@ Se aceptan arranques en frío del backend a cambio de mantener el gasto muy bajo
 | 1 | Datos de mercado y actualización diaria | ✅ Hecha: catálogo, ingestión, API de consulta, gráfico y Job diario en Azure |
 | 2 | Usuarios y carteras | ✅ Hecha: registro, login con JWT y refresh token, perfil, carteras con saldo y su frontend |
 | 3 | Compras y ventas | ✅ Hecha: compras, ventas, comisiones, posiciones, historial y su frontend |
-| 4 | Dashboard y análisis | 🟡 En curso: API del resumen de cartera |
+| 4 | Dashboard y análisis | 🟡 En curso: API del resumen y la evolución de la cartera |
 | 5 | Planes periódicos y simulaciones | ⬜ Pendiente |
 | 6 | Alertas | ⬜ Pendiente |
 | 7 | Fiscalidad | ⬜ Pendiente |
