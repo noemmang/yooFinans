@@ -13,7 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-// Resumen por la API real: valores tras una compra y 404 para carteras ajenas
+// Resumen y evolución por la API real: valores tras una compra y 404 para carteras ajenas
 @IntegrationTest
 class AnalyticsApiIntegrationTest {
 
@@ -51,6 +51,9 @@ class AnalyticsApiIntegrationTest {
         assertTrue(response.body().contains("\"marketValue\":400.00"), response.body());
         assertTrue(response.body().contains("\"totalValue\":1000.00"), response.body());
         assertTrue(response.body().contains("\"weightPercent\":40.00"), response.body());
+        String evolution = api.send("GET", "/api/portfolios/" + id + "/evolution", null, token).body();
+        assertTrue(evolution.contains("\"date\":\"2026-12-04\""), evolution);
+        assertTrue(evolution.contains("\"totalValue\":1000.00"), evolution);
         assertEquals(404, api.send("GET", "/api/portfolios/" + id + "/summary", null, api.registerAndLogin())
                 .statusCode());
     }

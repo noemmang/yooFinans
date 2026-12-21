@@ -1,5 +1,7 @@
 package com.noemmang.yoofinans.analytics.application;
 
+import com.noemmang.yoofinans.analytics.domain.EvolutionCalculator;
+import com.noemmang.yoofinans.analytics.domain.PortfolioEvolution;
 import com.noemmang.yoofinans.analytics.domain.PortfolioSummary;
 import com.noemmang.yoofinans.analytics.domain.PortfolioSummaryCalculator;
 import com.noemmang.yoofinans.analytics.domain.PortfolioSummaryCalculator.Quote;
@@ -13,16 +15,19 @@ import com.noemmang.yoofinans.portfolio.domain.Portfolio;
 import com.noemmang.yoofinans.trading.application.TransactionRepository;
 import com.noemmang.yoofinans.trading.domain.NoPriceAvailableException;
 import com.noemmang.yoofinans.trading.domain.Transaction;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
-// Caso de uso del resumen de cartera; todas las lecturas ven la misma foto de la base aunque haya una operación a la vez
+// Casos de uso del resumen y la evolución de una cartera; todas las lecturas ven la misma foto de la base aunque haya una operación a la vez
 @Service
 @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 public class AnalyticsService {
@@ -43,13 +48,36 @@ public class AnalyticsService {
     // Devuelve el resumen de una cartera del usuario; lanza PortfolioNotFound si no es suya
     public PortfolioSummary summary(Long userId, Long portfolioId) {
         Portfolio portfolio = portfolioService.getFor(userId, portfolioId);
-        List<Transaction> history = new ArrayList<>(transactionRepository.findAllByPortfolioId(portfolioId));
-        Collections.reverse(history);
+        List<Transaction> history = chronologicalHistory(portfolioId);
         Map<Long, Quote> quotes = new HashMap<>();
         for (Transaction tx : history) {
             quotes.computeIfAbsent(tx.instrumentId(), this::quote);
         }
         return PortfolioSummaryCalculator.summarize(portfolio, history, quotes);
+    }
+
+    // Devuelve el patrimonio sesión a sesión desde la primera operación; lanza PortfolioNotFound si la cartera no es suya
+    public PortfolioEvolution evolution(Long userId, Long portfolioId) {
+        Portfolio portfolio = portfolioService.getFor(userId, portfolioId);
+        List<Transaction> history = chronologicalHistory(portfolioId);
+        Map<Long, Map<LocalDate, BigDecimal>> closes = new HashMap<>();
+        for (Transaction tx : history) {
+            closes.computeIfAbsent(tx.instrumentId(), id -> closesSince(id, history.get(0).executionDate()));
+        }
+        return EvolutionCalculator.evolve(portfolio, history, closes);
+    }
+
+    // Historial de la operación más antigua a la más reciente
+    private List<Transaction> chronologicalHistory(Long portfolioId) {
+        List<Transaction> history = new ArrayList<>(transactionRepository.findAllByPortfolioId(portfolioId));
+        Collections.reverse(history);
+        return history;
+    }
+
+    // Cierres vigentes de un instrumento desde una fecha, por fecha
+    private Map<LocalDate, BigDecimal> closesSince(Long instrumentId, LocalDate from) {
+        return marketPriceRepository.findByInstrumentIdBetween(instrumentId, from, LocalDate.of(9999, 12, 31)).stream()
+                .collect(Collectors.toMap(MarketPrice::priceDate, MarketPrice::closePrice));
     }
 
     // Instrumento con su último cierre guardado; nunca se inventa un precio
