@@ -3,8 +3,8 @@ import { Component, computed, inject, input, output, signal, viewChild } from '@
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -26,7 +26,7 @@ import { maxDecimals } from './decimals';
     DecimalPipe,
     MatButtonModule,
     MatButtonToggleModule,
-    MatCardModule,
+    MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
     MatProgressBarModule,
@@ -43,6 +43,8 @@ export class TradeForm {
   readonly holdings = input.required<Holding[]>();
   readonly traded = output<void>();
 
+  // Solo existe dentro de una ventana emergente; mientras se envía no se puede cerrar
+  protected readonly dialogRef = inject(MatDialogRef, { optional: true });
   private readonly api = inject(TradingApi);
   private readonly instrumentsApi = inject(InstrumentsApi);
   private readonly formDirective = viewChild(FormGroupDirective);
@@ -112,6 +114,7 @@ export class TradeForm {
       return;
     }
     this.saving.set(true);
+    this.lockDialog(true);
     this.done.set(null);
     this.errorCode.set(null);
     const date = tradeDate ? { tradeDate } : {};
@@ -124,17 +127,26 @@ export class TradeForm {
         this.formDirective()?.resetForm({ instrumentId: this.mode() === 'BUY' ? instrumentId : null, tradeDate: '' });
         this.done.set(transaction);
         this.saving.set(false);
+        this.lockDialog(false);
         this.traded.emit();
       },
       error: (error: unknown) => {
         const code = errorCodeOf(error);
         this.errorCode.set(code);
         this.saving.set(false);
+        this.lockDialog(false);
         // Sin respuesta clara la operación pudo guardarse: se recargan los datos para comprobarlo
         if (code === 'UNKNOWN') {
           this.traded.emit();
         }
       },
     });
+  }
+
+  // Impide cerrar la ventana con Escape o pulsando fuera mientras hay un envío en curso
+  private lockDialog(locked: boolean): void {
+    if (this.dialogRef) {
+      this.dialogRef.disableClose = locked;
+    }
   }
 }

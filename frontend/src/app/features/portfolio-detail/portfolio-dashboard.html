@@ -1,0 +1,101 @@
+<ng-container *transloco="let t">
+  @if (summary(); as s) {
+    <section class="total">
+      <span class="label">{{ t('dashboard.total') }}</span>
+      <strong>{{ s.totalValue | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</strong>
+      <span [class.gain]="s.totalGain > 0" [class.loss]="s.totalGain < 0">
+        {{ s.totalGain > 0 ? '+' : '' }}{{ s.totalGain | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}
+        ({{ s.returnPercent | number: '1.2-2' : language.current() }} %)
+      </span>
+    </section>
+
+    <dl class="stats">
+      <div>
+        <dt>{{ t('dashboard.cash') }}</dt>
+        <dd>{{ s.cash | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</dd>
+      </div>
+      <div>
+        <dt>{{ t('dashboard.invested') }}</dt>
+        <dd>{{ s.marketValue | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</dd>
+      </div>
+      <div>
+        <dt>{{ t('dashboard.unrealized') }}</dt>
+        <dd [class.gain]="s.unrealizedGain > 0" [class.loss]="s.unrealizedGain < 0">
+          {{ s.unrealizedGain > 0 ? '+' : '' }}{{ s.unrealizedGain | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}
+        </dd>
+      </div>
+      <div>
+        <dt>{{ t('dashboard.realized') }}</dt>
+        <dd [class.gain]="s.realizedGain > 0" [class.loss]="s.realizedGain < 0">
+          {{ s.realizedGain > 0 ? '+' : '' }}{{ s.realizedGain | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}
+        </dd>
+      </div>
+      <div>
+        <dt>{{ t('dashboard.fees') }}</dt>
+        <dd>{{ s.feesPaid | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</dd>
+      </div>
+      <div>
+        <dt>{{ t('dashboard.initial') }}</dt>
+        <dd>{{ s.initialCash | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</dd>
+      </div>
+    </dl>
+
+    @if (suspect()) {
+      <p role="status">{{ t('dashboard.suspect') }}</p>
+    }
+
+    <div class="panels">
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>{{ t('dashboard.evolution') }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          @if (evolution().points.length) {
+            <div echarts class="chart" [options]="chartOptions()" [autoResize]="true"></div>
+          } @else {
+            <p>{{ t('dashboard.noEvolution') }}</p>
+          }
+          @if (evolution().skippedDates.length) {
+            <p class="label">{{ t('dashboard.skipped', { count: evolution().skippedDates.length }) }}</p>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>{{ t('dashboard.distribution') }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <ul>
+            <li>
+              <div class="row">
+                <strong>{{ t('dashboard.cash') }}</strong>
+                <span>{{ s.cashWeightPercent | number: '1.2-2' : language.current() }} %</span>
+              </div>
+              <div class="bar"><span [style.width.%]="s.cashWeightPercent"></span></div>
+            </li>
+            @for (p of s.positions; track p.instrumentId) {
+              <li>
+                <div class="row">
+                  <strong>{{ p.ticker }}</strong>
+                  <span>{{ p.weightPercent | number: '1.2-2' : language.current() }} %</span>
+                </div>
+                <div class="bar"><span [style.width.%]="p.weightPercent"></span></div>
+                <div class="row">
+                  <span>{{ p.marketValue | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</span>
+                  <span [class.gain]="p.unrealizedGain > 0" [class.loss]="p.unrealizedGain < 0">
+                    {{ p.unrealizedGain > 0 ? '+' : '' }}{{ p.unrealizedGain | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}
+                  </span>
+                </div>
+                <div class="label">
+                  {{ t('detail.shares', { shares: (p.shares | number: '1.0-6' : language.current()) }) }}.
+                  {{ t('dashboard.priceDate', { date: (p.priceDate | date: 'mediumDate' : undefined : language.current()) }) }}
+                </div>
+              </li>
+            }
+          </ul>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</ng-container>

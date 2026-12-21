@@ -11,6 +11,7 @@ import type { EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective } from 'ngx-echarts';
 import { ApiError } from '../../core/api/api.models';
 import { InstrumentsApi } from '../../core/api/instruments-api';
+import { themeColor } from '../../core/theme/theme-color';
 
 // Pantalla de evolución de precios: elige un instrumento y dibuja sus cierres diarios
 @Component({
@@ -89,11 +90,6 @@ export class PriceEvolution {
       series: [{ type: 'line', showSymbol: false, data: prices.map((p) => p.closePrice) }],
     };
   });
-}
-
-// Lee un token de color del tema (ECharts dibuja en canvas y no entiende var(--...))
-function themeColor(token: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(token).trim();
 }
 
 // Convierte un color #rrggbb en rgba con la transparencia indicada

@@ -117,8 +117,6 @@
   },
   "detail": {
     "back": "Back to my portfolios",
-    "holdings": "Holdings",
-    "noHoldings": "No holdings yet. Make your first purchase.",
     "shares": "{{shares}} shares",
     "history": "History",
     "noHistory": "No trades yet.",
@@ -134,7 +132,24 @@
     "buyPercent": "Percentage per buy",
     "sellFixed": "Fixed per sell (EUR)",
     "sellPercent": "Percentage per sell",
-    "save": "Save fees",
-    "saved": "Fees saved"
+    "save": "Save fees"
+  },
+  "dashboard": {
+    "total": "Portfolio value",
+    "cash": "Available cash",
+    "invested": "Invested value",
+    "unrealized": "Unrealized gain",
+    "realized": "Realized gain",
+    "fees": "Fees paid",
+    "initial": "Initial cash",
+    "evolution": "Performance",
+    "distribution": "Allocation",
+    "noEvolution": "The chart appears after your first trade.",
+    "skipped": "Sessions left out because a price is missing: {{count}}",
+    "suspect": "Some positions are valued with a price flagged as suspect.",
+    "priceDate": "Price as of {{date}}"
+  },
+  "dialog": {
+    "close": "Close"
   }
 }

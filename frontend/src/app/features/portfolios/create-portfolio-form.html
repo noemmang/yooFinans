@@ -1,0 +1,46 @@
+<ng-container *transloco="let t">
+  <h2 mat-dialog-title>{{ t('portfolios.create.title') }}</h2>
+  <mat-dialog-content>
+    <form [formGroup]="form" (ngSubmit)="create()" novalidate>
+      <mat-form-field>
+        <mat-label>{{ t('portfolios.create.name') }}</mat-label>
+        <input matInput formControlName="name" autocomplete="off" />
+        @if (form.controls.name.hasError('required') || form.controls.name.hasError('pattern')) {
+          <mat-error>{{ t('validation.required') }}</mat-error>
+        } @else if (form.controls.name.hasError('maxlength')) {
+          <mat-error>{{ t('validation.maxLength', { max: 50 }) }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>{{ t('portfolios.create.initialCash') }}</mat-label>
+        <input matInput type="number" step="0.01" inputmode="decimal" formControlName="initialCash" />
+        <mat-hint>{{ t('portfolios.create.initialCashHint') }}</mat-hint>
+        @if (form.controls.initialCash.hasError('required')) {
+          <mat-error>{{ t('validation.required') }}</mat-error>
+        } @else if (form.controls.initialCash.hasError('min')) {
+          <mat-error>{{ t('portfolios.create.errorMin') }}</mat-error>
+        } @else if (form.controls.initialCash.hasError('max')) {
+          <mat-error>{{ t('portfolios.create.errorMax') }}</mat-error>
+        } @else if (form.controls.initialCash.hasError('pattern')) {
+          <mat-error>{{ t('portfolios.create.errorDecimals') }}</mat-error>
+        }
+      </mat-form-field>
+
+      @if (errorCode(); as code) {
+        <p class="error" role="alert">{{ t('errors.' + code) }}</p>
+      }
+
+      @if (saving()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+
+      <button mat-flat-button type="submit" [disabled]="saving()">{{ t('portfolios.create.submit') }}</button>
+    </form>
+  </mat-dialog-content>
+  @if (dialogRef) {
+    <mat-dialog-actions align="end">
+      <button mat-button type="button" mat-dialog-close [disabled]="saving()">{{ t('dialog.close') }}</button>
+    </mat-dialog-actions>
+  }
+</ng-container>

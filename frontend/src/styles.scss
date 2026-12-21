@@ -56,6 +56,10 @@ html {
   --mat-sys-inverse-primary: #8a5100;
   --mat-sys-shadow: #000000;
   --mat-sys-scrim: #000000;
+
+  // Ganancias en verde y pérdidas en rojo; el signo acompaña siempre al color
+  --app-gain: #7ddc8a;
+  --app-loss: #ff8a7a;
 }
 
 // En móvil los títulos bajan un escalón para que no se vean desproporcionados en pantallas estrechas
@@ -99,6 +103,12 @@ html .mat-button-toggle.mat-button-toggle-checked {
   color: var(--mat-sys-on-primary);
 }
 
+// Botón circular flotante, del mismo color que los rellenos
+html .mat-mdc-fab {
+  background-color: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+}
+
 // Color de hover: el botón relleno pasa de ámbar a crema y el de solo texto se rellena de ámbar; en ambos el texto queda oscuro
 @mixin filled-hover {
   background-color: var(--mat-sys-on-surface);
@@ -115,6 +125,7 @@ html .mat-button-toggle.mat-button-toggle-checked {
 // Solo con ratón, para que en móvil el color no se quede pegado tras tocar
 @media (hover: hover) {
   html .mat-mdc-unelevated-button:not(:disabled):hover,
+  html .mat-mdc-fab:not(:disabled):hover,
   html .mat-button-toggle:not(.mat-button-toggle-disabled):hover {
     @include filled-hover;
   }
@@ -126,6 +137,7 @@ html .mat-button-toggle.mat-button-toggle-checked {
 
 // Con teclado se ve el mismo efecto que con el ratón
 html .mat-mdc-unelevated-button:focus-visible,
+html .mat-mdc-fab:focus-visible,
 html .mat-button-toggle.cdk-keyboard-focused {
   @include filled-hover;
 }
@@ -178,4 +190,17 @@ html .mat-button-toggle .mat-button-toggle-focus-overlay {
     scrollbar-width: thin;
     scrollbar-color: var(--mat-sys-outline) transparent;
   }
+}
+
+// Fondo de las ventanas emergentes: oscurecido y desenfocado
+.cdk-overlay-dark-backdrop.cdk-overlay-backdrop-showing {
+  background: color-mix(in srgb, var(--mat-sys-scrim) 45%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+// Los formularios emergentes reparten el alto como el propio diálogo, para que en móvil se pueda desplazar su contenido
+.mat-mdc-dialog-surface > :is(app-create-portfolio-form, app-trade-form, app-fees-form) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }

@@ -1,0 +1,82 @@
+.total {
+  display: flex;
+  flex-direction: column;
+
+  strong {
+    font: var(--mat-sys-headline-large);
+    overflow-wrap: anywhere;
+  }
+}
+
+.label,
+dt {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-medium);
+}
+
+// Dos columnas en móvil y las que quepan en pantallas anchas
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+dd {
+  margin: 4px 0 0;
+  font: var(--mat-sys-body-large);
+}
+
+.gain {
+  color: var(--app-gain);
+}
+
+.loss {
+  color: var(--app-loss);
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 900px) {
+  .panels {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.chart {
+  height: 280px;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 8px 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.bar {
+  height: 8px;
+  margin: 4px 0;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-highest);
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: 8px;
+    background: var(--mat-sys-primary);
+  }
+}

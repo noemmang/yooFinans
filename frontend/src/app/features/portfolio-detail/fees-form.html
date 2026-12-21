@@ -1,8 +1,6 @@
-<mat-card *transloco="let t">
-  <mat-card-header>
-    <mat-card-title>{{ t('fees.title') }}</mat-card-title>
-  </mat-card-header>
-  <mat-card-content>
+<ng-container *transloco="let t">
+  <h2 mat-dialog-title>{{ t('fees.title') }}</h2>
+  <mat-dialog-content>
     <p>{{ t('fees.hint') }}</p>
     <form [formGroup]="form" (ngSubmit)="save()" novalidate>
       @for (field of fields; track field.name) {
@@ -21,10 +19,12 @@
       @if (errorCode(); as code) {
         <p class="error" role="alert">{{ t('errors.' + code) }}</p>
       }
-      @if (saved()) {
-        <p role="status">{{ t('fees.saved') }}</p>
-      }
       <button mat-flat-button type="submit" [disabled]="saving()">{{ t('fees.save') }}</button>
     </form>
-  </mat-card-content>
-</mat-card>
+  </mat-dialog-content>
+  @if (dialogRef) {
+    <mat-dialog-actions align="end">
+      <button mat-button type="button" mat-dialog-close [disabled]="saving()">{{ t('dialog.close') }}</button>
+    </mat-dialog-actions>
+  }
+</ng-container>

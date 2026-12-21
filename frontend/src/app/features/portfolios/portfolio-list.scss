@@ -3,33 +3,12 @@ h1 {
   font: var(--mat-sys-headline-small);
 }
 
-.create {
-  margin-bottom: 24px;
-}
-
-form {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 16px;
-}
-
-// En escritorio los campos pasan a una fila; en móvil se apilan
-@media (min-width: 720px) {
-  form {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 16px;
-  }
-
-  mat-form-field {
-    flex: 1 1 240px;
-  }
-
-  button {
-    margin-top: 8px;
-  }
+// Botón flotante siempre a mano, por encima de la zona segura del móvil
+.add {
+  position: fixed;
+  right: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  font-size: 2rem;
 }
 
 // Tarjetas que se reparten solas: una columna en móvil y más en pantallas anchas, sin puntos de corte
@@ -37,6 +16,8 @@ form {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 16px;
+  // Deja sitio para que el botón flotante no tape la última tarjeta
+  padding-bottom: 88px;
 }
 
 dl {

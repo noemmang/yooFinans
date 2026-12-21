@@ -117,8 +117,6 @@
   },
   "detail": {
     "back": "Volver a mis carteras",
-    "holdings": "Posiciones",
-    "noHoldings": "Aún no tienes posiciones. Haz tu primera compra.",
     "shares": "{{shares}} participaciones",
     "history": "Historial",
     "noHistory": "Todavía no hay operaciones.",
@@ -134,7 +132,24 @@
     "buyPercent": "Porcentaje por compra",
     "sellFixed": "Fija por venta (EUR)",
     "sellPercent": "Porcentaje por venta",
-    "save": "Guardar comisiones",
-    "saved": "Comisiones guardadas"
+    "save": "Guardar comisiones"
+  },
+  "dashboard": {
+    "total": "Patrimonio",
+    "cash": "Saldo disponible",
+    "invested": "Valor invertido",
+    "unrealized": "Ganancia no realizada",
+    "realized": "Ganancia realizada",
+    "fees": "Comisiones pagadas",
+    "initial": "Saldo inicial",
+    "evolution": "Evolución",
+    "distribution": "Distribución",
+    "noEvolution": "La evolución aparece tras la primera operación.",
+    "skipped": "Sesiones omitidas por falta de algún precio: {{count}}",
+    "suspect": "Alguna posición se valora con un precio marcado como sospechoso.",
+    "priceDate": "Precio del {{date}}"
+  },
+  "dialog": {
+    "close": "Cerrar"
   }
 }
