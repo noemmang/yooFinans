@@ -1,0 +1,125 @@
+package com.noemmang.yoofinans.trading.application;
+
+import com.noemmang.yoofinans.instruments.application.InstrumentRepository;
+import com.noemmang.yoofinans.instruments.domain.InstrumentNotFoundException;
+import com.noemmang.yoofinans.marketdata.application.MarketPriceRepository;
+import com.noemmang.yoofinans.marketdata.domain.MarketPrice;
+import com.noemmang.yoofinans.marketdata.domain.ValidationStatus;
+import com.noemmang.yoofinans.portfolio.application.PortfolioService;
+import com.noemmang.yoofinans.portfolio.domain.Portfolio;
+import com.noemmang.yoofinans.trading.domain.CurrencyMismatchException;
+import com.noemmang.yoofinans.trading.domain.Holding;
+import com.noemmang.yoofinans.trading.domain.InsufficientSharesException;
+import com.noemmang.yoofinans.trading.domain.NoPriceAvailableException;
+import com.noemmang.yoofinans.trading.domain.PriceNotReliableException;
+import com.noemmang.yoofinans.trading.domain.TradeDateBeforeLastTradeException;
+import com.noemmang.yoofinans.trading.domain.Transaction;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+// Casos de uso de compra, venta e historial; el usuario siempre sale del token y una cartera ajena responde como inexistente
+// Toda operación bloquea primero la fila de la cartera y cambia saldo, posición e historial en la misma transacción: o se guarda todo o nada
+@Service
+@Transactional
+public class TradingService {
+
+    private final PortfolioService portfolioService;
+    private final InstrumentRepository instrumentRepository;
+    private final MarketPriceRepository marketPriceRepository;
+    private final TransactionRepository transactionRepository;
+    private final HoldingRepository holdingRepository;
+
+    public TradingService(PortfolioService portfolioService, InstrumentRepository instrumentRepository,
+                          MarketPriceRepository marketPriceRepository, TransactionRepository transactionRepository,
+                          HoldingRepository holdingRepository) {
+        this.portfolioService = portfolioService;
+        this.instrumentRepository = instrumentRepository;
+        this.marketPriceRepository = marketPriceRepository;
+        this.transactionRepository = transactionRepository;
+        this.holdingRepository = holdingRepository;
+    }
+
+    // Compra por importe al cierre de la fecha indicada (o de la última sesión si tradeDate es null); paga importe más comisión
+    // Lanza PortfolioNotFound, InstrumentNotFound, NoPriceAvailable, PriceNotReliable, CurrencyMismatch, TradeDateBeforeLastTrade, AmountTooSmall o InsufficientBalance
+    public Transaction buy(Long userId, Long portfolioId, Long instrumentId, BigDecimal amount, LocalDate tradeDate) {
+        Portfolio portfolio = portfolioService.getForUpdate(userId, portfolioId);
+        MarketPrice price = executionPrice(portfolio, instrumentId, tradeDate);
+        ensureNotBeforeLastTrade(portfolioId, price.priceDate());
+
+        Transaction transaction = Transaction.buy(portfolioId, instrumentId, price.priceDate(), price.closePrice(),
+                price.source(), price.currency(), amount, portfolio.fees());
+        Portfolio updated = portfolio.withdraw(transaction.grossAmount().add(transaction.fee()));
+
+        Holding holding = holdingRepository.findByPortfolioIdAndInstrumentId(portfolioId, instrumentId)
+                .map(existing -> existing.add(transaction.shares()))
+                .orElseGet(() -> Holding.open(portfolioId, instrumentId, transaction.shares()));
+        holdingRepository.save(holding);
+        portfolioService.updateCashBalance(portfolioId, updated.cashBalance());
+        return transactionRepository.save(transaction);
+    }
+
+    // Venta de participaciones (todas o parte) al cierre de la fecha indicada (o de la última sesión si es null); cobra el importe menos la comisión
+    // Lanza PortfolioNotFound, InstrumentNotFound, NoPriceAvailable, PriceNotReliable, CurrencyMismatch, TradeDateBeforeLastTrade, InsufficientShares, AmountTooSmall o CommissionExceedsProceeds
+    public Transaction sell(Long userId, Long portfolioId, Long instrumentId, BigDecimal shares, LocalDate tradeDate) {
+        Portfolio portfolio = portfolioService.getForUpdate(userId, portfolioId);
+        MarketPrice price = executionPrice(portfolio, instrumentId, tradeDate);
+        ensureNotBeforeLastTrade(portfolioId, price.priceDate());
+
+        Holding holding = holdingRepository.findByPortfolioIdAndInstrumentId(portfolioId, instrumentId)
+                .orElseThrow(InsufficientSharesException::new);
+        Holding remaining = holding.remove(shares);
+        Transaction transaction = Transaction.sell(portfolioId, instrumentId, price.priceDate(), price.closePrice(),
+                price.source(), price.currency(), shares, portfolio.fees());
+        Portfolio updated = portfolio.deposit(transaction.grossAmount().subtract(transaction.fee()));
+
+        if (remaining.isEmpty()) {
+            holdingRepository.delete(holding.id());
+        } else {
+            holdingRepository.save(remaining);
+        }
+        portfolioService.updateCashBalance(portfolioId, updated.cashBalance());
+        return transactionRepository.save(transaction);
+    }
+
+    // Historial de una cartera del usuario, de la operación más reciente a la más antigua
+    @Transactional(readOnly = true)
+    public List<Transaction> listTransactions(Long userId, Long portfolioId) {
+        portfolioService.getFor(userId, portfolioId);
+        return transactionRepository.findAllByPortfolioId(portfolioId);
+    }
+
+    // Posiciones actuales de una cartera del usuario
+    @Transactional(readOnly = true)
+    public List<Holding> listHoldings(Long userId, Long portfolioId) {
+        portfolioService.getFor(userId, portfolioId);
+        return holdingRepository.findAllByPortfolioId(portfolioId);
+    }
+
+    // Precio de ejecución: el cierre vigente de la fecha pedida o, sin fecha, el de la última sesión guardada; nunca se inventa ni se rellena un hueco
+    private MarketPrice executionPrice(Portfolio portfolio, Long instrumentId, LocalDate tradeDate) {
+        instrumentRepository.findById(instrumentId).orElseThrow(() -> new InstrumentNotFoundException(instrumentId));
+        Optional<MarketPrice> found = tradeDate == null
+                ? marketPriceRepository.findLatestByInstrumentId(instrumentId)
+                : marketPriceRepository.findByInstrumentIdAndPriceDate(instrumentId, tradeDate);
+        MarketPrice price = found.orElseThrow(NoPriceAvailableException::new);
+        if (price.validationStatus() == ValidationStatus.SUSPECT) {
+            throw new PriceNotReliableException();
+        }
+        if (!price.currency().equals(portfolio.currency())) {
+            throw new CurrencyMismatchException();
+        }
+        return price;
+    }
+
+    // El historial de una cartera solo avanza: no se admite una fecha anterior a la de su última operación
+    private void ensureNotBeforeLastTrade(Long portfolioId, LocalDate executionDate) {
+        Optional<LocalDate> last = transactionRepository.findLastExecutionDate(portfolioId);
+        if (last.isPresent() && executionDate.isBefore(last.get())) {
+            throw new TradeDateBeforeLastTradeException();
+        }
+    }
+}

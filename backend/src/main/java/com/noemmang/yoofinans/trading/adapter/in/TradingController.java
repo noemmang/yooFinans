@@ -1,0 +1,62 @@
+package com.noemmang.yoofinans.trading.adapter.in;
+
+import com.noemmang.yoofinans.trading.application.TradingService;
+import jakarta.validation.Valid;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+// API REST de compras, ventas, historial y posiciones de una cartera; el usuario sale siempre del token, nunca de la petición
+@RestController
+@RequestMapping("/api/portfolios/{portfolioId}")
+public class TradingController {
+
+    private final TradingService tradingService;
+
+    public TradingController(TradingService tradingService) {
+        this.tradingService = tradingService;
+    }
+
+    // POST .../transactions/buy: compra por importe y devuelve la operación con 201; 404 si la cartera o el instrumento no existen, 409 si falta saldo o precio
+    @PostMapping("/transactions/buy")
+    @ResponseStatus(HttpStatus.CREATED)
+    public TransactionResponse buy(@AuthenticationPrincipal Jwt jwt, @PathVariable Long portfolioId,
+                                   @Valid @RequestBody BuyRequest request) {
+        return TransactionResponse.from(tradingService.buy(userId(jwt), portfolioId, request.instrumentId(),
+                request.amount(), request.tradeDate()));
+    }
+
+    // POST .../transactions/sell: venta por participaciones y devuelve la operación con 201; 409 si no hay participaciones o precio suficientes
+    @PostMapping("/transactions/sell")
+    @ResponseStatus(HttpStatus.CREATED)
+    public TransactionResponse sell(@AuthenticationPrincipal Jwt jwt, @PathVariable Long portfolioId,
+                                    @Valid @RequestBody SellRequest request) {
+        return TransactionResponse.from(tradingService.sell(userId(jwt), portfolioId, request.instrumentId(),
+                request.shares(), request.tradeDate()));
+    }
+
+    // GET .../transactions: historial de la cartera, de la más reciente a la más antigua
+    @GetMapping("/transactions")
+    public List<TransactionResponse> transactions(@AuthenticationPrincipal Jwt jwt, @PathVariable Long portfolioId) {
+        return tradingService.listTransactions(userId(jwt), portfolioId).stream().map(TransactionResponse::from).toList();
+    }
+
+    // GET .../holdings: posiciones actuales de la cartera
+    @GetMapping("/holdings")
+    public List<HoldingResponse> holdings(@AuthenticationPrincipal Jwt jwt, @PathVariable Long portfolioId) {
+        return tradingService.listHoldings(userId(jwt), portfolioId).stream().map(HoldingResponse::from).toList();
+    }
+
+    // Id del usuario autenticado: está en el sub del JWT
+    private static Long userId(Jwt jwt) {
+        return Long.valueOf(jwt.getSubject());
+    }
+}
