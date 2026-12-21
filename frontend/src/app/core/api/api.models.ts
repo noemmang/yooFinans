@@ -57,11 +57,54 @@ export interface Portfolio {
   currency: string;
   initialCash: number;
   cashBalance: number;
+  fees: Fees;
   createdAt: string;
+}
+
+// Comisiones de una cartera y cuerpo de PUT /api/portfolios/{id}/fees: fijo en euros y porcentaje (0.25 es el 0,25 %)
+export interface Fees {
+  buyFixed: number;
+  buyPercent: number;
+  sellFixed: number;
+  sellPercent: number;
 }
 
 // Cuerpo de POST /api/portfolios
 export interface CreatePortfolioRequest {
   name: string;
   initialCash: number;
+}
+// Operación tal como la devuelven los endpoints de compra, venta e historial
+export interface Transaction {
+  id: number;
+  instrumentId: number;
+  type: 'BUY' | 'SELL';
+  requestedAt: string;
+  executionDate: string;
+  price: number;
+  priceSource: string;
+  shares: number;
+  grossAmount: number;
+  fee: number;
+  currency: string;
+}
+
+// Posición de una cartera en un instrumento
+export interface Holding {
+  instrumentId: number;
+  shares: number;
+}
+
+// Cuerpo de POST .../transactions/buy: sin tradeDate se usa la última sesión guardada
+export interface BuyRequest {
+  instrumentId: number;
+  amount: number;
+  tradeDate?: string;
+}
+
+// Cuerpo de POST .../transactions/sell
+export interface SellRequest {
+  instrumentId: number;
+  shares: number;
+  tradeDate?: string;
 }

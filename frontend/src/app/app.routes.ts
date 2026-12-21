@@ -26,6 +26,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/portfolios/portfolio-list').then((m) => m.PortfolioList),
   },
   {
+    path: 'portfolios/:id',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/portfolio-detail/portfolio-detail').then((m) => m.PortfolioDetail),
+  },
+  {
     path: 'profile',
     canActivate: [authGuard],
     loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage),

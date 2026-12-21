@@ -1,0 +1,49 @@
+import { registerLocaleData } from '@angular/common';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import localeEs from '@angular/common/locales/es';
+import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { describe, expect, it } from 'vitest';
+import { TradeForm } from './trade-form';
+
+registerLocaleData(localeEs);
+
+// Cubre que una compra se envía una sola vez y que un fallo sin respuesta recarga los datos
+describe('TradeForm', () => {
+  function setup() {
+    TestBed.configureTestingModule({
+      imports: [
+        TradeForm,
+        TranslocoTestingModule.forRoot({ langs: { es: {} }, translocoConfig: { defaultLang: 'es' } }),
+      ],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(TradeForm);
+    fixture.componentRef.setInput('portfolioId', 3);
+    fixture.componentRef.setInput('instruments', []);
+    fixture.componentRef.setInput('holdings', []);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component['form'].patchValue({ instrumentId: 1, amount: 100 });
+    return { component, http: TestBed.inject(HttpTestingController) };
+  }
+
+  it('sends only one request when submitted twice', () => {
+    const { component, http } = setup();
+    component['submit']();
+    component['submit']();
+    const req = http.expectOne('/api/portfolios/3/transactions/buy');
+    expect(req.request.body).toEqual({ instrumentId: 1, amount: 100 });
+  });
+
+  it('asks to reload when the result of the trade is unknown', () => {
+    const { component, http } = setup();
+    let reloads = 0;
+    component.traded.subscribe(() => reloads++);
+    component['submit']();
+    http.expectOne('/api/portfolios/3/transactions/buy').error(new ProgressEvent('error'));
+    expect(reloads).toBe(1);
+    expect(component['errorCode']()).toBe('UNKNOWN');
+  });
+});

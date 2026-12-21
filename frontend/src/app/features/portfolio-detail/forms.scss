@@ -1,0 +1,11 @@
+// Estilos comunes de los formularios de la cartera: una columna, que cabe igual en móvil y escritorio
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}

@@ -37,7 +37,8 @@
       "errorMin": "El saldo mínimo es 0,01",
       "errorMax": "El saldo máximo es 10.000.000",
       "errorDecimals": "Como máximo 2 decimales"
-    }
+    },
+    "open": "Abrir cartera"
   },
   "profile": {
     "title": "Mi perfil",
@@ -83,6 +84,57 @@
     "INVALID_USERNAME": "El nombre de usuario no es válido (de 3 a 30 letras, números, punto, guion o guion bajo)",
     "USERNAME_ALREADY_USED": "Ese nombre de usuario ya está en uso",
     "INVALID_AVATAR": "La foto no es válida",
-    "UNKNOWN": "No se han podido cargar los datos. Comprueba que el backend está en marcha"
+    "UNKNOWN": "No se han podido cargar los datos. Comprueba que el backend está en marcha",
+    "INSUFFICIENT_BALANCE": "Saldo insuficiente para el importe y la comisión",
+    "INSUFFICIENT_SHARES": "No tienes suficientes participaciones",
+    "NO_PRICE_AVAILABLE": "No hay precio guardado para esa fecha",
+    "PRICE_NOT_RELIABLE": "El precio de esa sesión está marcado como sospechoso y no se puede usar",
+    "TRADE_DATE_BEFORE_LAST_TRADE": "La fecha es anterior a la última operación de la cartera",
+    "CURRENCY_MISMATCH": "La divisa del precio no coincide con la de la cartera",
+    "COMMISSION_EXCEEDS_PROCEEDS": "La comisión supera el importe de la venta",
+    "AMOUNT_TOO_SMALL": "El importe es demasiado pequeño"
+  },
+  "trade": {
+    "title": "Operar",
+    "type": "Tipo de operación",
+    "buy": "Comprar",
+    "sell": "Vender",
+    "instrument": "Instrumento",
+    "amount": "Importe a invertir (EUR)",
+    "amountHint": "La comisión se suma aparte",
+    "shares": "Participaciones",
+    "all": "Vender todas",
+    "date": "Fecha (opcional)",
+    "dateHint": "Vacía: último cierre guardado",
+    "lastClose": "Último cierre: {{price}} ({{date}})",
+    "nothingToSell": "No tienes participaciones que vender.",
+    "bought": "Compra hecha: {{shares}} participaciones a {{price}}, cierre del {{date}}. Comisión: {{fee}}",
+    "sold": "Venta hecha: {{shares}} participaciones a {{price}}, cierre del {{date}}. Comisión: {{fee}}",
+    "unconfirmed": "No se ha podido confirmar la operación. Revisa el historial antes de repetirla.",
+    "errorRange": "Debe estar entre {{min}} y {{max}}",
+    "errorMin": "El mínimo es {{min}}",
+    "errorDecimals": "Como máximo {{max}} decimales"
+  },
+  "detail": {
+    "back": "Volver a mis carteras",
+    "holdings": "Posiciones",
+    "noHoldings": "Aún no tienes posiciones. Haz tu primera compra.",
+    "shares": "{{shares}} participaciones",
+    "history": "Historial",
+    "noHistory": "Todavía no hay operaciones.",
+    "price": "Precio",
+    "quantity": "Participaciones",
+    "gross": "Importe bruto",
+    "fee": "Comisión"
+  },
+  "fees": {
+    "title": "Comisiones",
+    "hint": "Se aplican solo a las operaciones nuevas.",
+    "buyFixed": "Fija por compra (EUR)",
+    "buyPercent": "Porcentaje por compra",
+    "sellFixed": "Fija por venta (EUR)",
+    "sellPercent": "Porcentaje por venta",
+    "save": "Guardar comisiones",
+    "saved": "Comisiones guardadas"
   }
 }

@@ -37,7 +37,8 @@
       "errorMin": "The minimum amount is 0.01",
       "errorMax": "The maximum amount is 10,000,000",
       "errorDecimals": "At most 2 decimals"
-    }
+    },
+    "open": "Open portfolio"
   },
   "profile": {
     "title": "My profile",
@@ -83,6 +84,57 @@
     "INVALID_USERNAME": "The username is not valid (3 to 30 letters, numbers, dot, hyphen or underscore)",
     "USERNAME_ALREADY_USED": "That username is already taken",
     "INVALID_AVATAR": "The photo is not valid",
-    "UNKNOWN": "The data could not be loaded. Check that the backend is running"
+    "UNKNOWN": "The data could not be loaded. Check that the backend is running",
+    "INSUFFICIENT_BALANCE": "Not enough cash for the amount plus the fee",
+    "INSUFFICIENT_SHARES": "You do not have enough shares",
+    "NO_PRICE_AVAILABLE": "There is no stored price for that date",
+    "PRICE_NOT_RELIABLE": "The price for that session is flagged as suspect and cannot be used",
+    "TRADE_DATE_BEFORE_LAST_TRADE": "The date is earlier than the portfolio's last trade",
+    "CURRENCY_MISMATCH": "The price currency does not match the portfolio currency",
+    "COMMISSION_EXCEEDS_PROCEEDS": "The fee is higher than the sale amount",
+    "AMOUNT_TOO_SMALL": "The amount is too small"
+  },
+  "trade": {
+    "title": "Trade",
+    "type": "Trade type",
+    "buy": "Buy",
+    "sell": "Sell",
+    "instrument": "Instrument",
+    "amount": "Amount to invest (EUR)",
+    "amountHint": "The fee is charged on top",
+    "shares": "Shares",
+    "all": "Sell all",
+    "date": "Date (optional)",
+    "dateHint": "Empty: latest stored close",
+    "lastClose": "Latest close: {{price}} ({{date}})",
+    "nothingToSell": "You have no shares to sell.",
+    "bought": "Bought {{shares}} shares at {{price}}, close of {{date}}. Fee: {{fee}}",
+    "sold": "Sold {{shares}} shares at {{price}}, close of {{date}}. Fee: {{fee}}",
+    "unconfirmed": "The trade could not be confirmed. Check the history before trying again.",
+    "errorRange": "Must be between {{min}} and {{max}}",
+    "errorMin": "The minimum is {{min}}",
+    "errorDecimals": "At most {{max}} decimals"
+  },
+  "detail": {
+    "back": "Back to my portfolios",
+    "holdings": "Holdings",
+    "noHoldings": "No holdings yet. Make your first purchase.",
+    "shares": "{{shares}} shares",
+    "history": "History",
+    "noHistory": "No trades yet.",
+    "price": "Price",
+    "quantity": "Shares",
+    "gross": "Gross amount",
+    "fee": "Fee"
+  },
+  "fees": {
+    "title": "Fees",
+    "hint": "They apply to new trades only.",
+    "buyFixed": "Fixed per buy (EUR)",
+    "buyPercent": "Percentage per buy",
+    "sellFixed": "Fixed per sell (EUR)",
+    "sellPercent": "Percentage per sell",
+    "save": "Save fees",
+    "saved": "Fees saved"
   }
 }

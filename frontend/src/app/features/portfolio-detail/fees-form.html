@@ -1,0 +1,30 @@
+<mat-card *transloco="let t">
+  <mat-card-header>
+    <mat-card-title>{{ t('fees.title') }}</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <p>{{ t('fees.hint') }}</p>
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      @for (field of fields; track field.name) {
+        <mat-form-field>
+          <mat-label>{{ t('fees.' + field.name) }}</mat-label>
+          <input matInput type="number" step="0.01" inputmode="decimal" [formControlName]="field.name" />
+          @if (form.controls[field.name].hasError('required')) {
+            <mat-error>{{ t('validation.required') }}</mat-error>
+          } @else if (form.controls[field.name].hasError('decimals')) {
+            <mat-error>{{ t('trade.errorDecimals', { max: field.decimals }) }}</mat-error>
+          } @else {
+            <mat-error>{{ t('trade.errorRange', { min: 0, max: field.max }) }}</mat-error>
+          }
+        </mat-form-field>
+      }
+      @if (errorCode(); as code) {
+        <p class="error" role="alert">{{ t('errors.' + code) }}</p>
+      }
+      @if (saved()) {
+        <p role="status">{{ t('fees.saved') }}</p>
+      }
+      <button mat-stroked-button type="submit" [disabled]="saving()">{{ t('fees.save') }}</button>
+    </form>
+  </mat-card-content>
+</mat-card>

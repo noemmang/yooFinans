@@ -1,0 +1,86 @@
+<ng-container *transloco="let t">
+  <a routerLink="/portfolios">{{ t('detail.back') }}</a>
+
+  @if (portfolio.isLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (errorCode(); as code) {
+    <p class="error" role="alert">{{ t('errors.' + code) }}</p>
+  } @else if (portfolio.hasValue() && instruments.hasValue() && holdings.hasValue() && transactions.hasValue()) {
+    <header>
+      <h1>{{ portfolio.value().name }}</h1>
+      <span class="label">{{ t('portfolios.balance') }}</span>
+      <strong>{{
+        portfolio.value().cashBalance | currency: portfolio.value().currency : 'symbol' : '1.2-2' : language.current()
+      }}</strong>
+    </header>
+
+    <div class="layout">
+      <app-trade-form
+        [portfolioId]="id"
+        [instruments]="instruments.value()"
+        [holdings]="holdings.value()"
+        (traded)="reload()"
+      />
+
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>{{ t('detail.holdings') }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <ul>
+            @for (holding of holdings.value(); track holding.instrumentId) {
+              <li class="row">
+                <strong>{{ tickers().get(holding.instrumentId) }}</strong>
+                <span>{{ t('detail.shares', { shares: (holding.shares | number: '1.0-6' : language.current()) }) }}</span>
+              </li>
+            } @empty {
+              <li>{{ t('detail.noHoldings') }}</li>
+            }
+          </ul>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="history">
+        <mat-card-header>
+          <mat-card-title>{{ t('detail.history') }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <ul>
+            @for (tx of transactions.value(); track tx.id) {
+              <li>
+                <div class="row">
+                  <strong>{{ t(tx.type === 'BUY' ? 'trade.buy' : 'trade.sell') }} {{ tickers().get(tx.instrumentId) }}</strong>
+                  <span>{{ tx.executionDate | date: 'mediumDate' : undefined : language.current() }}</span>
+                </div>
+                <dl>
+                  <div>
+                    <dt>{{ t('detail.quantity') }}</dt>
+                    <dd>{{ tx.shares | number: '1.0-6' : language.current() }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ t('detail.price') }}</dt>
+                    <dd>{{ tx.price | currency: tx.currency : 'symbol' : '1.2-6' : language.current() }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ t('detail.gross') }}</dt>
+                    <dd>{{ tx.grossAmount | currency: tx.currency : 'symbol' : '1.2-2' : language.current() }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ t('detail.fee') }}</dt>
+                    <dd>{{ tx.fee | currency: tx.currency : 'symbol' : '1.2-2' : language.current() }}</dd>
+                  </div>
+                </dl>
+              </li>
+            } @empty {
+              <li>{{ t('detail.noHistory') }}</li>
+            }
+          </ul>
+        </mat-card-content>
+      </mat-card>
+
+      <app-fees-form [portfolio]="portfolio.value()" (updated)="portfolio.reload()" />
+    </div>
+  }
+</ng-container>

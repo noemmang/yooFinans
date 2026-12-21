@@ -1,0 +1,106 @@
+<mat-card *transloco="let t">
+  <mat-card-header>
+    <mat-card-title>{{ t('trade.title') }}</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <mat-button-toggle-group
+      [value]="mode()"
+      [disabled]="saving()"
+      [attr.aria-label]="t('trade.type')"
+      (change)="setMode($event.value)"
+    >
+      <mat-button-toggle value="BUY">{{ t('trade.buy') }}</mat-button-toggle>
+      <mat-button-toggle value="SELL">{{ t('trade.sell') }}</mat-button-toggle>
+    </mat-button-toggle-group>
+
+    @if (done(); as tx) {
+      <p role="status">
+        {{
+          t(tx.type === 'BUY' ? 'trade.bought' : 'trade.sold', {
+            shares: (tx.shares | number: '1.0-6' : language.current()),
+            price: (tx.price | currency: tx.currency : 'symbol' : '1.2-6' : language.current()),
+            date: (tx.executionDate | date: 'mediumDate' : undefined : language.current()),
+            fee: (tx.fee | currency: tx.currency : 'symbol' : '1.2-2' : language.current()),
+          })
+        }}
+      </p>
+    }
+
+    @if (mode() === 'SELL' && options().length === 0) {
+      <p>{{ t('trade.nothingToSell') }}</p>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <mat-form-field>
+          <mat-label>{{ t('trade.instrument') }}</mat-label>
+          <mat-select formControlName="instrumentId">
+            @for (instrument of options(); track instrument.id) {
+              <mat-option [value]="instrument.id">{{ instrument.ticker }} - {{ instrument.name }}</mat-option>
+            }
+          </mat-select>
+          @if (lastPrice(); as last) {
+            <mat-hint>
+              {{
+                t('trade.lastClose', {
+                  price: (last.closePrice | currency: last.currency : 'symbol' : '1.2-6' : language.current()),
+                  date: (last.date | date: 'mediumDate' : undefined : language.current()),
+                })
+              }}
+            </mat-hint>
+          }
+          <mat-error>{{ t('validation.required') }}</mat-error>
+        </mat-form-field>
+
+        @if (mode() === 'BUY') {
+          <mat-form-field>
+            <mat-label>{{ t('trade.amount') }}</mat-label>
+            <input matInput type="number" step="0.01" inputmode="decimal" formControlName="amount" />
+            <mat-hint>{{ t('trade.amountHint') }}</mat-hint>
+            @if (form.controls.amount.hasError('required')) {
+              <mat-error>{{ t('validation.required') }}</mat-error>
+            } @else if (form.controls.amount.hasError('decimals')) {
+              <mat-error>{{ t('trade.errorDecimals', { max: 2 }) }}</mat-error>
+            } @else {
+              <mat-error>{{
+                t('trade.errorRange', {
+                  min: (0.01 | number: '1.2-2' : language.current()),
+                  max: (10000000 | number: '1.0-0' : language.current()),
+                })
+              }}</mat-error>
+            }
+          </mat-form-field>
+        } @else {
+          <mat-form-field>
+            <mat-label>{{ t('trade.shares') }}</mat-label>
+            <input matInput type="number" step="0.000001" inputmode="decimal" formControlName="shares" />
+            @if (form.controls.shares.hasError('required')) {
+              <mat-error>{{ t('validation.required') }}</mat-error>
+            } @else if (form.controls.shares.hasError('decimals')) {
+              <mat-error>{{ t('trade.errorDecimals', { max: 6 }) }}</mat-error>
+            } @else {
+              <mat-error>{{ t('trade.errorMin', { min: (0.000001 | number: '1.6-6' : language.current()) }) }}</mat-error>
+            }
+          </mat-form-field>
+          @if (held()) {
+            <button mat-button type="button" (click)="sellAll()">{{ t('trade.all') }}</button>
+          }
+        }
+
+        <mat-form-field>
+          <mat-label>{{ t('trade.date') }}</mat-label>
+          <input matInput type="date" formControlName="tradeDate" />
+          <mat-hint>{{ t('trade.dateHint') }}</mat-hint>
+        </mat-form-field>
+
+        @if (errorCode(); as code) {
+          <p class="error" role="alert">{{ t(code === 'UNKNOWN' ? 'trade.unconfirmed' : 'errors.' + code) }}</p>
+        }
+        @if (saving()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+        <button mat-flat-button type="submit" [disabled]="saving()">
+          {{ t(mode() === 'BUY' ? 'trade.buy' : 'trade.sell') }}
+        </button>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CreatePortfolioRequest, Portfolio } from './api.models';
+import { CreatePortfolioRequest, Fees, Portfolio } from './api.models';
 
 // Cliente HTTP escrito a mano de los endpoints de carteras (el token lo añade el interceptor)
 @Injectable({ providedIn: 'root' })
@@ -16,5 +16,15 @@ export class PortfoliosApi {
   // Crea una cartera y devuelve la creada
   create(request: CreatePortfolioRequest): Observable<Portfolio> {
     return this.http.post<Portfolio>('/api/portfolios', request);
+  }
+
+  // Devuelve una cartera del usuario
+  get(id: number): Observable<Portfolio> {
+    return this.http.get<Portfolio>(`/api/portfolios/${id}`);
+  }
+
+  // Sustituye las comisiones y devuelve la cartera actualizada
+  updateFees(id: number, fees: Fees): Observable<Portfolio> {
+    return this.http.put<Portfolio>(`/api/portfolios/${id}/fees`, fees);
   }
 }

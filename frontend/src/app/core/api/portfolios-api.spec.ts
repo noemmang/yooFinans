@@ -29,4 +29,15 @@ describe('PortfoliosApi', () => {
     req.flush({});
     http.verify();
   });
+
+  it('reads one portfolio and replaces its fees with PUT', () => {
+    const { api, http } = setup();
+    const fees = { buyFixed: 1, buyPercent: 0, sellFixed: 1, sellPercent: 0.25 };
+    api.get(3).subscribe();
+    expect(http.expectOne('/api/portfolios/3').request.method).toBe('GET');
+    api.updateFees(3, fees).subscribe();
+    const req = http.expectOne('/api/portfolios/3/fees');
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual(fees);
+  });
 });
