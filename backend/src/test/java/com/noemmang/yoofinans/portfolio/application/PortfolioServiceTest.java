@@ -7,6 +7,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.noemmang.yoofinans.portfolio.domain.FeeSchedule;
 import com.noemmang.yoofinans.portfolio.domain.Portfolio;
 import com.noemmang.yoofinans.portfolio.domain.PortfolioLimitReachedException;
 import com.noemmang.yoofinans.portfolio.domain.PortfolioNameAlreadyUsedException;
@@ -24,7 +25,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-// Reglas de los casos de uso de carteras: límite por usuario, nombre único normalizado y acceso solo a las propias
+// Reglas de los casos de uso de carteras: límite por usuario, nombre único normalizado, acceso solo a las propias, bloqueo para operar y cambio de comisiones
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class PortfolioServiceTest {
@@ -77,7 +78,7 @@ class PortfolioServiceTest {
     @Test
     void returnsAPortfolioOfTheUser() {
         Portfolio portfolio = new Portfolio(5L, USER_ID, "Mi cartera", "EUR", new BigDecimal("100.00"),
-                new BigDecimal("100.00"), Instant.now());
+                new BigDecimal("100.00"), FeeSchedule.NONE, Instant.now());
         when(portfolioRepository.findByIdAndUserId(5L, USER_ID)).thenReturn(Optional.of(portfolio));
 
         assertEquals(portfolio, service.getFor(USER_ID, 5L));
@@ -93,9 +94,53 @@ class PortfolioServiceTest {
     @Test
     void listsThePortfoliosOfTheUser() {
         Portfolio portfolio = new Portfolio(5L, USER_ID, "Mi cartera", "EUR", new BigDecimal("100.00"),
-                new BigDecimal("100.00"), Instant.now());
+                new BigDecimal("100.00"), FeeSchedule.NONE, Instant.now());
         when(portfolioRepository.findAllByUserId(USER_ID)).thenReturn(List.of(portfolio));
 
         assertEquals(List.of(portfolio), service.listFor(USER_ID));
+    }
+
+    @Test
+    void locksAPortfolioOfTheUserForUpdate() {
+        Portfolio portfolio = new Portfolio(5L, USER_ID, "Mi cartera", "EUR", new BigDecimal("100.00"),
+                new BigDecimal("100.00"), FeeSchedule.NONE, Instant.now());
+        when(portfolioRepository.findByIdAndUserIdForUpdate(5L, USER_ID)).thenReturn(Optional.of(portfolio));
+
+        assertEquals(portfolio, service.getForUpdate(USER_ID, 5L));
+    }
+
+    @Test
+    void reportsNotFoundWhenLockingAMissingOrForeignPortfolio() {
+        when(portfolioRepository.findByIdAndUserIdForUpdate(5L, USER_ID)).thenReturn(Optional.empty());
+
+        assertThrows(PortfolioNotFoundException.class, () -> service.getForUpdate(USER_ID, 5L));
+    }
+
+    @Test
+    void passesTheNewBalanceToTheRepository() {
+        service.updateCashBalance(5L, new BigDecimal("42.00"));
+
+        verify(portfolioRepository).updateCashBalance(5L, new BigDecimal("42.00"));
+    }
+
+    @Test
+    void updatesTheFeesOfAnOwnPortfolioAndReturnsItWithThem() {
+        Portfolio portfolio = new Portfolio(5L, USER_ID, "Mi cartera", "EUR", new BigDecimal("100.00"),
+                new BigDecimal("100.00"), FeeSchedule.NONE, Instant.now());
+        FeeSchedule fees = new FeeSchedule(BigDecimal.ONE, new BigDecimal("0.25"), BigDecimal.ONE, BigDecimal.ZERO);
+        when(portfolioRepository.findByIdAndUserIdForUpdate(5L, USER_ID)).thenReturn(Optional.of(portfolio));
+
+        Portfolio updated = service.updateFees(USER_ID, 5L, fees);
+
+        verify(portfolioRepository).updateFees(5L, fees);
+        assertEquals(fees, updated.fees());
+    }
+
+    @Test
+    void doesNotUpdateTheFeesOfAForeignPortfolio() {
+        when(portfolioRepository.findByIdAndUserIdForUpdate(5L, USER_ID)).thenReturn(Optional.empty());
+
+        assertThrows(PortfolioNotFoundException.class, () -> service.updateFees(USER_ID, 5L, FeeSchedule.NONE));
+        verify(portfolioRepository, never()).updateFees(any(), any());
     }
 }

@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.noemmang.yoofinans.IntegrationTest;
 import com.noemmang.yoofinans.portfolio.application.PortfolioRepository;
+import com.noemmang.yoofinans.portfolio.domain.FeeSchedule;
 import com.noemmang.yoofinans.portfolio.domain.Portfolio;
 import com.noemmang.yoofinans.portfolio.domain.PortfolioNameAlreadyUsedException;
 import java.math.BigDecimal;
@@ -19,7 +20,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
-// Persistencia de carteras contra PostgreSQL real: lectura por usuario, nombre único y restricciones de la tabla
+// Persistencia de carteras contra PostgreSQL real: lectura por usuario, nombre único, bloqueo, saldo, comisiones y restricciones de la tabla (una por test)
 @IntegrationTest
 @Transactional
 class PortfolioRepositoryIntegrationTest {
@@ -169,5 +170,72 @@ class PortfolioRepositoryIntegrationTest {
         Integer remaining = jdbcTemplate.queryForObject(
                 "select count(*) from portfolios where user_id = ?", Integer.class, userId);
         assertEquals(0, remaining);
+    }
+
+    @Test
+    void savesANewPortfolioWithoutFees() {
+        Portfolio saved = savePortfolio(newUserId(), "Mi cartera");
+
+        assertEquals(FeeSchedule.NONE, saved.fees());
+    }
+
+    @Test
+    void updatesTheFeesAndReadsThemBack() {
+        Long userId = newUserId();
+        Portfolio saved = savePortfolio(userId, "Mi cartera");
+        FeeSchedule fees = new FeeSchedule(new BigDecimal("1"), new BigDecimal("0.25"), new BigDecimal("2.5"), new BigDecimal("0.1"));
+
+        portfolioRepository.updateFees(saved.id(), fees);
+
+        assertEquals(fees, portfolioRepository.findByIdAndUserId(saved.id(), userId).orElseThrow().fees());
+    }
+
+    @Test
+    void updatesTheCashBalanceWithoutTouchingTheInitialCash() {
+        Long userId = newUserId();
+        Portfolio saved = savePortfolio(userId, "Mi cartera");
+
+        portfolioRepository.updateCashBalance(saved.id(), new BigDecimal("640.25"));
+
+        Portfolio reloaded = portfolioRepository.findByIdAndUserId(saved.id(), userId).orElseThrow();
+        assertEquals(new BigDecimal("640.25"), reloaded.cashBalance());
+        assertEquals(new BigDecimal("1000.00"), reloaded.initialCash());
+    }
+
+    @Test
+    void locksOnlyAPortfolioOfTheGivenUser() {
+        Long owner = newUserId();
+        Long other = newUserId();
+        Portfolio saved = savePortfolio(owner, "Mi cartera");
+
+        assertEquals(saved, portfolioRepository.findByIdAndUserIdForUpdate(saved.id(), owner).orElseThrow());
+        assertTrue(portfolioRepository.findByIdAndUserIdForUpdate(saved.id(), other).isEmpty());
+    }
+
+    // Cada restricción va en su propio test: tras un error de la base, PostgreSQL deja abortada la transacción del test
+    private void assertFeeRejected(String sql) {
+        Long portfolioId = savePortfolio(newUserId(), "Mi cartera").id();
+
+        assertThrows(DataIntegrityViolationException.class, () -> jdbcTemplate.update(sql, portfolioId));
+    }
+
+    @Test
+    void rejectsABuyFixedFeeAboveTheMaximumInDatabase() {
+        assertFeeRejected("update portfolios set buy_fee_fixed = 1000.01 where id = ?");
+    }
+
+    @Test
+    void rejectsABuyPercentFeeAboveTheMaximumInDatabase() {
+        assertFeeRejected("update portfolios set buy_fee_percent = 10.0001 where id = ?");
+    }
+
+    @Test
+    void rejectsANegativeSellFixedFeeInDatabase() {
+        assertFeeRejected("update portfolios set sell_fee_fixed = -0.01 where id = ?");
+    }
+
+    @Test
+    void rejectsANegativeSellPercentFeeInDatabase() {
+        assertFeeRejected("update portfolios set sell_fee_percent = -0.0001 where id = ?");
     }
 }
