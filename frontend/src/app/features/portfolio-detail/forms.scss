@@ -18,3 +18,18 @@ form > mat-progress-bar,
 .error {
   color: var(--mat-sys-error);
 }
+
+// Los dos porcentajes de un instrumento van siempre juntos, también en móvil
+.weights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 8px;
+  }
+}

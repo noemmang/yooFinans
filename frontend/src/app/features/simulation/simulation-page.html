@@ -1,0 +1,108 @@
+<ng-container *transloco="let t">
+  <header>
+    <h1>{{ t('simulation.title') }}</h1>
+    <button
+      mat-flat-button
+      type="button"
+      [disabled]="!instruments.hasValue() || results.isLoading()"
+      (click)="configure()"
+    >
+      {{ t('simulation.configure') }}
+    </button>
+  </header>
+
+  @if (instruments.isLoading() || results.isLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (errorCode(); as code) {
+    <p class="error" role="alert">{{ t('errors.' + code) }}</p>
+  } @else if (columns().length) {
+    @if (differentPeriods()) {
+      <p role="status">{{ t('simulation.differentPeriods') }}</p>
+    }
+
+    <mat-card>
+      <mat-card-content>
+        <div class="table">
+          <table>
+            <thead>
+              <tr>
+                <td></td>
+                @for (c of columns(); track c.name) {
+                  <th scope="col" [class.second]="c.name === 'B'">
+                    {{ t('simulation.strategy', { name: c.name }) }}
+                    <span>{{ c.mix }}</span>
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">{{ t('simulation.value') }}</th>
+                @for (c of columns(); track c.name) {
+                  <td class="big">
+                    {{ c.result.value | currency: 'EUR' : 'symbol' : '1.2-2' : language.current() }}
+                  </td>
+                }
+              </tr>
+              <tr>
+                <th scope="row">{{ t('simulation.gain') }}</th>
+                @for (c of columns(); track c.name) {
+                  <td [class.gain]="c.result.gain > 0" [class.loss]="c.result.gain < 0">
+                    {{ c.result.gain > 0 ? '+' : ''
+                    }}{{
+                      c.result.gain | currency: 'EUR' : 'symbol' : '1.2-2' : language.current()
+                    }}
+                    <span
+                      >{{ c.result.returnPercent | number: '1.2-2' : language.current() }} %</span
+                    >
+                  </td>
+                }
+              </tr>
+              <tr>
+                <th scope="row">{{ t('simulation.invested') }}</th>
+                @for (c of columns(); track c.name) {
+                  <td>
+                    {{
+                      c.result.invested | currency: 'EUR' : 'symbol' : '1.2-2' : language.current()
+                    }}
+                  </td>
+                }
+              </tr>
+              <tr>
+                <th scope="row">{{ t('simulation.fees') }}</th>
+                @for (c of columns(); track c.name) {
+                  <td>
+                    {{ c.result.fees | currency: 'EUR' : 'symbol' : '1.2-2' : language.current() }}
+                  </td>
+                }
+              </tr>
+              <tr>
+                <th scope="row">{{ t('simulation.period') }}</th>
+                @for (c of columns(); track c.name) {
+                  <td>
+                    {{ c.result.startDate | date: 'mediumDate' : undefined : language.current() }}
+                    <span>{{
+                      c.result.endDate | date: 'mediumDate' : undefined : language.current()
+                    }}</span>
+                  </td>
+                }
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">{{ t('simulation.note') }}</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <div echarts class="chart" [options]="chartOptions()" [autoResize]="true"></div>
+        <p class="note">{{ t('simulation.legend') }}</p>
+      </mat-card-content>
+    </mat-card>
+  } @else if (!results.isLoading()) {
+    <p>{{ t('simulation.empty') }}</p>
+  }
+</ng-container>

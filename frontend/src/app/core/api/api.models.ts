@@ -148,3 +148,24 @@ export interface PortfolioEvolution {
   points: { date: string; cash: number; marketValue: number; totalValue: number; gain: number }[];
   skippedDates: string[];
 }
+
+export interface SimulationRequest {
+  monthlyAmount: number;
+  from: string;
+  to?: string;
+  feeFixed: number;
+  feePercent: number;
+  allocations: { instrumentId: number; percent: number }[];
+}
+
+export interface SimulationResult {
+  startDate: string;
+  endDate: string;
+  invested: number;
+  fees: number;
+  value: number;
+  gain: number;
+  returnPercent: number;
+  positions: { instrumentId: number; shares: number; value: number }[];
+  points: { date: string; paid: number; value: number }[];
+}

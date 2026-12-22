@@ -8,7 +8,8 @@
     "login": "Iniciar sesión",
     "logout": "Cerrar sesión",
     "profile": "Perfil",
-    "language": "Cambiar idioma"
+    "language": "Cambiar idioma",
+    "simulation": "Simulación"
   },
   "auth": {
     "loginTitle": "Iniciar sesión",
@@ -153,5 +154,31 @@
   },
   "dialog": {
     "close": "Cerrar"
+  },
+  "simulation": {
+    "title": "Simulación",
+    "configure": "Configurar simulación",
+    "run": "Simular",
+    "empty": "Compara qué habría pasado aportando cada mes con dos repartos distintos, usando los precios guardados.",
+    "strategy": "Reparto {{name}}",
+    "monthlyAmount": "Aportación mensual (€)",
+    "from": "Desde",
+    "to": "Hasta",
+    "toHint": "Vacío: hasta hoy",
+    "feeFixed": "Comisión fija (€)",
+    "feePercent": "Comisión (%)",
+    "feeHint": "Por cada instrumento y aportación",
+    "weightsHint": "El reparto A debe sumar 100 %. El B es opcional: déjalo vacío para simular solo A.",
+    "errorValue": "Valor fuera de rango",
+    "errorWeight": "Entre 1 y 100, con 2 decimales como máximo",
+    "value": "Valor",
+    "paid": "Pagado",
+    "gain": "Ganancia",
+    "invested": "Aportado",
+    "fees": "Comisiones",
+    "period": "Periodo",
+    "note": "Empieza en el primer precio guardado desde la fecha elegida. Rentabilidad sobre lo pagado, comisiones incluidas. Resultados pasados no garantizan resultados futuros.",
+    "legend": "Línea continua: valor. Discontinua: total pagado.",
+    "differentPeriods": "Atención: A y B no cubren las mismas fechas o aportaciones, así que la comparación no es equivalente."
   }
 }

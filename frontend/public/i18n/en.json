@@ -8,7 +8,8 @@
     "login": "Log in",
     "logout": "Log out",
     "profile": "Profile",
-    "language": "Change language"
+    "language": "Change language",
+    "simulation": "Simulation"
   },
   "auth": {
     "loginTitle": "Log in",
@@ -153,5 +154,31 @@
   },
   "dialog": {
     "close": "Close"
+  },
+  "simulation": {
+    "title": "Simulation",
+    "configure": "Set up simulation",
+    "run": "Run simulation",
+    "empty": "Compare what would have happened investing every month with two different allocations, using stored prices.",
+    "strategy": "Allocation {{name}}",
+    "monthlyAmount": "Monthly contribution (€)",
+    "from": "From",
+    "to": "To",
+    "toHint": "Empty: until today",
+    "feeFixed": "Fixed fee (€)",
+    "feePercent": "Fee (%)",
+    "feeHint": "Per instrument and contribution",
+    "weightsHint": "Allocation A must add up to 100%. B is optional: leave it empty to simulate only A.",
+    "errorValue": "Value out of range",
+    "errorWeight": "Between 1 and 100, up to 2 decimals",
+    "value": "Value",
+    "paid": "Paid",
+    "gain": "Gain",
+    "invested": "Contributed",
+    "fees": "Fees",
+    "period": "Period",
+    "note": "Starts at the first stored price from the chosen date. Return is measured on the total paid, fees included. Past results do not guarantee future results.",
+    "legend": "Solid line: value. Dashed: total paid.",
+    "differentPeriods": "Note: A and B do not cover the same dates or contributions, so the comparison is not like for like."
   }
 }
