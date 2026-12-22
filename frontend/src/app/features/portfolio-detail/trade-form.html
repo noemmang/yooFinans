@@ -27,8 +27,8 @@
     @if (mode() === 'SELL' && options().length === 0) {
       <p>{{ t('trade.nothingToSell') }}</p>
     } @else {
-      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-        <mat-form-field>
+      <form id="tradeForm" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <mat-form-field class="wide">
           <mat-label>{{ t('trade.instrument') }}</mat-label>
           <mat-select formControlName="instrumentId">
             @for (instrument of options(); track instrument.id) {
@@ -95,15 +95,17 @@
         @if (saving()) {
           <mat-progress-bar mode="indeterminate" />
         }
-        <button mat-flat-button type="submit" [disabled]="saving()">
-          {{ t(mode() === 'BUY' ? 'trade.buy' : 'trade.sell') }}
-        </button>
       </form>
     }
   </mat-dialog-content>
-  @if (dialogRef) {
-    <mat-dialog-actions align="end">
+  <mat-dialog-actions align="end">
+    @if (dialogRef) {
       <button mat-button type="button" mat-dialog-close [disabled]="saving()">{{ t('dialog.close') }}</button>
-    </mat-dialog-actions>
-  }
+    }
+    @if (mode() === 'BUY' || options().length) {
+        <button mat-flat-button type="submit" form="tradeForm" [disabled]="saving()">
+          {{ t(mode() === 'BUY' ? 'trade.buy' : 'trade.sell') }}
+        </button>
+      }
+  </mat-dialog-actions>
 </ng-container>

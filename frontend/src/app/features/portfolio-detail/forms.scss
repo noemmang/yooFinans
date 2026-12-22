@@ -1,9 +1,18 @@
 // Estilos comunes de los formularios de la cartera: una columna, que cabe igual en móvil y escritorio
+// Los campos se reparten en las columnas que quepan: dos en pantallas anchas y una en móvil
 form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 8px 16px;
+  align-items: start;
+  padding-top: 8px;
+}
+
+// Los avisos y la barra de progreso ocupan todo el ancho
+form > p,
+form > mat-progress-bar,
+.wide {
+  grid-column: 1 / -1;
 }
 
 .error {

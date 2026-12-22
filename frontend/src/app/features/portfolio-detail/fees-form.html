@@ -2,7 +2,7 @@
   <h2 mat-dialog-title>{{ t('fees.title') }}</h2>
   <mat-dialog-content>
     <p>{{ t('fees.hint') }}</p>
-    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <form id="feesForm" [formGroup]="form" (ngSubmit)="save()" novalidate>
       @for (field of fields; track field.name) {
         <mat-form-field>
           <mat-label>{{ t('fees.' + field.name) }}</mat-label>
@@ -19,12 +19,12 @@
       @if (errorCode(); as code) {
         <p class="error" role="alert">{{ t('errors.' + code) }}</p>
       }
-      <button mat-flat-button type="submit" [disabled]="saving()">{{ t('fees.save') }}</button>
     </form>
   </mat-dialog-content>
-  @if (dialogRef) {
-    <mat-dialog-actions align="end">
+  <mat-dialog-actions align="end">
+    @if (dialogRef) {
       <button mat-button type="button" mat-dialog-close [disabled]="saving()">{{ t('dialog.close') }}</button>
-    </mat-dialog-actions>
-  }
+    }
+    <button mat-flat-button type="submit" form="feesForm" [disabled]="saving()">{{ t('fees.save') }}</button>
+  </mat-dialog-actions>
 </ng-container>

@@ -2,18 +2,20 @@ a {
   color: var(--mat-sys-primary);
 }
 
+// Nombre a la izquierda y botones a la derecha; en móvil los botones bajan si no caben
 header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
   margin: 16px 0;
 
   h1 {
-    margin: 0 0 8px;
+    margin: 0;
+    min-width: 0;
     font: var(--mat-sys-title-large);
     overflow-wrap: anywhere;
-  }
-
-  strong {
-    display: block;
-    font: var(--mat-sys-headline-medium);
   }
 }
 
@@ -27,7 +29,7 @@ dt {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 16px;
+  margin-left: auto;
 }
 
 ul {

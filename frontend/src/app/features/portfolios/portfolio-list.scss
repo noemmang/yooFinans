@@ -6,8 +6,9 @@ h1 {
 // Botón flotante siempre a mano, por encima de la zona segura del móvil
 .add {
   position: fixed;
-  right: 24px;
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  // En pantallas anchas se queda junto al contenido (que mide 1100px como máximo), no en la esquina
+  right: max(32px, calc((100vw - 1100px) / 2 + 24px));
+  bottom: calc(40px + env(safe-area-inset-bottom, 0px));
   font-size: 2rem;
 }
 

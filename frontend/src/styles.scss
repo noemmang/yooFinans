@@ -109,7 +109,7 @@ html .mat-mdc-fab {
   color: var(--mat-sys-on-primary);
 }
 
-// Color de hover: el botón relleno pasa de ámbar a crema y el de solo texto se rellena de ámbar; en ambos el texto queda oscuro
+// Color de hover: el botón relleno pasa de ámbar a crema y el de solo texto se rellena de coral, para no confundirse con el ámbar de al lado; en ambos el texto queda oscuro
 @mixin filled-hover {
   background-color: var(--mat-sys-on-surface);
   color: var(--mat-sys-on-primary);
@@ -117,8 +117,8 @@ html .mat-mdc-fab {
 }
 
 @mixin text-hover {
-  background-color: var(--mat-sys-primary);
-  color: var(--mat-sys-on-primary);
+  background-color: var(--mat-sys-tertiary);
+  color: var(--mat-sys-on-tertiary);
   transform: translateY(-2px);
 }
 
@@ -203,4 +203,21 @@ html .mat-button-toggle .mat-button-toggle-focus-overlay {
   display: flex;
   flex-direction: column;
   min-height: 0;
+}
+
+// Las ventanas usan el alto que necesiten; solo si la pantalla es muy baja se puede desplazar el contenido
+html .mat-mdc-dialog-content {
+  max-height: none;
+}
+
+// En pantallas bajas se quitan márgenes para que el formulario siga entrando
+@media (max-height: 640px) {
+  html .mat-mdc-dialog-title {
+    padding-bottom: 0;
+  }
+
+  html .mat-mdc-dialog-actions {
+    min-height: 0;
+    padding-block: 8px;
+  }
 }

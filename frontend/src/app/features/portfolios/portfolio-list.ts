@@ -40,6 +40,6 @@ export class PortfolioList {
   protected readonly loadErrorCode = computed(() => (this.portfolios.error() ? errorCodeOf(this.portfolios.error()) : null));
 
   protected open(content: TemplateRef<unknown>): void {
-    this.dialog.open(content, { width: '480px', maxWidth: '92vw' });
+    this.dialog.open(content, { width: '720px', maxWidth: '94vw', maxHeight: '96vh' });
   }
 }

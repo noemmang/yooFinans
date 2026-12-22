@@ -1,7 +1,7 @@
 <ng-container *transloco="let t">
   <h2 mat-dialog-title>{{ t('portfolios.create.title') }}</h2>
   <mat-dialog-content>
-    <form [formGroup]="form" (ngSubmit)="create()" novalidate>
+    <form id="createForm" [formGroup]="form" (ngSubmit)="create()" novalidate>
       <mat-form-field>
         <mat-label>{{ t('portfolios.create.name') }}</mat-label>
         <input matInput formControlName="name" autocomplete="off" />
@@ -35,12 +35,12 @@
         <mat-progress-bar mode="indeterminate" />
       }
 
-      <button mat-flat-button type="submit" [disabled]="saving()">{{ t('portfolios.create.submit') }}</button>
     </form>
   </mat-dialog-content>
-  @if (dialogRef) {
-    <mat-dialog-actions align="end">
+  <mat-dialog-actions align="end">
+    @if (dialogRef) {
       <button mat-button type="button" mat-dialog-close [disabled]="saving()">{{ t('dialog.close') }}</button>
-    </mat-dialog-actions>
-  }
+    }
+    <button mat-flat-button type="submit" form="createForm" [disabled]="saving()">{{ t('portfolios.create.submit') }}</button>
+  </mat-dialog-actions>
 </ng-container>

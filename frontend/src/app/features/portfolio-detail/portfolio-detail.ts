@@ -81,6 +81,6 @@ export class PortfolioDetail {
   }
 
   protected open(content: TemplateRef<unknown>): void {
-    this.dialog.open(content, { width: '480px', maxWidth: '92vw' });
+    this.dialog.open(content, { width: '720px', maxWidth: '94vw', maxHeight: '96vh' });
   }
 }
