@@ -108,3 +108,43 @@ export interface SellRequest {
   shares: number;
   tradeDate?: string;
 }
+
+// Posición valorada dentro del resumen (los porcentajes van de 0 a 100)
+export interface PositionSummary {
+  instrumentId: number;
+  ticker: string;
+  name: string;
+  shares: number;
+  price: number;
+  priceDate: string;
+  priceSuspect: boolean;
+  marketValue: number;
+  costBasis: number;
+  unrealizedGain: number;
+  weightPercent: number;
+}
+
+// Respuesta de GET /api/portfolios/{id}/summary
+export interface PortfolioSummary {
+  currency: string;
+  initialCash: number;
+  cash: number;
+  marketValue: number;
+  totalValue: number;
+  costBasis: number;
+  unrealizedGain: number;
+  realizedGain: number;
+  totalGain: number;
+  returnPercent: number;
+  feesPaid: number;
+  cashWeightPercent: number;
+  positions: PositionSummary[];
+}
+
+// Respuesta de GET /api/portfolios/{id}/evolution
+export interface PortfolioEvolution {
+  currency: string;
+  initialCash: number;
+  points: { date: string; cash: number; marketValue: number; totalValue: number; gain: number }[];
+  skippedDates: string[];
+}

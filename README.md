@@ -202,7 +202,7 @@ Se aceptan arranques en frío del backend a cambio de mantener el gasto muy bajo
 | 1 | Datos de mercado y actualización diaria | ✅ Hecha: catálogo, ingestión, API de consulta, gráfico y Job diario en Azure |
 | 2 | Usuarios y carteras | ✅ Hecha: registro, login con JWT y refresh token, perfil, carteras con saldo y su frontend |
 | 3 | Compras y ventas | ✅ Hecha: compras, ventas, comisiones, posiciones, historial y su frontend |
-| 4 | Dashboard y análisis | 🟡 En curso: API del resumen y la evolución de la cartera |
+| 4 | Dashboard y análisis | ✅ Hecha: patrimonio, rentabilidad, ganancias, comisiones, evolución y distribución |
 | 5 | Planes periódicos y simulaciones | ⬜ Pendiente |
 | 6 | Alertas | ⬜ Pendiente |
 | 7 | Fiscalidad | ⬜ Pendiente |
