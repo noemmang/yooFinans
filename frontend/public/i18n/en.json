@@ -68,6 +68,8 @@
     "maxLength": "At most {{max}} characters"
   },
   "errors": {
+    "HISTORY_HAS_GAPS": "The price history has missing days in that period.",
+    "INVALID_SIMULATION": "Invalid simulation: check that the allocation adds up to 100%.",
     "INSTRUMENT_NOT_FOUND": "The instrument does not exist",
     "EMAIL_ALREADY_REGISTERED": "That email is already registered",
     "INVALID_CREDENTIALS": "Incorrect email or password",

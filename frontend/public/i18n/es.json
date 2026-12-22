@@ -68,6 +68,8 @@
     "maxLength": "Máximo {{max}} caracteres"
   },
   "errors": {
+    "HISTORY_HAS_GAPS": "Al histórico de precios le faltan días en ese periodo.",
+    "INVALID_SIMULATION": "La simulación no es válida: revisa que el reparto sume 100 %.",
     "INSTRUMENT_NOT_FOUND": "El instrumento no existe",
     "EMAIL_ALREADY_REGISTERED": "Ese correo ya está registrado",
     "INVALID_CREDENTIALS": "Correo o contraseña incorrectos",
