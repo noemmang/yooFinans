@@ -1,6 +1,7 @@
 package com.noemmang.yoofinans.trading.adapter.in;
 
 import com.noemmang.yoofinans.trading.application.TradingService;
+import com.noemmang.yoofinans.trading.domain.TransactionType;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -43,10 +45,14 @@ public class TradingController {
                 request.shares(), request.tradeDate()));
     }
 
-    // GET .../transactions: historial de la cartera, de la más reciente a la más antigua
+    // GET .../transactions?page=&type=&instrumentId=: página de 10 operaciones, de la más reciente a la más antigua
     @GetMapping("/transactions")
-    public List<TransactionResponse> transactions(@AuthenticationPrincipal Jwt jwt, @PathVariable Long portfolioId) {
-        return tradingService.listTransactions(userId(jwt), portfolioId).stream().map(TransactionResponse::from).toList();
+    public TransactionPageResponse transactions(@AuthenticationPrincipal Jwt jwt, @PathVariable Long portfolioId,
+                                                @RequestParam(defaultValue = "0") int page,
+                                                @RequestParam(required = false) TransactionType type,
+                                                @RequestParam(required = false) Long instrumentId) {
+        return TransactionPageResponse.from(
+                tradingService.listTransactions(userId(jwt), portfolioId, type, instrumentId, page));
     }
 
     // GET .../holdings: posiciones actuales de la cartera

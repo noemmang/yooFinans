@@ -14,6 +14,8 @@ import com.noemmang.yoofinans.trading.application.HoldingRepository;
 import com.noemmang.yoofinans.trading.application.TransactionRepository;
 import com.noemmang.yoofinans.trading.domain.Holding;
 import com.noemmang.yoofinans.trading.domain.Transaction;
+import com.noemmang.yoofinans.trading.domain.TransactionType;
+import com.noemmang.yoofinans.trading.domain.TransactionPage;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -103,6 +105,31 @@ class TradingRepositoryIntegrationTest {
         Long otherPortfolio = portfolioRepository.save(Portfolio.open(otherUser, "Otra", new BigDecimal("100"))).id();
 
         assertTrue(transactionRepository.findAllByPortfolioId(otherPortfolio).isEmpty());
+    }
+
+    @Test
+    void pagesTheHistoryNewestFirstWithItsTotals() {
+        Transaction first = transactionRepository.save(buyOn(DAY_1, "100"));
+        Transaction second = transactionRepository.save(buyOn(DAY_2, "200"));
+        Transaction third = transactionRepository.save(buyOn(DAY_3, "300"));
+
+        TransactionPage newest = transactionRepository.findPage(portfolioId, null, null, 0, 2);
+        TransactionPage oldest = transactionRepository.findPage(portfolioId, null, null, 1, 2);
+
+        assertEquals(List.of(third, second), newest.items());
+        assertEquals(List.of(first), oldest.items());
+        assertEquals(2, newest.totalPages());
+        assertEquals(3, newest.totalItems());
+    }
+
+    @Test
+    void filtersTheHistoryByTypeAndInstrument() {
+        Transaction saved = transactionRepository.save(buyOn(DAY_1, "100"));
+
+        assertEquals(List.of(saved),
+                transactionRepository.findPage(portfolioId, TransactionType.BUY, instrumentId, 0, 10).items());
+        assertTrue(transactionRepository.findPage(portfolioId, TransactionType.SELL, null, 0, 10).items().isEmpty());
+        assertTrue(transactionRepository.findPage(portfolioId, null, instrumentId + 1_000, 0, 10).items().isEmpty());
     }
 
     @Test

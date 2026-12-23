@@ -203,7 +203,8 @@ class TradingApiIntegrationTest {
         assertCode(buy(token, portfolioId, "1000.01", null), 409, "INSUFFICIENT_BALANCE");
 
         assertEquals(new BigDecimal("1000.00"), cashBalance(token, portfolioId));
-        assertEquals("[]", api.send("GET", "/api/portfolios/" + portfolioId + "/transactions", null, token).body());
+        assertTrue(api.send("GET", "/api/portfolios/" + portfolioId + "/transactions", null, token).body()
+                .contains("\"totalItems\":0"));
         assertEquals("[]", api.send("GET", "/api/portfolios/" + portfolioId + "/holdings", null, token).body());
     }
 
@@ -280,6 +281,18 @@ class TradingApiIntegrationTest {
         assertCode(api.send("POST", "/api/portfolios/1/transactions/buy", "{\"instrumentId\":1,\"amount\":100}", null), 401, "UNAUTHORIZED");
         assertCode(api.send("GET", "/api/portfolios/1/transactions", null, null), 401, "UNAUTHORIZED");
         assertCode(api.send("GET", "/api/portfolios/1/holdings", null, null), 401, "UNAUTHORIZED");
+    }
+
+    @Test
+    void filtersTheHistoryByTypeAndRejectsAnUnknownOne() throws Exception {
+        String token = api.registerAndLogin();
+        String portfolioId = createPortfolio(token, "10000");
+        buy(token, portfolioId, "100", DAY_1);
+        String path = "/api/portfolios/" + portfolioId + "/transactions";
+
+        assertTrue(api.send("GET", path + "?type=SELL", null, token).body().contains("\"totalItems\":0"));
+        assertTrue(api.send("GET", path + "?type=BUY&page=0", null, token).body().contains("\"totalItems\":1"));
+        assertCode(api.send("GET", path + "?type=HOLD", null, token), 400, "INVALID_REQUEST");
     }
 
     @Test

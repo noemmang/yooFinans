@@ -2,9 +2,15 @@ package com.noemmang.yoofinans.trading.adapter.out;
 
 import com.noemmang.yoofinans.trading.application.TransactionRepository;
 import com.noemmang.yoofinans.trading.domain.Transaction;
+import com.noemmang.yoofinans.trading.domain.TransactionPage;
+import com.noemmang.yoofinans.trading.domain.TransactionType;
 import java.time.LocalDate;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 
 // Implementa el puerto del historial con JPA y traduce entre entidad y dominio
@@ -27,6 +33,15 @@ class JpaTransactionRepository implements TransactionRepository {
     public List<Transaction> findAllByPortfolioId(Long portfolioId) {
         return jpa.findAllByPortfolioIdOrderByExecutionDateDescIdDesc(portfolioId).stream()
                 .map(TransactionEntity::toDomain).toList();
+    }
+
+    @Override
+    public TransactionPage findPage(Long portfolioId, TransactionType type, Long instrumentId, int page, int size) {
+        Set<TransactionType> types = type == null ? EnumSet.allOf(TransactionType.class) : EnumSet.of(type);
+        Page<TransactionEntity> found = jpa.findPage(portfolioId, types, instrumentId == null ? 0L : instrumentId,
+                PageRequest.of(page, size));
+        return new TransactionPage(found.map(TransactionEntity::toDomain).getContent(), page,
+                found.getTotalPages(), found.getTotalElements());
     }
 
     @Override

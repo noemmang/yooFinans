@@ -14,6 +14,8 @@ import com.noemmang.yoofinans.trading.domain.NoPriceAvailableException;
 import com.noemmang.yoofinans.trading.domain.PriceNotReliableException;
 import com.noemmang.yoofinans.trading.domain.TradeDateBeforeLastTradeException;
 import com.noemmang.yoofinans.trading.domain.Transaction;
+import com.noemmang.yoofinans.trading.domain.TransactionPage;
+import com.noemmang.yoofinans.trading.domain.TransactionType;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -26,6 +28,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional
 public class TradingService {
+
+    static final int PAGE_SIZE = 10;
+    private static final int MAX_PAGE = 100_000;
 
     private final PortfolioService portfolioService;
     private final InstrumentRepository instrumentRepository;
@@ -85,11 +90,13 @@ public class TradingService {
         return transactionRepository.save(transaction);
     }
 
-    // Historial de una cartera del usuario, de la operación más reciente a la más antigua
+    // Página del historial de una cartera del usuario, de lo más reciente a lo más antiguo; type e instrumentId null no filtran
+    // Una página negativa o desmesurada se ajusta al rango admitido
     @Transactional(readOnly = true)
-    public List<Transaction> listTransactions(Long userId, Long portfolioId) {
+    public TransactionPage listTransactions(Long userId, Long portfolioId, TransactionType type, Long instrumentId, int page) {
         portfolioService.getFor(userId, portfolioId);
-        return transactionRepository.findAllByPortfolioId(portfolioId);
+        int safePage = Math.min(Math.max(page, 0), MAX_PAGE);
+        return transactionRepository.findPage(portfolioId, type, instrumentId, safePage, PAGE_SIZE);
     }
 
     // Posiciones actuales de una cartera del usuario

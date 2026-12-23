@@ -27,6 +27,7 @@ import com.noemmang.yoofinans.trading.domain.NoPriceAvailableException;
 import com.noemmang.yoofinans.trading.domain.PriceNotReliableException;
 import com.noemmang.yoofinans.trading.domain.TradeDateBeforeLastTradeException;
 import com.noemmang.yoofinans.trading.domain.Transaction;
+import com.noemmang.yoofinans.trading.domain.TransactionPage;
 import com.noemmang.yoofinans.trading.domain.TransactionType;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -257,16 +258,24 @@ class TradingServiceTest {
     void listsTheTransactionsOnlyForAnOwnPortfolio() {
         Transaction transaction = Transaction.buy(PORTFOLIO_ID, INSTRUMENT_ID, DAY, new BigDecimal("100.000000"), "TEST",
                 "EUR", new BigDecimal("100"), FeeSchedule.NONE);
-        when(transactionRepository.findAllByPortfolioId(PORTFOLIO_ID)).thenReturn(List.of(transaction));
+        TransactionPage page = new TransactionPage(List.of(transaction), 0, 1, 1);
+        when(transactionRepository.findPage(PORTFOLIO_ID, null, null, 0, TradingService.PAGE_SIZE)).thenReturn(page);
 
-        assertEquals(List.of(transaction), service.listTransactions(USER_ID, PORTFOLIO_ID));
+        assertEquals(page, service.listTransactions(USER_ID, PORTFOLIO_ID, null, null, 0));
+    }
+
+    @Test
+    void treatsANegativePageAsTheFirstOne() {
+        service.listTransactions(USER_ID, PORTFOLIO_ID, TransactionType.SELL, INSTRUMENT_ID, -3);
+
+        verify(transactionRepository).findPage(PORTFOLIO_ID, TransactionType.SELL, INSTRUMENT_ID, 0, TradingService.PAGE_SIZE);
     }
 
     @Test
     void doesNotListTheTransactionsOrHoldingsOfAForeignPortfolio() {
         when(portfolioService.getFor(USER_ID, PORTFOLIO_ID)).thenThrow(new PortfolioNotFoundException(PORTFOLIO_ID));
 
-        assertThrows(PortfolioNotFoundException.class, () -> service.listTransactions(USER_ID, PORTFOLIO_ID));
+        assertThrows(PortfolioNotFoundException.class, () -> service.listTransactions(USER_ID, PORTFOLIO_ID, null, null, 0));
         assertThrows(PortfolioNotFoundException.class, () -> service.listHoldings(USER_ID, PORTFOLIO_ID));
         verifyNoInteractions(transactionRepository, holdingRepository);
     }
