@@ -126,7 +126,12 @@
     "price": "Price",
     "quantity": "Shares",
     "gross": "Gross amount",
-    "fee": "Fee"
+    "fee": "Fee",
+    "all": "All",
+    "noMatches": "No trades match the filter.",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}} of {{total}}"
   },
   "fees": {
     "title": "Fees",

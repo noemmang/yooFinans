@@ -89,6 +89,21 @@ export interface Transaction {
   currency: string;
 }
 
+// Página del historial: operaciones, número de página (desde 0) y totales
+export interface TransactionPage {
+  items: Transaction[];
+  page: number;
+  totalPages: number;
+  totalItems: number;
+}
+
+// Filtros del historial; sin valor significa todos
+export interface TransactionQuery {
+  page: number;
+  type?: Transaction['type'];
+  instrumentId?: number;
+}
+
 // Posición de una cartera en un instrumento
 export interface Holding {
   instrumentId: number;

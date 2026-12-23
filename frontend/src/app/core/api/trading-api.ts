@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { BuyRequest, Holding, SellRequest, Transaction } from './api.models';
+import { BuyRequest, Holding, SellRequest, Transaction, TransactionPage, TransactionQuery } from './api.models';
 
 // Cliente HTTP de compras, ventas, historial y posiciones de una cartera
 @Injectable({ providedIn: 'root' })
@@ -18,9 +18,12 @@ export class TradingApi {
     return this.http.post<Transaction>(`/api/portfolios/${portfolioId}/transactions/sell`, request);
   }
 
-  // Historial, de la operación más reciente a la más antigua
-  transactions(portfolioId: number): Observable<Transaction[]> {
-    return this.http.get<Transaction[]>(`/api/portfolios/${portfolioId}/transactions`);
+  // Página del historial, de la operación más reciente a la más antigua, con los filtros indicados
+  transactions(portfolioId: number, query: TransactionQuery): Observable<TransactionPage> {
+    const params: Record<string, string | number> = { page: query.page };
+    if (query.type) params['type'] = query.type;
+    if (query.instrumentId) params['instrumentId'] = query.instrumentId;
+    return this.http.get<TransactionPage>(`/api/portfolios/${portfolioId}/transactions`, { params });
   }
 
   // Posiciones actuales

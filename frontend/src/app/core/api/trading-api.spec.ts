@@ -22,11 +22,17 @@ describe('TradingApi', () => {
     expect(sell.request.body).toEqual({ instrumentId: 1, shares: 0.5, tradeDate: '2026-12-18' });
   });
 
+  it('sends the history filters as query parameters', () => {
+    const { api, http } = setup();
+    api.transactions(3, { page: 2, type: 'SELL', instrumentId: 1 }).subscribe();
+    http.expectOne('/api/portfolios/3/transactions?page=2&type=SELL&instrumentId=1');
+  });
+
   it('reads the history and the holdings', () => {
     const { api, http } = setup();
-    api.transactions(3).subscribe();
+    api.transactions(3, { page: 0 }).subscribe();
     api.holdings(3).subscribe();
-    expect(http.expectOne('/api/portfolios/3/transactions').request.method).toBe('GET');
+    expect(http.expectOne('/api/portfolios/3/transactions?page=0').request.method).toBe('GET');
     expect(http.expectOne('/api/portfolios/3/holdings').request.method).toBe('GET');
   });
 });

@@ -126,7 +126,12 @@
     "price": "Precio",
     "quantity": "Participaciones",
     "gross": "Importe bruto",
-    "fee": "Comisión"
+    "fee": "Comisión",
+    "all": "Todos",
+    "noMatches": "Ninguna operación cumple el filtro.",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "page": "Página {{page}} de {{total}}"
   },
   "fees": {
     "title": "Comisiones",

@@ -7,7 +7,7 @@
 
   @if (errorCode(); as code) {
     <p class="error" role="alert">{{ t('errors.' + code) }}</p>
-  } @else if (portfolio.hasValue() && instruments.hasValue() && holdings.hasValue() && transactions.hasValue() && summary.hasValue() && evolution.hasValue()) {
+  } @else if (portfolio.hasValue() && instruments.hasValue() && holdings.hasValue() && summary.hasValue() && evolution.hasValue()) {
     <header>
       <h1>{{ portfolio.value().name }}</h1>
       <div class="actions">
@@ -18,43 +18,7 @@
 
     <app-portfolio-dashboard [summary]="summary.value()" [evolution]="evolution.value()" />
 
-    <mat-card class="history">
-      <mat-card-header>
-        <mat-card-title>{{ t('detail.history') }}</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <ul>
-          @for (tx of transactions.value(); track tx.id) {
-            <li>
-              <div class="row">
-                <strong>{{ t(tx.type === 'BUY' ? 'trade.buy' : 'trade.sell') }} {{ tickers().get(tx.instrumentId) }}</strong>
-                <span>{{ tx.executionDate | date: 'mediumDate' : undefined : language.current() }}</span>
-              </div>
-              <dl>
-                <div>
-                  <dt>{{ t('detail.quantity') }}</dt>
-                  <dd>{{ tx.shares | number: '1.0-6' : language.current() }}</dd>
-                </div>
-                <div>
-                  <dt>{{ t('detail.price') }}</dt>
-                  <dd>{{ tx.price | currency: tx.currency : 'symbol' : '1.2-6' : language.current() }}</dd>
-                </div>
-                <div>
-                  <dt>{{ t('detail.gross') }}</dt>
-                  <dd>{{ tx.grossAmount | currency: tx.currency : 'symbol' : '1.2-2' : language.current() }}</dd>
-                </div>
-                <div>
-                  <dt>{{ t('detail.fee') }}</dt>
-                  <dd>{{ tx.fee | currency: tx.currency : 'symbol' : '1.2-2' : language.current() }}</dd>
-                </div>
-              </dl>
-            </li>
-          } @empty {
-            <li>{{ t('detail.noHistory') }}</li>
-          }
-        </ul>
-      </mat-card-content>
-    </mat-card>
+    <app-transaction-history [portfolioId]="id" [instruments]="instruments.value()" [version]="version()" />
   }
 
   <ng-template #tradeDialog>
