@@ -4,19 +4,24 @@
   padding-inline: 8px;
 }
 
+// Material envuelve el contenido del botón en un span: se centra aquí la foto con el nombre
+.content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .name {
   display: none;
   max-width: 200px;
-  margin-left: 8px;
   overflow: hidden;
-  vertical-align: middle;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 @media (min-width: 600px) {
   .name {
-    display: inline-block;
+    display: block;
   }
 }
 

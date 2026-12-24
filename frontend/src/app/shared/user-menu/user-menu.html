@@ -1,7 +1,9 @@
 <ng-container *transloco="let t">
   <button mat-button type="button" class="trigger" [matMenuTriggerFor]="menu" [attr.aria-label]="t('nav.account')">
-    <app-user-avatar [avatar]="auth.user()?.avatar" [name]="auth.user()?.username ?? auth.user()?.email ?? ''" />
-    <span class="name">{{ auth.user()?.username ?? auth.user()?.email }}</span>
+    <span class="content">
+      <app-user-avatar [avatar]="auth.user()?.avatar" [name]="auth.user()?.username ?? auth.user()?.email ?? ''" />
+      <span class="name">{{ auth.user()?.username ?? auth.user()?.email }}</span>
+    </span>
   </button>
 
   <mat-menu #menu="matMenu" xPosition="before">
