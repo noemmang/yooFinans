@@ -10,7 +10,7 @@ import java.util.List;
 
 // Plan periódico de compra; executions son los periodos ya resueltos e id es null hasta que se guarda
 public record InvestmentPlan(Long id, Long portfolioId, Long instrumentId, BigDecimal amount, Frequency frequency,
-                             int every, LocalDate startDate, int executions) {
+                             LocalDate startDate, int executions) {
 
     // Días de espera a partir de los cuales un periodo se omite por falta de precios
     private static final long MAX_WAIT_DAYS = 7;
@@ -21,12 +21,18 @@ public record InvestmentPlan(Long id, Long portfolioId, Long instrumentId, BigDe
 
     // Fecha prevista del siguiente periodo; se calcula desde el inicio para no desplazar el día del mes (31 de enero, 28 de febrero, 31 de marzo)
     public LocalDate nextDate() {
-        long steps = (long) executions * every;
-        return frequency == Frequency.WEEKS ? startDate.plusWeeks(steps) : startDate.plusMonths(steps);
+        return switch (frequency) {
+            case DAILY -> startDate.plusDays(executions);
+            case WEEKLY -> startDate.plusWeeks(executions);
+            case MONTHLY -> startDate.plusMonths(executions);
+            case QUARTERLY -> startDate.plusMonths(executions * 3L);
+            case ANNUAL -> startDate.plusYears(executions);
+        };
     }
 
     // Recibe los precios ordenados por fecha y resuelve todos los periodos que ya tienen sesión
     // Cada periodo compra en la primera sesión no sospechosa desde su fecha; si tarda 7 días o más, se omite
+    // El plan diario compra una vez en cada sesión: los días sin mercado no acumulan compras
     public Due due(List<MarketPrice> prices) {
         List<MarketPrice> reliable = prices.stream()
                 .filter(price -> price.validationStatus() != ValidationStatus.SUSPECT)
@@ -43,11 +49,13 @@ public record InvestmentPlan(Long id, Long portfolioId, Long instrumentId, BigDe
                 return new Due(sessions, plan);
             }
             MarketPrice price = reliable.get(index);
-            if (ChronoUnit.DAYS.between(date, price.priceDate()) < MAX_WAIT_DAYS) {
+            boolean daily = frequency == Frequency.DAILY;
+            if (daily || ChronoUnit.DAYS.between(date, price.priceDate()) < MAX_WAIT_DAYS) {
                 sessions.add(price);
             }
-            plan = new InvestmentPlan(id, portfolioId, instrumentId, amount, frequency, every, startDate,
-                    plan.executions + 1);
+            // En el diario se dan por resueltos todos los días hasta la sesión comprada
+            int next = daily ? (int) ChronoUnit.DAYS.between(startDate, price.priceDate()) + 1 : plan.executions + 1;
+            plan = new InvestmentPlan(id, portfolioId, instrumentId, amount, frequency, startDate, next);
         }
     }
 }

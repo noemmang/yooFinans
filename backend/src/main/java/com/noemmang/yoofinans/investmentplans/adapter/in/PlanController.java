@@ -31,7 +31,7 @@ public class PlanController {
     public PlanResponse create(@AuthenticationPrincipal Jwt jwt, @PathVariable Long portfolioId,
                                @Valid @RequestBody CreatePlanRequest request) {
         return PlanResponse.from(planService.create(userId(jwt), portfolioId, request.instrumentId(), request.amount(),
-                request.frequency(), request.every(), request.startDate()));
+                request.frequency(), request.startDate()));
     }
 
     @GetMapping

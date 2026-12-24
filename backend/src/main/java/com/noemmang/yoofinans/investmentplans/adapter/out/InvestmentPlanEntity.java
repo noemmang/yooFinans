@@ -35,9 +35,6 @@ public class InvestmentPlanEntity {
     @Column(name = "frequency", nullable = false, length = 10)
     private Frequency frequency;
 
-    @Column(name = "every_count", nullable = false)
-    private int every;
-
     @Column(name = "start_date", nullable = false)
     private LocalDate startDate;
 
@@ -53,12 +50,11 @@ public class InvestmentPlanEntity {
         this.instrumentId = plan.instrumentId();
         this.amount = plan.amount();
         this.frequency = plan.frequency();
-        this.every = plan.every();
         this.startDate = plan.startDate();
         this.executions = plan.executions();
     }
 
     InvestmentPlan toDomain() {
-        return new InvestmentPlan(id, portfolioId, instrumentId, amount, frequency, every, startDate, executions);
+        return new InvestmentPlan(id, portfolioId, instrumentId, amount, frequency, startDate, executions);
     }
 }

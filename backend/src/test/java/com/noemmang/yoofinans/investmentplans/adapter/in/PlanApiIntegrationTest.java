@@ -51,7 +51,7 @@ class PlanApiIntegrationTest {
 
     private HttpResponse<String> create(String token, String portfolioId, String startDate) throws Exception {
         return api.send("POST", "/api/portfolios/" + portfolioId + "/plans", "{\"instrumentId\":" + instrumentId
-                + ",\"amount\":200,\"frequency\":\"MONTHS\",\"every\":1,\"startDate\":\"" + startDate + "\"}", token);
+                + ",\"amount\":200,\"frequency\":\"MONTHLY\",\"startDate\":\"" + startDate + "\"}", token);
     }
 
     private String createPortfolio(String token) throws Exception {

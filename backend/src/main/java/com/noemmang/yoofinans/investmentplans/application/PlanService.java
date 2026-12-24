@@ -50,7 +50,7 @@ public class PlanService {
     // Crea el plan y hace en el momento las compras que ya tengan precio (si empieza en el pasado)
     // Lanza PortfolioNotFound, InstrumentNotFound, NoPriceAvailable, CurrencyMismatch o StartDateWithoutPrices
     public InvestmentPlan create(Long userId, Long portfolioId, Long instrumentId, BigDecimal amount,
-                                 Frequency frequency, int every, LocalDate startDate) {
+                                 Frequency frequency, LocalDate startDate) {
         Portfolio portfolio = portfolioService.getForUpdate(userId, portfolioId);
         instrumentRepository.findById(instrumentId)
                 .orElseThrow(() -> new InstrumentNotFoundException(instrumentId));
@@ -63,7 +63,7 @@ public class PlanService {
             throw new StartDateWithoutPricesException();
         }
         InvestmentPlan plan = planRepository.save(
-                new InvestmentPlan(null, portfolioId, instrumentId, amount, frequency, every, startDate, 0));
+                new InvestmentPlan(null, portfolioId, instrumentId, amount, frequency, startDate, 0));
         return buy(portfolio, plan, due(plan));
     }
 

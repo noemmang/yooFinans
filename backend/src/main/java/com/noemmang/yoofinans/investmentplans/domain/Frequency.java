@@ -1,7 +1,6 @@
 package com.noemmang.yoofinans.investmentplans.domain;
 
-
-// Unidad con la que se repite un plan
+// Cada cuánto compra un plan
 public enum Frequency {
-    WEEKS, MONTHS
+    DAILY, WEEKLY, MONTHLY, QUARTERLY, ANNUAL
 }
