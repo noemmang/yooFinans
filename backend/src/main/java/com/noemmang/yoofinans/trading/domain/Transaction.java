@@ -7,7 +7,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 // Operación de compra o venta ya calculada; id y requestedAt son null hasta que se guarda
-// grossAmount es lo invertido (compra) o lo obtenido (venta) sin comisión; el efecto en el saldo es -(gross+fee) en una compra y +(gross-fee) en una venta
+// grossAmount es lo invertido (compra) o lo obtenido (venta) sin comisión; una compra aporta gross+fee y una venta retira gross-fee
 public record Transaction(Long id, Long portfolioId, Long instrumentId, TransactionType type, Instant requestedAt,
                           LocalDate executionDate, BigDecimal price, String priceSource, BigDecimal shares,
                           BigDecimal grossAmount, BigDecimal fee, String currency) {

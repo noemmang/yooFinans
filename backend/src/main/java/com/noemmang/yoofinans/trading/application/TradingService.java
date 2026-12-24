@@ -24,7 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 // Casos de uso de compra, venta e historial; el usuario siempre sale del token y una cartera ajena responde como inexistente
-// Toda operación bloquea primero la fila de la cartera y cambia saldo, posición e historial en la misma transacción: o se guarda todo o nada
+// Toda operación bloquea primero la fila de la cartera y cambia posición e historial en la misma transacción: o se guarda todo o nada
 @Service
 @Transactional
 public class TradingService {
@@ -48,8 +48,8 @@ public class TradingService {
         this.holdingRepository = holdingRepository;
     }
 
-    // Compra por importe al cierre de la fecha indicada (o de la última sesión si tradeDate es null); paga importe más comisión
-    // Lanza PortfolioNotFound, InstrumentNotFound, NoPriceAvailable, PriceNotReliable, CurrencyMismatch, TradeDateBeforeLastTrade, AmountTooSmall o InsufficientBalance
+    // Compra por importe al cierre de la fecha indicada (o de la última sesión si tradeDate es null); cuenta como dinero aportado (importe más comisión), sin límite de saldo
+    // Lanza PortfolioNotFound, InstrumentNotFound, NoPriceAvailable, PriceNotReliable, CurrencyMismatch, TradeDateBeforeLastTrade o AmountTooSmall
     public Transaction buy(Long userId, Long portfolioId, Long instrumentId, BigDecimal amount, LocalDate tradeDate) {
         Portfolio portfolio = portfolioService.getForUpdate(userId, portfolioId);
         MarketPrice price = executionPrice(portfolio, instrumentId, tradeDate);
@@ -57,17 +57,15 @@ public class TradingService {
 
         Transaction transaction = Transaction.buy(portfolioId, instrumentId, price.priceDate(), price.closePrice(),
                 price.source(), price.currency(), amount, portfolio.fees());
-        Portfolio updated = portfolio.withdraw(transaction.grossAmount().add(transaction.fee()));
 
         Holding holding = holdingRepository.findByPortfolioIdAndInstrumentId(portfolioId, instrumentId)
                 .map(existing -> existing.add(transaction.shares()))
                 .orElseGet(() -> Holding.open(portfolioId, instrumentId, transaction.shares()));
         holdingRepository.save(holding);
-        portfolioService.updateCashBalance(portfolioId, updated.cashBalance());
         return transactionRepository.save(transaction);
     }
 
-    // Venta de participaciones (todas o parte) al cierre de la fecha indicada (o de la última sesión si es null); cobra el importe menos la comisión
+    // Venta de participaciones (todas o parte) al cierre de la fecha indicada (o de la última sesión si es null); cuenta como dinero retirado el importe menos la comisión
     // Lanza PortfolioNotFound, InstrumentNotFound, NoPriceAvailable, PriceNotReliable, CurrencyMismatch, TradeDateBeforeLastTrade, InsufficientShares, AmountTooSmall o CommissionExceedsProceeds
     public Transaction sell(Long userId, Long portfolioId, Long instrumentId, BigDecimal shares, LocalDate tradeDate) {
         Portfolio portfolio = portfolioService.getForUpdate(userId, portfolioId);
@@ -79,14 +77,12 @@ public class TradingService {
         Holding remaining = holding.remove(shares);
         Transaction transaction = Transaction.sell(portfolioId, instrumentId, price.priceDate(), price.closePrice(),
                 price.source(), price.currency(), shares, portfolio.fees());
-        Portfolio updated = portfolio.deposit(transaction.grossAmount().subtract(transaction.fee()));
 
         if (remaining.isEmpty()) {
             holdingRepository.delete(holding.id());
         } else {
             holdingRepository.save(remaining);
         }
-        portfolioService.updateCashBalance(portfolioId, updated.cashBalance());
         return transactionRepository.save(transaction);
     }
 

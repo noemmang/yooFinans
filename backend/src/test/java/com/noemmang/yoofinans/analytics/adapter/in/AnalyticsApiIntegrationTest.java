@@ -49,11 +49,11 @@ class AnalyticsApiIntegrationTest {
 
         assertEquals(200, response.statusCode());
         assertTrue(response.body().contains("\"marketValue\":400.00"), response.body());
-        assertTrue(response.body().contains("\"totalValue\":1000.00"), response.body());
-        assertTrue(response.body().contains("\"weightPercent\":40.00"), response.body());
+        assertTrue(response.body().contains("\"invested\":400.00"), response.body());
+        assertTrue(response.body().contains("\"weightPercent\":100.00"), response.body());
         String evolution = api.send("GET", "/api/portfolios/" + id + "/evolution", null, token).body();
         assertTrue(evolution.contains("\"date\":\"2026-12-04\""), evolution);
-        assertTrue(evolution.contains("\"totalValue\":1000.00"), evolution);
+        assertTrue(evolution.contains("\"invested\":400.00"), evolution);
         assertEquals(404, api.send("GET", "/api/portfolios/" + id + "/summary", null, api.registerAndLogin())
                 .statusCode());
     }

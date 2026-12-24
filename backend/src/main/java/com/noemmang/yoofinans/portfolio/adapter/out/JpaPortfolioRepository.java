@@ -57,12 +57,6 @@ class JpaPortfolioRepository implements PortfolioRepository {
 
     @Override
     @Transactional
-    public void updateCashBalance(Long id, BigDecimal cashBalance) {
-        jpa.updateCashBalance(id, cashBalance);
-    }
-
-    @Override
-    @Transactional
     public void updateFees(Long id, FeeSchedule fees) {
         jpa.updateFees(id, fees.buyFixed(), fees.buyPercent(), fees.sellFixed(), fees.sellPercent());
     }

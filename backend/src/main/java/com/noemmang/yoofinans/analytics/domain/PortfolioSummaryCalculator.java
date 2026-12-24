@@ -36,14 +36,19 @@ public final class PortfolioSummaryCalculator {
                                              Map<Long, Quote> quotes) {
         BigDecimal realized = money(BigDecimal.ZERO);
         BigDecimal fees = money(BigDecimal.ZERO);
+        BigDecimal invested = money(BigDecimal.ZERO);
+        BigDecimal withdrawn = money(BigDecimal.ZERO);
         Map<Long, Deque<Lot>> lots = new LinkedHashMap<>();
         for (Transaction tx : chronological) {
             fees = fees.add(tx.fee());
             Deque<Lot> open = lots.computeIfAbsent(tx.instrumentId(), id -> new ArrayDeque<>());
             if (tx.type() == TransactionType.BUY) {
-                open.addLast(new Lot(tx.shares(), tx.grossAmount().add(tx.fee())));
+                BigDecimal paid = tx.grossAmount().add(tx.fee());
+                invested = invested.add(paid);
+                open.addLast(new Lot(tx.shares(), paid));
             } else {
                 BigDecimal proceeds = tx.grossAmount().subtract(tx.fee());
+                withdrawn = withdrawn.add(proceeds);
                 realized = realized.add(proceeds.subtract(consume(open, tx.shares())));
             }
         }
@@ -67,17 +72,15 @@ public final class PortfolioSummaryCalculator {
                     null));
         }
 
-        BigDecimal cash = portfolio.cashBalance();
-        BigDecimal total = cash.add(marketValue);
+        BigDecimal total = marketValue;
         List<PositionSummary> positions = valued.stream()
                 .map(p -> new PositionSummary(p.instrumentId(), p.ticker(), p.name(), p.shares(), p.price(),
                         p.priceDate(), p.priceSuspect(), p.marketValue(), p.costBasis(), p.unrealizedGain(),
                         percent(p.marketValue(), total)))
                 .toList();
-        BigDecimal gain = total.subtract(portfolio.initialCash());
-        return new PortfolioSummary(portfolio.currency(), portfolio.initialCash(), cash, marketValue, total, costBasis,
-                marketValue.subtract(costBasis), realized, gain, percent(gain, portfolio.initialCash()), fees,
-                percent(cash, total), positions);
+        BigDecimal gain = marketValue.add(withdrawn).subtract(invested);
+        return new PortfolioSummary(portfolio.currency(), invested, withdrawn, marketValue, costBasis,
+                marketValue.subtract(costBasis), realized, gain, percent(gain, invested), fees, positions);
     }
 
     // Retira participaciones de las compras más antiguas y devuelve su coste; al partir una compra, lo no vendido conserva el resto exacto

@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 
-// Reglas de dinero y nombre de una cartera nueva (saldo igual al inicial, 2 decimales, rango, nombre normalizado, sin comisiones) y de cobrar o ingresar saldo
+// Reglas de una cartera nueva: importe de partida (2 decimales y rango), nombre normalizado y sin comisiones
 class PortfolioTest {
 
     private static Portfolio open(String name, String initialCash) {
@@ -15,13 +15,12 @@ class PortfolioTest {
     }
 
     @Test
-    void opensInEurosWithBalanceEqualToInitialCashAndTrimmedName() {
+    void opensInEurosWithTheInitialCashAndTrimmedName() {
         Portfolio portfolio = open("  Mi cartera ", "10000");
 
         assertEquals("Mi cartera", portfolio.name());
         assertEquals("EUR", portfolio.currency());
         assertEquals(new BigDecimal("10000.00"), portfolio.initialCash());
-        assertEquals(portfolio.initialCash(), portfolio.cashBalance());
         assertNull(portfolio.id());
         assertNull(portfolio.createdAt());
     }
@@ -69,37 +68,6 @@ class PortfolioTest {
     }
 
     @Test
-    void withdrawReducesTheBalanceButNotTheInitialCash() {
-        Portfolio portfolio = open("Cartera", "1000").withdraw(new BigDecimal("250.50"));
-
-        assertEquals(new BigDecimal("749.50"), portfolio.cashBalance());
-        assertEquals(new BigDecimal("1000.00"), portfolio.initialCash());
-    }
-
-    @Test
-    void withdrawAllowsSpendingTheWholeBalance() {
-        assertEquals(new BigDecimal("0.00"), open("Cartera", "1000").withdraw(new BigDecimal("1000.00")).cashBalance());
-    }
-
-    @Test
-    void withdrawRejectsMoreThanTheBalance() {
-        assertThrows(InsufficientBalanceException.class, () -> open("Cartera", "1000").withdraw(new BigDecimal("1000.01")));
-    }
-
-    @Test
-    void depositIncreasesTheBalance() {
-        assertEquals(new BigDecimal("1100.25"), open("Cartera", "1000").deposit(new BigDecimal("100.25")).cashBalance());
-    }
-
-    @Test
-    void rejectsNegativeAmountsInWithdrawAndDeposit() {
-        Portfolio portfolio = open("Cartera", "1000");
-
-        assertThrows(IllegalArgumentException.class, () -> portfolio.withdraw(new BigDecimal("-1.00")));
-        assertThrows(IllegalArgumentException.class, () -> portfolio.deposit(new BigDecimal("-1.00")));
-    }
-
-    @Test
     void withFeesReplacesOnlyTheFees() {
         FeeSchedule fees = new FeeSchedule(new BigDecimal("1"), new BigDecimal("0.25"), new BigDecimal("1"), BigDecimal.ZERO);
         Portfolio portfolio = open("Cartera", "1000");
@@ -107,7 +75,7 @@ class PortfolioTest {
         Portfolio changed = portfolio.withFees(fees);
 
         assertEquals(fees, changed.fees());
-        assertEquals(portfolio.cashBalance(), changed.cashBalance());
+        assertEquals(portfolio.initialCash(), changed.initialCash());
         assertEquals(portfolio.name(), changed.name());
     }
 }

@@ -12,14 +12,14 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-// Reglas de la serie: saldo y participaciones de cada fecha y sesiones sin precio omitidas
+// Reglas de la serie: dinero aportado y participaciones de cada fecha y sesiones sin precio omitidas
 class EvolutionCalculatorTest {
 
     private static final LocalDate D1 = LocalDate.of(2026, 12, 1);
     private static final LocalDate D2 = D1.plusDays(1);
     private static final LocalDate D3 = D1.plusDays(2);
     private static final Portfolio PORTFOLIO =
-            new Portfolio(1L, 2L, "Test", "EUR", dec("1000.00"), dec("1000.00"), FeeSchedule.NONE, null);
+            new Portfolio(1L, 2L, "Test", "EUR", dec("1000.00"), FeeSchedule.NONE, null);
 
     private static BigDecimal dec(String value) {
         return new BigDecimal(value);
@@ -31,16 +31,17 @@ class EvolutionCalculatorTest {
     }
 
     @Test
-    void followsCashAndSharesThroughEachSession() {
+    void followsContributionsAndSharesThroughEachSession() {
         List<Transaction> history = List.of(tx(7, TransactionType.BUY, D1, "2.000000", "200.00"),
                 tx(7, TransactionType.SELL, D3, "1.000000", "150.00"));
 
         PortfolioEvolution evolution = EvolutionCalculator.evolve(PORTFOLIO, history,
                 Map.of(7L, Map.of(D1, dec("100"), D2, dec("120"), D3, dec("150"))));
 
-        assertEquals(List.of(dec("999.00"), dec("1039.00"), dec("1098.00")),
-                evolution.points().stream().map(EvolutionPoint::totalValue).toList());
-        assertEquals(dec("948.00"), evolution.points().get(2).cash());
+        assertEquals(List.of(dec("-1.00"), dec("39.00"), dec("98.00")),
+                evolution.points().stream().map(EvolutionPoint::gain).toList());
+        assertEquals(dec("201.00"), evolution.points().get(2).invested());
+        assertEquals(dec("149.00"), evolution.points().get(2).withdrawn());
         assertEquals(dec("98.00"), evolution.points().get(2).gain());
     }
 

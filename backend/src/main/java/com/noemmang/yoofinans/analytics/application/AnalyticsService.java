@@ -56,7 +56,7 @@ public class AnalyticsService {
         return PortfolioSummaryCalculator.summarize(portfolio, history, quotes);
     }
 
-    // Devuelve el patrimonio sesión a sesión desde la primera operación; lanza PortfolioNotFound si la cartera no es suya
+    // Devuelve el valor y la ganancia sesión a sesión desde la primera operación; lanza PortfolioNotFound si la cartera no es suya
     public PortfolioEvolution evolution(Long userId, Long portfolioId) {
         Portfolio portfolio = portfolioService.getFor(userId, portfolioId);
         List<Transaction> history = chronologicalHistory(portfolioId);

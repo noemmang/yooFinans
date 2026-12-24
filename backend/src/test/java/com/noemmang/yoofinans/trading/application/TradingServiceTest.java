@@ -17,7 +17,6 @@ import com.noemmang.yoofinans.marketdata.domain.MarketPrice;
 import com.noemmang.yoofinans.marketdata.domain.ValidationStatus;
 import com.noemmang.yoofinans.portfolio.application.PortfolioService;
 import com.noemmang.yoofinans.portfolio.domain.FeeSchedule;
-import com.noemmang.yoofinans.portfolio.domain.InsufficientBalanceException;
 import com.noemmang.yoofinans.portfolio.domain.Portfolio;
 import com.noemmang.yoofinans.portfolio.domain.PortfolioNotFoundException;
 import com.noemmang.yoofinans.trading.domain.CurrencyMismatchException;
@@ -43,7 +42,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-// Reglas de compra y venta: precio de ejecución, saldo, posiciones, comisiones, orden de fechas y que un fallo no deje nada a medias
+// Reglas de compra y venta: precio de ejecución, posiciones, comisiones, orden de fechas y que un fallo no deje nada a medias
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class TradingServiceTest {
@@ -53,7 +52,7 @@ class TradingServiceTest {
     private static final Long INSTRUMENT_ID = 9L;
     private static final LocalDate DAY = LocalDate.of(2026, 12, 3);
 
-    // Compra: 1,00 fijo y 0,25 %. Venta: 2,00 fijo y 0,50 %. Saldo de la cartera: 2.000,00
+    // Compra: 1,00 fijo y 0,25 %. Venta: 2,00 fijo y 0,50 %. Importe de partida de la cartera: 2.000,00
     private static final FeeSchedule FEES = new FeeSchedule(new BigDecimal("1"), new BigDecimal("0.25"),
             new BigDecimal("2"), new BigDecimal("0.5"));
 
@@ -69,8 +68,7 @@ class TradingServiceTest {
     void setUp() {
         service = new TradingService(portfolioService, instrumentRepository, marketPriceRepository,
                 transactionRepository, holdingRepository);
-        Portfolio portfolio = new Portfolio(PORTFOLIO_ID, USER_ID, "Mi cartera", "EUR", new BigDecimal("2000.00"),
-                new BigDecimal("2000.00"), FEES, Instant.now());
+        Portfolio portfolio = new Portfolio(PORTFOLIO_ID, USER_ID, "Mi cartera", "EUR", new BigDecimal("2000.00"), FEES, Instant.now());
         Instrument instrument = new Instrument("iShares Core S&P 500", "IE00B5BMR087", "SXR8", InstrumentType.ETF,
                 "S&P 500", "XETR", "EUR", "iShares");
         when(portfolioService.getForUpdate(USER_ID, PORTFOLIO_ID)).thenReturn(portfolio);
@@ -99,14 +97,13 @@ class TradingServiceTest {
     }
 
     @Test
-    void buysAtTheLatestCloseChargingTheAmountPlusTheFee() {
+    void buysAtTheLatestCloseWithTheFeeOnTop() {
         Transaction transaction = buy("1000");
 
         assertEquals(TransactionType.BUY, transaction.type());
         assertEquals(DAY, transaction.executionDate());
         assertEquals(new BigDecimal("10.000000"), transaction.shares());
         assertEquals(new BigDecimal("3.50"), transaction.fee());
-        verify(portfolioService).updateCashBalance(PORTFOLIO_ID, new BigDecimal("996.50"));
         verify(holdingRepository).save(Holding.open(PORTFOLIO_ID, INSTRUMENT_ID, new BigDecimal("10.000000")));
         verify(transactionRepository).save(any(Transaction.class));
     }
@@ -178,13 +175,8 @@ class TradingServiceTest {
     }
 
     @Test
-    void rejectsABuyWhenTheBalanceDoesNotCoverTheAmountPlusTheFee() {
-        // 2.000,00 de importe más 6,00 de comisión no caben en un saldo de 2.000,00
-        assertThrows(InsufficientBalanceException.class, () -> buy("2000"));
-
-        verify(portfolioService, never()).updateCashBalance(any(), any());
-        verify(holdingRepository, never()).save(any());
-        verify(transactionRepository, never()).save(any());
+    void buysMoreThanTheInitialCashBecauseThereIsNoBalance() {
+        assertEquals(new BigDecimal("50000.00"), buy("50000").grossAmount());
     }
 
     @Test
@@ -221,7 +213,6 @@ class TradingServiceTest {
         assertEquals(TransactionType.SELL, transaction.type());
         assertEquals(new BigDecimal("800.00"), transaction.grossAmount());
         assertEquals(new BigDecimal("6.00"), transaction.fee());
-        verify(portfolioService).updateCashBalance(PORTFOLIO_ID, new BigDecimal("2794.00"));
         ArgumentCaptor<Holding> saved = ArgumentCaptor.forClass(Holding.class);
         verify(holdingRepository).save(saved.capture());
         assertEquals(new BigDecimal("6.000000"), saved.getValue().shares());
@@ -245,7 +236,6 @@ class TradingServiceTest {
                 .thenReturn(Optional.of(held("10.000000")));
 
         assertThrows(InsufficientSharesException.class, () -> sell("10.000001"));
-        verify(portfolioService, never()).updateCashBalance(any(), any());
         verify(transactionRepository, never()).save(any());
     }
 

@@ -20,13 +20,13 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
-// Persistencia de carteras contra PostgreSQL real: lectura por usuario, nombre único, bloqueo, saldo, comisiones y restricciones de la tabla (una por test)
+// Persistencia de carteras contra PostgreSQL real: lectura por usuario, nombre único, bloqueo, comisiones y restricciones de la tabla (una por test)
 @IntegrationTest
 @Transactional
 class PortfolioRepositoryIntegrationTest {
 
     private static final String INSERT_PORTFOLIO =
-            "insert into portfolios (user_id, name, currency, initial_cash, cash_balance) values (?, ?, ?, ?, ?)";
+            "insert into portfolios (user_id, name, currency, initial_cash) values (?, ?, ?, ?)";
 
     @Autowired PortfolioRepository portfolioRepository;
     @Autowired JdbcTemplate jdbcTemplate;
@@ -41,9 +41,8 @@ class PortfolioRepositoryIntegrationTest {
         return portfolioRepository.save(Portfolio.open(userId, name, new BigDecimal("1000")));
     }
 
-    private int insertRaw(Long userId, String name, String currency, String initialCash, String cashBalance) {
-        return jdbcTemplate.update(INSERT_PORTFOLIO, userId, name, currency, new BigDecimal(initialCash),
-                new BigDecimal(cashBalance));
+    private int insertRaw(Long userId, String name, String currency, String initialCash) {
+        return jdbcTemplate.update(INSERT_PORTFOLIO, userId, name, currency, new BigDecimal(initialCash));
     }
 
     @Test
@@ -107,16 +106,16 @@ class PortfolioRepositoryIntegrationTest {
     @Test
     void rejectsDuplicateNameIgnoringCaseInDatabase() {
         Long userId = newUserId();
-        insertRaw(userId, "Mi cartera", "EUR", "100", "100");
+        insertRaw(userId, "Mi cartera", "EUR", "100");
 
-        assertThrows(DataIntegrityViolationException.class, () -> insertRaw(userId, "MI CARTERA", "EUR", "100", "100"));
+        assertThrows(DataIntegrityViolationException.class, () -> insertRaw(userId, "MI CARTERA", "EUR", "100"));
     }
 
     @Test
     void rejectsZeroInitialCashInDatabase() {
         Long userId = newUserId();
 
-        assertThrows(DataIntegrityViolationException.class, () -> insertRaw(userId, "Cartera", "EUR", "0", "0"));
+        assertThrows(DataIntegrityViolationException.class, () -> insertRaw(userId, "Cartera", "EUR", "0"));
     }
 
     @Test
@@ -124,46 +123,39 @@ class PortfolioRepositoryIntegrationTest {
         Long userId = newUserId();
 
         assertThrows(DataIntegrityViolationException.class,
-                () -> insertRaw(userId, "Cartera", "EUR", "10000000.01", "100"));
-    }
-
-    @Test
-    void rejectsNegativeCashBalanceInDatabase() {
-        Long userId = newUserId();
-
-        assertThrows(DataIntegrityViolationException.class, () -> insertRaw(userId, "Cartera", "EUR", "100", "-0.01"));
+                () -> insertRaw(userId, "Cartera", "EUR", "10000000.01"));
     }
 
     @Test
     void rejectsBlankNameInDatabase() {
         Long userId = newUserId();
 
-        assertThrows(DataIntegrityViolationException.class, () -> insertRaw(userId, "", "EUR", "100", "100"));
+        assertThrows(DataIntegrityViolationException.class, () -> insertRaw(userId, "", "EUR", "100"));
     }
 
     @Test
     void rejectsNameWithSurroundingSpacesInDatabase() {
         Long userId = newUserId();
 
-        assertThrows(DataIntegrityViolationException.class, () -> insertRaw(userId, " Cartera ", "EUR", "100", "100"));
+        assertThrows(DataIntegrityViolationException.class, () -> insertRaw(userId, " Cartera ", "EUR", "100"));
     }
 
     @Test
     void rejectsCurrencyWithWrongFormatInDatabase() {
         Long userId = newUserId();
 
-        assertThrows(DataIntegrityViolationException.class, () -> insertRaw(userId, "Cartera", "eur", "100", "100"));
+        assertThrows(DataIntegrityViolationException.class, () -> insertRaw(userId, "Cartera", "eur", "100"));
     }
 
     @Test
     void rejectsPortfolioOfAnUnknownUserInDatabase() {
-        assertThrows(DataIntegrityViolationException.class, () -> insertRaw(-1L, "Cartera", "EUR", "100", "100"));
+        assertThrows(DataIntegrityViolationException.class, () -> insertRaw(-1L, "Cartera", "EUR", "100"));
     }
 
     @Test
     void deletesThePortfoliosOfADeletedUser() {
         Long userId = newUserId();
-        insertRaw(userId, "Cartera", "EUR", "100", "100");
+        insertRaw(userId, "Cartera", "EUR", "100");
 
         jdbcTemplate.update("delete from users where id = ?", userId);
 
@@ -188,18 +180,6 @@ class PortfolioRepositoryIntegrationTest {
         portfolioRepository.updateFees(saved.id(), fees);
 
         assertEquals(fees, portfolioRepository.findByIdAndUserId(saved.id(), userId).orElseThrow().fees());
-    }
-
-    @Test
-    void updatesTheCashBalanceWithoutTouchingTheInitialCash() {
-        Long userId = newUserId();
-        Portfolio saved = savePortfolio(userId, "Mi cartera");
-
-        portfolioRepository.updateCashBalance(saved.id(), new BigDecimal("640.25"));
-
-        Portfolio reloaded = portfolioRepository.findByIdAndUserId(saved.id(), userId).orElseThrow();
-        assertEquals(new BigDecimal("640.25"), reloaded.cashBalance());
-        assertEquals(new BigDecimal("1000.00"), reloaded.initialCash());
     }
 
     @Test

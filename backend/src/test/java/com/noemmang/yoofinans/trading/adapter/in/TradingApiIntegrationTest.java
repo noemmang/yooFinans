@@ -15,8 +15,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,7 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-// API de compras y ventas contra el servidor real: precio de ejecución, saldo y posiciones, comisiones, rechazos con su código, acceso por usuario y operaciones simultáneas
+// API de compras y ventas contra el servidor real: precio de ejecución, posiciones, comisiones, rechazos con su código, acceso por usuario y operaciones simultáneas
 @IntegrationTest
 class TradingApiIntegrationTest {
 
@@ -87,21 +85,13 @@ class TradingApiIntegrationTest {
         assertEquals(200, api.send("PUT", "/api/portfolios/" + portfolioId + "/fees", json, token).statusCode());
     }
 
-    // Saldo actual de la cartera leído por la API
-    private BigDecimal cashBalance(String token, String portfolioId) throws Exception {
-        String body = api.send("GET", "/api/portfolios/" + portfolioId, null, token).body();
-        Matcher matcher = Pattern.compile("\"cashBalance\":([0-9.]+)").matcher(body);
-        assertTrue(matcher.find());
-        return new BigDecimal(matcher.group(1));
-    }
-
     private static void assertCode(HttpResponse<String> response, int status, String code) {
         assertEquals(status, response.statusCode());
         assertTrue(response.body().contains("\"code\":\"" + code + "\""), response.body());
     }
 
     @Test
-    void buysAtTheLatestCloseAndUpdatesBalanceAndHoldings() throws Exception {
+    void buysAtTheLatestCloseAndUpdatesHoldings() throws Exception {
         String token = api.registerAndLogin();
         String portfolioId = createPortfolio(token, "10000");
 
@@ -114,7 +104,6 @@ class TradingApiIntegrationTest {
         assertTrue(response.body().contains("\"shares\":5.000000"));
         assertTrue(response.body().contains("\"grossAmount\":1000.00"));
         assertTrue(response.body().contains("\"fee\":0.00"));
-        assertEquals(new BigDecimal("9000.00"), cashBalance(token, portfolioId));
         String holdings = api.send("GET", "/api/portfolios/" + portfolioId + "/holdings", null, token).body();
         assertTrue(holdings.contains("\"instrumentId\":" + instrumentId));
         assertTrue(holdings.contains("\"shares\":5.000000"));
@@ -141,7 +130,6 @@ class TradingApiIntegrationTest {
         HttpResponse<String> response = buy(token, portfolioId, "1000", DAY_1);
 
         assertTrue(response.body().contains("\"fee\":3.50"));
-        assertEquals(new BigDecimal("8996.50"), cashBalance(token, portfolioId));
     }
 
     @Test
@@ -154,7 +142,6 @@ class TradingApiIntegrationTest {
 
         String history = api.send("GET", "/api/portfolios/" + portfolioId + "/transactions", null, token).body();
         assertTrue(history.contains("\"fee\":0.00"));
-        assertEquals(new BigDecimal("9000.00"), cashBalance(token, portfolioId));
     }
 
     @Test
@@ -170,7 +157,6 @@ class TradingApiIntegrationTest {
         assertTrue(response.body().contains("\"type\":\"SELL\""));
         assertTrue(response.body().contains("\"grossAmount\":800.00"));
         assertTrue(response.body().contains("\"fee\":6.00"));
-        assertEquals(new BigDecimal("9794.00"), cashBalance(token, portfolioId));
         assertTrue(api.send("GET", "/api/portfolios/" + portfolioId + "/holdings", null, token).body().contains("\"shares\":6.000000"));
     }
 
@@ -196,16 +182,11 @@ class TradingApiIntegrationTest {
     }
 
     @Test
-    void rejectsABuyWithoutEnoughBalanceAndLeavesEverythingUnchanged() throws Exception {
+    void buysMoreThanTheInitialCashBecauseThereIsNoBalance() throws Exception {
         String token = api.registerAndLogin();
         String portfolioId = createPortfolio(token, "1000");
 
-        assertCode(buy(token, portfolioId, "1000.01", null), 409, "INSUFFICIENT_BALANCE");
-
-        assertEquals(new BigDecimal("1000.00"), cashBalance(token, portfolioId));
-        assertTrue(api.send("GET", "/api/portfolios/" + portfolioId + "/transactions", null, token).body()
-                .contains("\"totalItems\":0"));
-        assertEquals("[]", api.send("GET", "/api/portfolios/" + portfolioId + "/holdings", null, token).body());
+        assertEquals(201, buy(token, portfolioId, "50000", null).statusCode());
     }
 
     @Test
@@ -257,7 +238,6 @@ class TradingApiIntegrationTest {
         assertCode(sell(other, portfolioId, "1", null), 404, "PORTFOLIO_NOT_FOUND");
         assertCode(api.send("GET", "/api/portfolios/" + portfolioId + "/transactions", null, other), 404, "PORTFOLIO_NOT_FOUND");
         assertCode(api.send("GET", "/api/portfolios/" + portfolioId + "/holdings", null, other), 404, "PORTFOLIO_NOT_FOUND");
-        assertEquals(new BigDecimal("1000.00"), cashBalance(owner, portfolioId));
     }
 
     @Test
@@ -309,7 +289,7 @@ class TradingApiIntegrationTest {
     }
 
     @Test
-    void theBalanceAndThePositionsAlwaysMatchTheHistory() throws Exception {
+    void thePositionsAlwaysMatchTheHistory() throws Exception {
         String token = api.registerAndLogin();
         String portfolioId = createPortfolio(token, "10000");
         setFees(token, portfolioId, "{\"buyFixed\":1,\"buyPercent\":0.25,\"sellFixed\":2,\"sellPercent\":0.5}");
@@ -318,21 +298,17 @@ class TradingApiIntegrationTest {
         sell(token, portfolioId, "3.333333", DAY_3);
         buy(token, portfolioId, "50", DAY_3);
 
-        BigDecimal cashFromHistory = jdbcTemplate.queryForObject("select p.initial_cash + coalesce(sum(case when t.transaction_type = 'SELL' "
-                + "then t.gross_amount - t.fee else -(t.gross_amount + t.fee) end), 0) from portfolios p "
-                + "left join transactions t on t.portfolio_id = p.id where p.id = ? group by p.id", BigDecimal.class, Long.valueOf(portfolioId));
         BigDecimal sharesFromHistory = jdbcTemplate.queryForObject("select coalesce(sum(case when transaction_type = 'BUY' then shares "
                 + "else -shares end), 0) from transactions where portfolio_id = ?", BigDecimal.class, Long.valueOf(portfolioId));
         BigDecimal heldShares = jdbcTemplate.queryForObject("select coalesce(sum(shares), 0) from holdings where portfolio_id = ?",
                 BigDecimal.class, Long.valueOf(portfolioId));
 
-        assertEquals(0, cashFromHistory.compareTo(cashBalance(token, portfolioId)));
         assertEquals(0, sharesFromHistory.compareTo(heldShares));
     }
 
-    // Seis compras simultáneas de 300 con 1.000 de saldo: gracias al bloqueo de la fila de la cartera solo caben tres, sin saldo negativo
+    // Seis compras simultáneas del mismo instrumento: el bloqueo de la fila de la cartera impide que se pisen en la posición
     @Test
-    void simultaneousBuysNeverSpendMoreThanTheBalance() throws Exception {
+    void simultaneousBuysAreAllAddedToThePosition() throws Exception {
         String token = api.registerAndLogin();
         String portfolioId = createPortfolio(token, "1000");
         int requests = 6;
@@ -347,23 +323,13 @@ class TradingApiIntegrationTest {
                 }));
             }
             start.countDown();
-            int created = 0;
-            int rejected = 0;
             for (Future<Integer> result : results) {
-                int status = result.get();
-                if (status == 201) {
-                    created++;
-                } else if (status == 409) {
-                    rejected++;
-                }
+                assertEquals(201, result.get());
             }
-            assertEquals(3, created);
-            assertEquals(3, rejected);
         } finally {
             executor.shutdownNow();
         }
 
-        assertEquals(new BigDecimal("100.00"), cashBalance(token, portfolioId));
-        assertTrue(api.send("GET", "/api/portfolios/" + portfolioId + "/holdings", null, token).body().contains("\"shares\":4.500000"));
+        assertTrue(api.send("GET", "/api/portfolios/" + portfolioId + "/holdings", null, token).body().contains("\"shares\":9.000000"));
     }
 }

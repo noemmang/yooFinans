@@ -42,7 +42,7 @@ class PortfolioServiceTest {
     }
 
     @Test
-    void createsThePortfolioWithTrimmedNameAndFullBalance() {
+    void createsThePortfolioWithTrimmedName() {
         when(portfolioRepository.countByUserId(USER_ID)).thenReturn(0L);
         when(portfolioRepository.existsByUserIdAndName(USER_ID, "Mi cartera")).thenReturn(false);
         when(portfolioRepository.save(any(Portfolio.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -53,7 +53,7 @@ class PortfolioServiceTest {
         verify(portfolioRepository).save(saved.capture());
         assertEquals("Mi cartera", saved.getValue().name());
         assertEquals(USER_ID, saved.getValue().userId());
-        assertEquals(new BigDecimal("5000.00"), saved.getValue().cashBalance());
+        assertEquals(new BigDecimal("5000.00"), saved.getValue().initialCash());
     }
 
     @Test
@@ -78,7 +78,7 @@ class PortfolioServiceTest {
     @Test
     void returnsAPortfolioOfTheUser() {
         Portfolio portfolio = new Portfolio(5L, USER_ID, "Mi cartera", "EUR", new BigDecimal("100.00"),
-                new BigDecimal("100.00"), FeeSchedule.NONE, Instant.now());
+                FeeSchedule.NONE, Instant.now());
         when(portfolioRepository.findByIdAndUserId(5L, USER_ID)).thenReturn(Optional.of(portfolio));
 
         assertEquals(portfolio, service.getFor(USER_ID, 5L));
@@ -94,7 +94,7 @@ class PortfolioServiceTest {
     @Test
     void listsThePortfoliosOfTheUser() {
         Portfolio portfolio = new Portfolio(5L, USER_ID, "Mi cartera", "EUR", new BigDecimal("100.00"),
-                new BigDecimal("100.00"), FeeSchedule.NONE, Instant.now());
+                FeeSchedule.NONE, Instant.now());
         when(portfolioRepository.findAllByUserId(USER_ID)).thenReturn(List.of(portfolio));
 
         assertEquals(List.of(portfolio), service.listFor(USER_ID));
@@ -103,7 +103,7 @@ class PortfolioServiceTest {
     @Test
     void locksAPortfolioOfTheUserForUpdate() {
         Portfolio portfolio = new Portfolio(5L, USER_ID, "Mi cartera", "EUR", new BigDecimal("100.00"),
-                new BigDecimal("100.00"), FeeSchedule.NONE, Instant.now());
+                FeeSchedule.NONE, Instant.now());
         when(portfolioRepository.findByIdAndUserIdForUpdate(5L, USER_ID)).thenReturn(Optional.of(portfolio));
 
         assertEquals(portfolio, service.getForUpdate(USER_ID, 5L));
@@ -117,16 +117,9 @@ class PortfolioServiceTest {
     }
 
     @Test
-    void passesTheNewBalanceToTheRepository() {
-        service.updateCashBalance(5L, new BigDecimal("42.00"));
-
-        verify(portfolioRepository).updateCashBalance(5L, new BigDecimal("42.00"));
-    }
-
-    @Test
     void updatesTheFeesOfAnOwnPortfolioAndReturnsItWithThem() {
         Portfolio portfolio = new Portfolio(5L, USER_ID, "Mi cartera", "EUR", new BigDecimal("100.00"),
-                new BigDecimal("100.00"), FeeSchedule.NONE, Instant.now());
+                FeeSchedule.NONE, Instant.now());
         FeeSchedule fees = new FeeSchedule(BigDecimal.ONE, new BigDecimal("0.25"), BigDecimal.ONE, BigDecimal.ZERO);
         when(portfolioRepository.findByIdAndUserIdForUpdate(5L, USER_ID)).thenReturn(Optional.of(portfolio));
 

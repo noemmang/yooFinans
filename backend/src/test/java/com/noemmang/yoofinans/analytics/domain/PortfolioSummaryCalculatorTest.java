@@ -30,8 +30,8 @@ class PortfolioSummaryCalculatorTest {
                 dec(fee), "EUR");
     }
 
-    private static Portfolio portfolio(String cash) {
-        return new Portfolio(1L, 2L, "Test", "EUR", dec("1000.00"), dec(cash), FeeSchedule.NONE, null);
+    private static Portfolio portfolio() {
+        return new Portfolio(1L, 2L, "Test", "EUR", dec("1000.00"), FeeSchedule.NONE, null);
     }
 
     private static Map<Long, Quote> quote(String close) {
@@ -40,12 +40,12 @@ class PortfolioSummaryCalculatorTest {
     }
 
     @Test
-    void anEmptyPortfolioHasNoGainAndIsAllCash() {
-        PortfolioSummary summary = PortfolioSummaryCalculator.summarize(portfolio("1000.00"), List.of(), Map.of());
+    void anEmptyPortfolioHasNothingInvestedAndNoGain() {
+        PortfolioSummary summary = PortfolioSummaryCalculator.summarize(portfolio(), List.of(), Map.of());
 
-        assertEquals(dec("1000.00"), summary.totalValue());
+        assertEquals(dec("0.00"), summary.invested());
         assertEquals(dec("0.00"), summary.totalGain());
-        assertEquals(dec("100.00"), summary.cashWeightPercent());
+        assertEquals(dec("0.00"), summary.returnPercent());
     }
 
     // Compra 2 por 200 y 2 por 400 (1 de comisión cada una) y vende 3 por 750 (1 de comisión): coste vendido 401,50
@@ -55,16 +55,18 @@ class PortfolioSummaryCalculatorTest {
                 tx(TransactionType.BUY, "2.000000", "400.00", "1.00"),
                 tx(TransactionType.SELL, "3.000000", "750.00", "1.00"));
 
-        PortfolioSummary summary = PortfolioSummaryCalculator.summarize(portfolio("1147.00"), history, quote("250.000000"));
+        PortfolioSummary summary = PortfolioSummaryCalculator.summarize(portfolio(), history, quote("250.000000"));
 
         assertEquals(dec("347.50"), summary.realizedGain());
         assertEquals(dec("200.50"), summary.costBasis());
         assertEquals(dec("250.00"), summary.marketValue());
         assertEquals(dec("49.50"), summary.unrealizedGain());
         assertEquals(dec("397.00"), summary.totalGain());
-        assertEquals(dec("39.70"), summary.returnPercent());
+        assertEquals(dec("602.00"), summary.invested());
+        assertEquals(dec("749.00"), summary.withdrawn());
+        assertEquals(dec("65.95"), summary.returnPercent());
         assertEquals(dec("3.00"), summary.feesPaid());
-        assertEquals(dec("17.90"), summary.positions().get(0).weightPercent());
+        assertEquals(dec("100.00"), summary.positions().get(0).weightPercent());
     }
 
     @Test
@@ -74,7 +76,7 @@ class PortfolioSummaryCalculatorTest {
                 tx(TransactionType.SELL, "1.000000", "40.00", "0.00"),
                 tx(TransactionType.SELL, "1.000000", "40.00", "0.00"));
 
-        PortfolioSummary summary = PortfolioSummaryCalculator.summarize(portfolio("1020.00"), history, Map.of());
+        PortfolioSummary summary = PortfolioSummaryCalculator.summarize(portfolio(), history, Map.of());
 
         assertEquals(dec("20.00"), summary.realizedGain());
         assertEquals(dec("0.00"), summary.costBasis());
@@ -86,6 +88,6 @@ class PortfolioSummaryCalculatorTest {
         List<Transaction> history = List.of(tx(TransactionType.SELL, "1.000000", "40.00", "0.00"));
 
         assertThrows(IllegalStateException.class,
-                () -> PortfolioSummaryCalculator.summarize(portfolio("1000.00"), history, Map.of()));
+                () -> PortfolioSummaryCalculator.summarize(portfolio(), history, Map.of()));
     }
 }

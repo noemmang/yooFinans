@@ -27,7 +27,7 @@ public class TradingController {
         this.tradingService = tradingService;
     }
 
-    // POST .../transactions/buy: compra por importe y devuelve la operación con 201; 404 si la cartera o el instrumento no existen, 409 si falta saldo o precio
+    // POST .../transactions/buy: compra por importe y devuelve la operación con 201; 404 si la cartera o el instrumento no existen, 409 si falta un precio fiable
     @PostMapping("/transactions/buy")
     @ResponseStatus(HttpStatus.CREATED)
     public TransactionResponse buy(@AuthenticationPrincipal Jwt jwt, @PathVariable Long portfolioId,

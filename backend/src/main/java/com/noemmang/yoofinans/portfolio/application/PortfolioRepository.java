@@ -18,11 +18,8 @@ public interface PortfolioRepository {
     // Busca una cartera solo si pertenece a ese usuario
     Optional<Portfolio> findByIdAndUserId(Long id, Long userId);
 
-    // Como findByIdAndUserId pero bloquea la fila hasta el final de la transacción, para que dos operaciones no cambien el saldo a la vez
+    // Como findByIdAndUserId pero bloquea la fila hasta el final de la transacción, para que dos operaciones de la misma cartera no se pisen
     Optional<Portfolio> findByIdAndUserIdForUpdate(Long id, Long userId);
-
-    // Fija el saldo de la cartera; debe llamarse con la fila bloqueada
-    void updateCashBalance(Long id, BigDecimal cashBalance);
 
     // Fija las comisiones de la cartera; debe llamarse con la fila bloqueada
     void updateFees(Long id, FeeSchedule fees);

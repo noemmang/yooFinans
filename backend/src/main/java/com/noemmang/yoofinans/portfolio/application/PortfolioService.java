@@ -23,7 +23,7 @@ public class PortfolioService {
         this.portfolioRepository = portfolioRepository;
     }
 
-    // Crea una cartera con el saldo inicial indicado; lanza si se supera el límite o el nombre ya está en uso
+    // Crea una cartera con el importe de partida indicado; lanza si se supera el límite o el nombre ya está en uso
     public Portfolio create(Long userId, String name, BigDecimal initialCash) {
         Portfolio portfolio = Portfolio.open(userId, name, initialCash);
         if (portfolioRepository.countByUserId(userId) >= MAX_PORTFOLIOS_PER_USER) {
@@ -48,15 +48,10 @@ public class PortfolioService {
                 .orElseThrow(() -> new PortfolioNotFoundException(portfolioId));
     }
 
-    // Devuelve una cartera del usuario con su fila bloqueada hasta el final de la transacción que llama; es lo primero que hace toda operación que cambia el saldo
+    // Devuelve una cartera del usuario con su fila bloqueada hasta el final de la transacción que llama; es lo primero que hace toda compra, venta o cambio de comisiones
     public Portfolio getForUpdate(Long userId, Long portfolioId) {
         return portfolioRepository.findByIdAndUserIdForUpdate(portfolioId, userId)
                 .orElseThrow(() -> new PortfolioNotFoundException(portfolioId));
-    }
-
-    // Guarda el nuevo saldo de una cartera que el llamador ya tiene bloqueada con getForUpdate
-    public void updateCashBalance(Long portfolioId, BigDecimal cashBalance) {
-        portfolioRepository.updateCashBalance(portfolioId, cashBalance);
     }
 
     // Cambia las comisiones de una cartera del usuario; solo afectan a las operaciones futuras

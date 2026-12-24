@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 
-// Reconstruye el patrimonio sesión a sesión desde el historial y los cierres guardados
+// Reconstruye el valor y la ganancia sesión a sesión desde el historial y los cierres guardados
 public final class EvolutionCalculator {
 
     private EvolutionCalculator() {
@@ -33,26 +33,29 @@ public final class EvolutionCalculator {
         List<EvolutionPoint> points = new ArrayList<>();
         List<LocalDate> skipped = new ArrayList<>();
         Map<Long, BigDecimal> shares = new HashMap<>();
-        BigDecimal cash = portfolio.initialCash();
+        BigDecimal invested = BigDecimal.ZERO.setScale(2);
+        BigDecimal withdrawn = BigDecimal.ZERO.setScale(2);
         int next = 0;
         for (LocalDate date : dates) {
             // Aplica las operaciones ejecutadas hasta esta sesión
             while (next < chronological.size() && !chronological.get(next).executionDate().isAfter(date)) {
                 Transaction tx = chronological.get(next++);
                 boolean buy = tx.type() == TransactionType.BUY;
-                cash = buy ? cash.subtract(tx.grossAmount().add(tx.fee()))
-                        : cash.add(tx.grossAmount().subtract(tx.fee()));
+                if (buy) {
+                    invested = invested.add(tx.grossAmount().add(tx.fee()));
+                } else {
+                    withdrawn = withdrawn.add(tx.grossAmount().subtract(tx.fee()));
+                }
                 shares.merge(tx.instrumentId(), buy ? tx.shares() : tx.shares().negate(), BigDecimal::add);
             }
             BigDecimal value = value(shares, closes, date);
             if (value == null) {
                 skipped.add(date);
             } else {
-                BigDecimal total = cash.add(value);
-                points.add(new EvolutionPoint(date, cash, value, total, total.subtract(portfolio.initialCash())));
+                points.add(new EvolutionPoint(date, invested, withdrawn, value, value.add(withdrawn).subtract(invested)));
             }
         }
-        return new PortfolioEvolution(portfolio.currency(), portfolio.initialCash(), points, skipped);
+        return new PortfolioEvolution(portfolio.currency(), points, skipped);
     }
 
     // Valor de las posiciones a los cierres de esa fecha (a céntimos por instrumento), o null si falta algún precio

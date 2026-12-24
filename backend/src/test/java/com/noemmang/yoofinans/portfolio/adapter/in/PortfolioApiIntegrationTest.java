@@ -11,7 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
 
-// API de carteras contra el servidor real: alta con saldo, acceso solo a las propias, validaciones, límite y autenticación
+// API de carteras contra el servidor real: alta con importe de partida, acceso solo a las propias, validaciones, límite y autenticación
 @IntegrationTest
 class PortfolioApiIntegrationTest {
 
@@ -24,7 +24,7 @@ class PortfolioApiIntegrationTest {
         api = new ApiTestClient(port);
     }
 
-    // Cuerpo JSON de alta; el saldo va sin comillas porque es un número
+    // Cuerpo JSON de alta; el importe va sin comillas porque es un número
     private static String portfolioJson(String name, String initialCash) {
         return "{\"name\":\"" + name + "\",\"initialCash\":" + initialCash + "}";
     }
@@ -34,7 +34,7 @@ class PortfolioApiIntegrationTest {
     }
 
     @Test
-    void createsAPortfolioWithTheFullInitialCashAsBalance() throws Exception {
+    void createsAPortfolioWithItsInitialCash() throws Exception {
         String token = api.registerAndLogin();
 
         HttpResponse<String> response = create(token, "Mi cartera", "10000");
@@ -43,7 +43,6 @@ class PortfolioApiIntegrationTest {
         assertTrue(response.body().contains("\"name\":\"Mi cartera\""));
         assertTrue(response.body().contains("\"currency\":\"EUR\""));
         assertTrue(response.body().contains("\"initialCash\":10000.00"));
-        assertTrue(response.body().contains("\"cashBalance\":10000.00"));
     }
 
     @Test

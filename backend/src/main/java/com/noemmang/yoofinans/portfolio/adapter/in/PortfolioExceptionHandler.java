@@ -1,6 +1,5 @@
 package com.noemmang.yoofinans.portfolio.adapter.in;
 
-import com.noemmang.yoofinans.portfolio.domain.InsufficientBalanceException;
 import com.noemmang.yoofinans.portfolio.domain.PortfolioLimitReachedException;
 import com.noemmang.yoofinans.portfolio.domain.PortfolioNameAlreadyUsedException;
 import com.noemmang.yoofinans.portfolio.domain.PortfolioNotFoundException;
@@ -32,9 +31,4 @@ public class PortfolioExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse("PORTFOLIO_LIMIT_REACHED"));
     }
 
-    // Saldo insuficiente para pagar la operación: 409 con código INSUFFICIENT_BALANCE
-    @ExceptionHandler(InsufficientBalanceException.class)
-    public ResponseEntity<ErrorResponse> handleInsufficientBalance() {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse("INSUFFICIENT_BALANCE"));
-    }
 }
