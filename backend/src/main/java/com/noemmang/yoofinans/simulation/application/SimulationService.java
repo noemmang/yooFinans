@@ -6,6 +6,7 @@ import com.noemmang.yoofinans.marketdata.application.MarketPriceRepository;
 import com.noemmang.yoofinans.marketdata.domain.MarketPrice;
 import com.noemmang.yoofinans.marketdata.domain.ValidationStatus;
 import com.noemmang.yoofinans.portfolio.domain.FeeSchedule;
+import com.noemmang.yoofinans.simulation.domain.ContributionFrequency;
 import com.noemmang.yoofinans.simulation.domain.SimulationCalculator;
 import com.noemmang.yoofinans.simulation.domain.SimulationException;
 import java.math.BigDecimal;
@@ -29,8 +30,8 @@ public class SimulationService {
         this.prices = prices;
     }
 
-    public SimulationCalculator.Result simulate(BigDecimal monthlyAmount, Map<Long, BigDecimal> percents,
-                                                FeeSchedule fee, LocalDate from, LocalDate to) {
+    public SimulationCalculator.Result simulate(BigDecimal amount, ContributionFrequency frequency,
+                                                Map<Long, BigDecimal> percents, FeeSchedule fee, LocalDate from, LocalDate to) {
         TreeMap<LocalDate, Map<Long, BigDecimal>> closes = new TreeMap<>();
         for (Long id : percents.keySet()) {
             var instrument = instruments.findById(id).orElseThrow(() -> new InstrumentNotFoundException(id));
@@ -46,6 +47,6 @@ public class SimulationService {
         }
         // Solo valen las sesiones en las que todos tienen precio
         closes.values().removeIf(session -> session.size() < percents.size());
-        return SimulationCalculator.simulate(monthlyAmount, percents, fee, closes);
+        return SimulationCalculator.simulate(amount, frequency, percents, fee, closes);
     }
 }

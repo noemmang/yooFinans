@@ -31,7 +31,7 @@ public class SimulationController {
         this.service = service;
     }
 
-    // Simula aportaciones mensuales; rechaza instrumentos repetidos
+    // Simula aportaciones periódicas; rechaza instrumentos repetidos
     @PostMapping("/periodic")
     public SimulationCalculator.Result periodic(@Valid @RequestBody SimulationRequest request) {
         Map<Long, BigDecimal> percents = new LinkedHashMap<>();
@@ -41,7 +41,7 @@ public class SimulationController {
             }
         }
         var fee = new FeeSchedule(request.feeFixed(), request.feePercent(), BigDecimal.ZERO, BigDecimal.ZERO);
-        return service.simulate(request.monthlyAmount(), percents, fee, request.from(),
+        return service.simulate(request.amount(), request.frequency(), percents, fee, request.from(),
                 request.to() == null ? LocalDate.now() : request.to());
     }
 

@@ -4,7 +4,6 @@ import com.noemmang.yoofinans.portfolio.domain.FeeSchedule;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -12,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.SortedMap;
 
-// Simulación histórica de aportaciones mensuales con precios guardados
+// Simulación histórica de aportaciones periódicas con precios guardados
 public final class SimulationCalculator {
 
     // Días naturales entre sesiones a partir de los cuales se considera que falta histórico
@@ -34,8 +33,10 @@ public final class SimulationCalculator {
     private SimulationCalculator() {
     }
 
-    // Recibe importe mensual, reparto (% por instrumento), comisión y cierres por sesión común; aporta en la primera de cada mes
-    public static Result simulate(BigDecimal monthlyAmount, Map<Long, BigDecimal> percents, FeeSchedule fee,
+    // Recibe importe por aportación, frecuencia, reparto (% por instrumento), comisión y cierres por sesión común
+    // Aporta en la primera sesión de cada periodo (día, semana, mes, trimestre o año)
+    public static Result simulate(BigDecimal amount, ContributionFrequency frequency,
+                                  Map<Long, BigDecimal> percents, FeeSchedule fee,
                                   SortedMap<LocalDate, Map<Long, BigDecimal>> closes) {
         if (percents.values().stream().anyMatch(p -> p.signum() <= 0)
                 || percents.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add).compareTo(HUNDRED) != 0) {
@@ -44,7 +45,7 @@ public final class SimulationCalculator {
         if (closes.isEmpty()) {
             throw new SimulationException("NO_PRICE_AVAILABLE");
         }
-        Map<Long, BigDecimal> parts = split(monthlyAmount, percents);
+        Map<Long, BigDecimal> parts = split(amount, percents);
         Map<Long, BigDecimal> shares = new LinkedHashMap<>();
         List<Point> points = new ArrayList<>();
         BigDecimal invested = BigDecimal.ZERO;
@@ -55,14 +56,14 @@ public final class SimulationCalculator {
             if (previous != null && ChronoUnit.DAYS.between(previous, date) > MAX_GAP_DAYS) {
                 throw new SimulationException("HISTORY_HAS_GAPS");
             }
-            if (previous == null || !YearMonth.from(previous).equals(YearMonth.from(date))) {
+            if (previous == null || !frequency.periodStart(previous).equals(frequency.periodStart(date))) {
                 for (var part : parts.entrySet()) {
                     BigDecimal bought = part.getValue()
                             .divide(session.getValue().get(part.getKey()), 6, RoundingMode.DOWN);
                     shares.merge(part.getKey(), bought, BigDecimal::add);
                     fees = fees.add(fee.buyFee(part.getValue()));
                 }
-                invested = invested.add(monthlyAmount);
+                invested = invested.add(amount);
                 points.add(new Point(date, invested.add(fees), total(value(shares, session.getValue()))));
             }
             previous = date;
