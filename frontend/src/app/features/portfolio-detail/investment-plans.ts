@@ -41,7 +41,7 @@ export class InvestmentPlans {
     return error ? errorCodeOf(error) : this.deleteError();
   });
 
-  protected readonly tickers = computed(() => new Map(this.instruments().map((i) => [i.id, i.ticker])));
+  protected readonly byId = computed(() => new Map(this.instruments().map((i) => [i.id, i])));
 
   protected open(content: TemplateRef<unknown>): void {
     this.dialog.open(content, { width: '720px', maxWidth: '94vw', maxHeight: '96vh' });

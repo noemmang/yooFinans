@@ -11,18 +11,30 @@
         <ul>
           @for (plan of plans.value(); track plan.id) {
             <li>
-              <div>
-                <strong>{{ tickers().get(plan.instrumentId) }}</strong>
-                {{ plan.amount | currency: currency() : 'symbol' : '1.2-2' : language.current() }},
-                {{ t('plans.frequencies.' + plan.frequency) }}
-                <div class="label">
-                  @if (plan.frequency === 'DAILY') {
-                    {{ t('plans.nextSession') }}
-                  } @else {
-                    {{ t('plans.next', { date: (plan.nextDate | date: 'mediumDate' : undefined : language.current()) }) }}
-                  }
-                </div>
+              <div class="title">
+                <strong>{{ byId().get(plan.instrumentId)?.ticker }}</strong>
+                <span>{{ byId().get(plan.instrumentId)?.name }}</span>
               </div>
+              <dl>
+                <div>
+                  <dt>{{ t('plans.amount') }}</dt>
+                  <dd>{{ plan.amount | currency: currency() : 'symbol' : '1.2-2' : language.current() }}</dd>
+                </div>
+                <div>
+                  <dt>{{ t('plans.frequency') }}</dt>
+                  <dd>{{ t('plans.frequencies.' + plan.frequency) }}</dd>
+                </div>
+                <div>
+                  <dt>{{ t('plans.nextPurchase') }}</dt>
+                  <dd>
+                    @if (plan.frequency === 'DAILY') {
+                      {{ t('plans.nextSession') }}
+                    } @else {
+                      {{ plan.nextDate | date: 'mediumDate' : undefined : language.current() }}
+                    }
+                  </dd>
+                </div>
+              </dl>
               @if (confirming() === plan.id) {
                 <span>
                   <button mat-button type="button" (click)="confirming.set(null)">{{ t('plans.keep') }}</button>

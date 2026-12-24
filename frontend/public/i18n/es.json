@@ -30,16 +30,10 @@
   "portfolios": {
     "title": "Mis carteras",
     "empty": "Todavía no tienes carteras. Crea la primera.",
-    "initialCash": "Importe de partida",
     "create": {
       "title": "Nueva cartera",
       "name": "Nombre",
-      "initialCash": "Importe de partida (EUR)",
-      "initialCashHint": "Solo de referencia: no limita las compras",
-      "submit": "Crear cartera",
-      "errorMin": "El importe mínimo es 0,01",
-      "errorMax": "El importe máximo es 10.000.000",
-      "errorDecimals": "Como máximo 2 decimales"
+      "submit": "Crear cartera"
     },
     "open": "Abrir cartera"
   },
@@ -196,7 +190,11 @@
     "value": "Valor actual",
     "withdrawn": "Retirado",
     "noPositions": "Sin posiciones abiertas.",
-    "legend": "Línea continua: valor. Discontinua: aportado menos retirado."
+    "legend": "Línea continua: valor. Discontinua: aportado menos retirado.",
+    "compareBy": "Comparar por",
+    "openCost": "Invertido",
+    "returns": "Rentabilidad por instrumento",
+    "returnsHint": "Ganancia de lo que sigue en cartera sobre su coste, comisiones de compra incluidas."
   },
   "dialog": {
     "close": "Cerrar"
@@ -239,7 +237,6 @@
     "create": "Crear plan",
     "start": "Primera compra",
     "startHint": "Si es pasada, se compra ya todo lo que tenga precio",
-    "next": "Próxima compra: {{date}}",
     "delete": "Eliminar",
     "confirm": "Eliminar plan",
     "keep": "Conservar",
@@ -255,7 +252,9 @@
       "ANNUAL": "Anual"
     },
     "dailyHint": "Compra en cada sesión de bolsa",
-    "nextSession": "Próxima compra: en la siguiente sesión"
+    "nextSession": "Siguiente sesión",
+    "amount": "Importe",
+    "nextPurchase": "Próxima compra"
   },
   "alerts": {
     "title": "Alertas de precio",

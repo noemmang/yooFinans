@@ -30,16 +30,10 @@
   "portfolios": {
     "title": "My portfolios",
     "empty": "You don't have any portfolios yet. Create the first one.",
-    "initialCash": "Starting amount",
     "create": {
       "title": "New portfolio",
       "name": "Name",
-      "initialCash": "Starting amount (EUR)",
-      "initialCashHint": "For reference only: it does not limit purchases",
-      "submit": "Create portfolio",
-      "errorMin": "The minimum amount is 0.01",
-      "errorMax": "The maximum amount is 10,000,000",
-      "errorDecimals": "At most 2 decimals"
+      "submit": "Create portfolio"
     },
     "open": "Open portfolio"
   },
@@ -196,7 +190,11 @@
     "value": "Current value",
     "withdrawn": "Withdrawn",
     "noPositions": "No open positions.",
-    "legend": "Solid line: value. Dashed: invested minus withdrawn."
+    "legend": "Solid line: value. Dashed: invested minus withdrawn.",
+    "compareBy": "Compare by",
+    "openCost": "Invested",
+    "returns": "Return by instrument",
+    "returnsHint": "Gain on what you still hold over its cost, buy fees included."
   },
   "dialog": {
     "close": "Close"
@@ -239,7 +237,6 @@
     "create": "Create plan",
     "start": "First purchase",
     "startHint": "If in the past, every priced period is bought now",
-    "next": "Next purchase: {{date}}",
     "delete": "Delete",
     "confirm": "Delete plan",
     "keep": "Keep",
@@ -255,7 +252,9 @@
       "ANNUAL": "Annual"
     },
     "dailyHint": "Buys on every trading session",
-    "nextSession": "Next purchase: next trading session"
+    "nextSession": "Next trading session",
+    "amount": "Amount",
+    "nextPurchase": "Next purchase"
   },
   "alerts": {
     "title": "Price alerts",

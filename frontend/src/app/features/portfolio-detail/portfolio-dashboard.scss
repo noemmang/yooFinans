@@ -43,7 +43,11 @@ dd {
 
 @media (min-width: 900px) {
   .panels {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wide {
+    grid-column: 1 / -1;
   }
 }
 
@@ -77,6 +81,43 @@ li {
     display: block;
     height: 100%;
     border-radius: 8px;
-    background: var(--mat-sys-primary);
+    background: var(--app-gain);
   }
+
+  .negative {
+    background: var(--app-loss);
+  }
+}
+
+// Círculo dibujado con un degradado cónico; el hueco central muestra el total
+.donut {
+  display: grid;
+  place-items: center;
+  width: min(200px, 100%);
+  aspect-ratio: 1;
+  margin: 16px auto;
+  border-radius: 50%;
+
+  div {
+    display: grid;
+    place-items: center;
+    width: 70%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--mat-card-elevated-container-color, var(--mat-sys-surface-container-low));
+    font: var(--mat-sys-title-medium);
+    text-align: center;
+  }
+}
+
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
 }

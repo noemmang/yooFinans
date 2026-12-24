@@ -1,78 +1,78 @@
 <ng-container *transloco="let t">
-  <mat-card class="history">
-    <mat-card-header>
-      <mat-card-title>{{ t('detail.history') }}</mat-card-title>
-    </mat-card-header>
-    <mat-card-content>
-      <div class="filters">
-        <mat-form-field subscriptSizing="dynamic">
-          <mat-label>{{ t('trade.type') }}</mat-label>
-          <mat-select [value]="type()" (selectionChange)="filterByType($event.value)">
-            <mat-option value="">{{ t('detail.all') }}</mat-option>
-            <mat-option value="BUY">{{ t('trade.buy') }}</mat-option>
-            <mat-option value="SELL">{{ t('trade.sell') }}</mat-option>
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field subscriptSizing="dynamic">
-          <mat-label>{{ t('trade.instrument') }}</mat-label>
-          <mat-select [value]="instrumentId()" (selectionChange)="filterByInstrument($event.value)">
-            <mat-option [value]="0">{{ t('detail.all') }}</mat-option>
-            @for (instrument of instruments(); track instrument.id) {
-              <mat-option [value]="instrument.id">{{ instrument.ticker }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-
-      @if (history.isLoading()) {
-        <mat-progress-bar mode="indeterminate" />
-      }
-      @if (errorCode(); as code) {
-        <p class="error" role="alert">{{ t('errors.' + code) }}</p>
-      } @else if (history.hasValue()) {
-        <ul>
-          @for (tx of history.value().items; track tx.id) {
-            <li>
-              <div class="row">
-                <strong>{{ t(tx.type === 'BUY' ? 'trade.buy' : 'trade.sell') }} {{ tickers().get(tx.instrumentId) }}</strong>
-                <span>{{ tx.executionDate | date: 'mediumDate' : undefined : language.current() }}</span>
-              </div>
-              <dl>
-                <div>
-                  <dt>{{ t('detail.quantity') }}</dt>
-                  <dd>{{ tx.shares | number: '1.0-6' : language.current() }}</dd>
-                </div>
-                <div>
-                  <dt>{{ t('detail.price') }}</dt>
-                  <dd>{{ tx.price | currency: tx.currency : 'symbol' : '1.2-6' : language.current() }}</dd>
-                </div>
-                <div>
-                  <dt>{{ t('detail.gross') }}</dt>
-                  <dd>{{ tx.grossAmount | currency: tx.currency : 'symbol' : '1.2-2' : language.current() }}</dd>
-                </div>
-                <div>
-                  <dt>{{ t('detail.fee') }}</dt>
-                  <dd>{{ tx.fee | currency: tx.currency : 'symbol' : '1.2-2' : language.current() }}</dd>
-                </div>
-              </dl>
-            </li>
-          } @empty {
-            <li>{{ t(type() || instrumentId() ? 'detail.noMatches' : 'detail.noHistory') }}</li>
+  <h2 mat-dialog-title>{{ t('detail.history') }}</h2>
+  <mat-dialog-content>
+    <div class="filters">
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ t('trade.type') }}</mat-label>
+        <mat-select [value]="type()" (selectionChange)="filterByType($event.value)">
+          <mat-option value="">{{ t('detail.all') }}</mat-option>
+          <mat-option value="BUY">{{ t('trade.buy') }}</mat-option>
+          <mat-option value="SELL">{{ t('trade.sell') }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ t('trade.instrument') }}</mat-label>
+        <mat-select [value]="instrumentId()" (selectionChange)="filterByInstrument($event.value)">
+          <mat-option [value]="0">{{ t('detail.all') }}</mat-option>
+          @for (instrument of instruments(); track instrument.id) {
+            <mat-option [value]="instrument.id">{{ instrument.ticker }}</mat-option>
           }
-        </ul>
+        </mat-select>
+      </mat-form-field>
+    </div>
 
-        @if (history.value().totalPages > 1) {
-          <nav class="pages">
-            <button mat-button type="button" [disabled]="page() === 0" (click)="page.set(page() - 1)">
-              {{ t('detail.previous') }}
-            </button>
-            <span>{{ t('detail.page', { page: page() + 1, total: history.value().totalPages }) }}</span>
-            <button mat-button type="button" [disabled]="page() + 1 >= history.value().totalPages" (click)="page.set(page() + 1)">
-              {{ t('detail.next') }}
-            </button>
-          </nav>
+    @if (history.isLoading()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    @if (errorCode(); as code) {
+      <p class="error" role="alert">{{ t('errors.' + code) }}</p>
+    } @else if (history.hasValue()) {
+      <ul>
+        @for (tx of history.value().items; track tx.id) {
+          <li>
+            <div class="row">
+              <strong>{{ t(tx.type === 'BUY' ? 'trade.buy' : 'trade.sell') }} {{ tickers().get(tx.instrumentId) }}</strong>
+              <span>{{ tx.executionDate | date: 'mediumDate' : undefined : language.current() }}</span>
+            </div>
+            <dl>
+              <div>
+                <dt>{{ t('detail.quantity') }}</dt>
+                <dd>{{ tx.shares | number: '1.0-6' : language.current() }}</dd>
+              </div>
+              <div>
+                <dt>{{ t('detail.price') }}</dt>
+                <dd>{{ tx.price | currency: tx.currency : 'symbol' : '1.2-6' : language.current() }}</dd>
+              </div>
+              <div>
+                <dt>{{ t('detail.gross') }}</dt>
+                <dd>{{ tx.grossAmount | currency: tx.currency : 'symbol' : '1.2-2' : language.current() }}</dd>
+              </div>
+              <div>
+                <dt>{{ t('detail.fee') }}</dt>
+                <dd>{{ tx.fee | currency: tx.currency : 'symbol' : '1.2-2' : language.current() }}</dd>
+              </div>
+            </dl>
+          </li>
+        } @empty {
+          <li>{{ t(type() || instrumentId() ? 'detail.noMatches' : 'detail.noHistory') }}</li>
         }
-      }
-    </mat-card-content>
-  </mat-card>
+      </ul>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    @if (history.hasValue() && history.value().totalPages > 1) {
+      <nav class="pages">
+        <button mat-button type="button" [disabled]="page() === 0" (click)="page.set(page() - 1)">
+          {{ t('detail.previous') }}
+        </button>
+        <span>{{ t('detail.page', { page: page() + 1, total: history.value().totalPages }) }}</span>
+        <button mat-button type="button" [disabled]="page() + 1 >= history.value().totalPages" (click)="page.set(page() + 1)">
+          {{ t('detail.next') }}
+        </button>
+      </nav>
+    }
+    @if (dialogRef) {
+      <button mat-button type="button" mat-dialog-close>{{ t('dialog.close') }}</button>
+    }
+  </mat-dialog-actions>
 </ng-container>

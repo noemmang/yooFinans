@@ -12,6 +12,7 @@
       <h1>{{ portfolio.value().name }}</h1>
       <div class="actions">
         <button mat-flat-button type="button" (click)="open(tradeDialog)">{{ t('trade.title') }}</button>
+        <button mat-button type="button" (click)="open(historyDialog)">{{ t('detail.history') }}</button>
         <button mat-button type="button" (click)="open(feesDialog)">{{ t('fees.title') }}</button>
       </div>
     </header>
@@ -24,8 +25,6 @@
       [instruments]="instruments.value()"
       (changed)="reload()"
     />
-
-    <app-transaction-history [portfolioId]="id" [instruments]="instruments.value()" [version]="version()" />
   }
 
   <ng-template #tradeDialog>
@@ -36,6 +35,12 @@
         [holdings]="holdings.value()"
         (traded)="reload()"
       />
+    }
+  </ng-template>
+
+  <ng-template #historyDialog>
+    @if (instruments.hasValue()) {
+      <app-transaction-history [portfolioId]="id" [instruments]="instruments.value()" [version]="version()" />
     }
   </ng-template>
 

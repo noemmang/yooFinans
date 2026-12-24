@@ -22,7 +22,7 @@ describe('PortfolioDashboard', () => {
       marketValue: 1050.5,
       totalGain: 50.5,
       returnPercent: 5.05,
-      positions: [{ instrumentId: 1, ticker: 'SXR8', weightPercent: 40, priceDate: '2026-12-18' }],
+      positions: [{ instrumentId: 1, ticker: 'SXR8', weightPercent: 40, costWeightPercent: 35, returnPercent: -2, priceDate: '2026-12-18' }],
     });
     fixture.componentRef.setInput('evolution', { currency: 'EUR', points: [], skippedDates: [] });
     fixture.detectChanges();

@@ -41,7 +41,7 @@
     }
 
     <div class="panels">
-      <mat-card>
+      <mat-card class="wide">
         <mat-card-header>
           <mat-card-title>{{ t('dashboard.evolution') }}</mat-card-title>
         </mat-card-header>
@@ -63,29 +63,72 @@
           <mat-card-title>{{ t('dashboard.distribution') }}</mat-card-title>
         </mat-card-header>
         <mat-card-content>
+          @if (s.positions.length) {
+            <mat-button-toggle-group
+              [value]="metric()"
+              (change)="metric.set($event.value)"
+              [attr.aria-label]="t('dashboard.compareBy')"
+              hideSingleSelectionIndicator
+            >
+              <mat-button-toggle value="value">{{ t('dashboard.value') }}</mat-button-toggle>
+              <mat-button-toggle value="cost">{{ t('dashboard.openCost') }}</mat-button-toggle>
+            </mat-button-toggle-group>
+
+            <div class="donut" [style.background]="donut()" aria-hidden="true">
+              <div>{{ (metric() === 'value' ? s.marketValue : s.costBasis) | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</div>
+            </div>
+
+            <ul>
+              @for (p of s.positions; track p.instrumentId) {
+                <li>
+                  <div class="row">
+                    <span class="who">
+                      <span class="dot" [style.background]="color($index)"></span>
+                      <strong>{{ p.ticker }}</strong>
+                    </span>
+                    <strong>{{ (metric() === 'value' ? p.weightPercent : p.costWeightPercent) | number: '1.2-2' : language.current() }} %</strong>
+                  </div>
+                  <div class="label">{{ p.name }}</div>
+                  <div class="row">
+                    <span>{{ (metric() === 'value' ? p.marketValue : p.costBasis) | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</span>
+                    <span class="label">{{ t('detail.shares', { shares: (p.shares | number: '1.0-6' : language.current()) }) }}</span>
+                  </div>
+                  <div class="label">
+                    {{ t('dashboard.priceDate', { date: (p.priceDate | date: 'mediumDate' : undefined : language.current()) }) }}
+                  </div>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p>{{ t('dashboard.noPositions') }}</p>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>{{ t('dashboard.returns') }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
           <ul>
             @for (p of s.positions; track p.instrumentId) {
               <li>
                 <div class="row">
                   <strong>{{ p.ticker }}</strong>
-                  <span>{{ p.weightPercent | number: '1.2-2' : language.current() }} %</span>
-                </div>
-                <div class="bar"><span [style.width.%]="p.weightPercent"></span></div>
-                <div class="row">
-                  <span>{{ p.marketValue | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</span>
                   <span [class.gain]="p.unrealizedGain > 0" [class.loss]="p.unrealizedGain < 0">
                     {{ p.unrealizedGain > 0 ? '+' : '' }}{{ p.unrealizedGain | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}
+                    ({{ p.returnPercent | number: '1.2-2' : language.current() }} %)
                   </span>
                 </div>
-                <div class="label">
-                  {{ t('detail.shares', { shares: (p.shares | number: '1.0-6' : language.current()) }) }}.
-                  {{ t('dashboard.priceDate', { date: (p.priceDate | date: 'mediumDate' : undefined : language.current()) }) }}
+                <div class="bar" aria-hidden="true">
+                  <span [class.negative]="p.returnPercent < 0" [style.width.%]="barWidth(p.returnPercent)"></span>
                 </div>
               </li>
             } @empty {
               <li>{{ t('dashboard.noPositions') }}</li>
             }
           </ul>
+          <p class="label">{{ t('dashboard.returnsHint') }}</p>
         </mat-card-content>
       </mat-card>
     </div>

@@ -2,7 +2,7 @@ import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
+import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
@@ -20,7 +20,7 @@ import { LanguageService } from '../../core/i18n/language.service';
     DatePipe,
     DecimalPipe,
     MatButtonModule,
-    MatCardModule,
+    MatDialogModule,
     MatFormFieldModule,
     MatProgressBarModule,
     MatSelectModule,
@@ -31,6 +31,8 @@ import { LanguageService } from '../../core/i18n/language.service';
 })
 export class TransactionHistory {
   private readonly tradingApi = inject(TradingApi);
+  // Solo existe dentro de una ventana emergente
+  protected readonly dialogRef = inject(MatDialogRef, { optional: true });
   protected readonly language = inject(LanguageService);
 
   readonly portfolioId = input.required<number>();

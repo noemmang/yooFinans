@@ -1,5 +1,6 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { EChartsCoreOption } from 'echarts/core';
@@ -11,7 +12,7 @@ import { themeColor } from '../../core/theme/theme-color';
 // Dashboard de una cartera: valor, ganancias, evolución y distribución, tal como los calcula el backend
 @Component({
   selector: 'app-portfolio-dashboard',
-  imports: [CurrencyPipe, DatePipe, DecimalPipe, MatCardModule, NgxEchartsDirective, TranslocoDirective],
+  imports: [CurrencyPipe, DatePipe, DecimalPipe, MatButtonToggleModule, MatCardModule, NgxEchartsDirective, TranslocoDirective],
   templateUrl: './portfolio-dashboard.html',
   styleUrl: './portfolio-dashboard.scss',
 })
@@ -23,6 +24,32 @@ export class PortfolioDashboard {
 
   // Aviso si alguna posición se valora con un precio marcado como sospechoso
   protected readonly suspect = computed(() => this.summary().positions.some((p) => p.priceSuspect));
+
+  // Qué compara el gráfico circular: valor actual o coste de lo que sigue en cartera
+  protected readonly metric = signal<'value' | 'cost'>('value');
+
+  // Sectores del círculo a partir de los pesos que calcula el backend
+  protected readonly donut = computed(() => {
+    const byValue = this.metric() === 'value';
+    let start = 0;
+    const slices = this.summary().positions.map((p, index) => {
+      const from = start;
+      start += byValue ? p.weightPercent : p.costWeightPercent;
+      return `${this.color(index)} ${from}% ${start}%`;
+    });
+    return `conic-gradient(${slices.join(', ')})`;
+  });
+
+  // Color de cada posición; se repiten si hay más posiciones que colores
+  protected color(index: number): string {
+    return `var(--app-series-${(index % 6) + 1})`;
+  }
+
+  // Longitud de la barra respecto a la mayor rentabilidad, en positivo o negativo
+  protected barWidth(returnPercent: number): number {
+    const max = Math.max(...this.summary().positions.map((p) => Math.abs(p.returnPercent)));
+    return max ? (Math.abs(returnPercent) / max) * 100 : 0;
+  }
 
   // Valor por sesión (continua) y dinero aportado menos retirado (discontinua): la distancia entre ambas es la ganancia de importes del idioma activo
   protected readonly chartOptions = computed<EChartsCoreOption>(() => {
