@@ -126,8 +126,7 @@ export interface InvestmentPlan {
   id: number;
   instrumentId: number;
   amount: number;
-  frequency: 'WEEKS' | 'MONTHS';
-  every: number;
+  frequency: ContributionFrequency;
   startDate: string;
   nextDate: string;
 }
@@ -192,7 +191,7 @@ export interface PortfolioEvolution {
   skippedDates: string[];
 }
 
-// Cada cuánto se aporta en una simulación
+// Cada cuánto se aporta en una simulación o en un plan
 export type ContributionFrequency = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'ANNUAL';
 
 export interface SimulationRequest {

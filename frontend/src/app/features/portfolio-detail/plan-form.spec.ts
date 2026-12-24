@@ -21,7 +21,7 @@ describe('PlanForm', () => {
     component['submit']();
     http.expectNone('/api/portfolios/3/plans');
 
-    const plan = { instrumentId: 1, amount: 200, every: 2, frequency: 'WEEKS' as const, startDate: '2026-12-01' };
+    const plan = { instrumentId: 1, amount: 200, frequency: 'DAILY' as const, startDate: '2026-12-01' };
     component['form'].setValue(plan);
     component['submit']();
     component['submit']();

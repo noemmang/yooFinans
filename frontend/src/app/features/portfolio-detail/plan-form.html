@@ -17,16 +17,15 @@
         <mat-error>{{ t('plans.errorAmount') }}</mat-error>
       </mat-form-field>
       <mat-form-field>
-        <mat-label>{{ t('plans.every') }}</mat-label>
-        <input matInput type="number" step="1" inputmode="numeric" formControlName="every" />
-        <mat-error>{{ t('plans.errorEvery') }}</mat-error>
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ t('plans.unit') }}</mat-label>
+        <mat-label>{{ t('plans.frequency') }}</mat-label>
         <mat-select formControlName="frequency">
-          <mat-option value="WEEKS">{{ t('plans.WEEKS') }}</mat-option>
-          <mat-option value="MONTHS">{{ t('plans.MONTHS') }}</mat-option>
+          @for (frequency of frequencies; track frequency) {
+            <mat-option [value]="frequency">{{ t('plans.frequencies.' + frequency) }}</mat-option>
+          }
         </mat-select>
+        @if (form.controls.frequency.value === 'DAILY') {
+          <mat-hint>{{ t('plans.dailyHint') }}</mat-hint>
+        }
       </mat-form-field>
       <mat-form-field>
         <mat-label>{{ t('plans.start') }}</mat-label>

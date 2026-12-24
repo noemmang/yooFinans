@@ -11,7 +11,8 @@
     "language": "Change language",
     "simulation": "Simulation",
     "alerts": "Alerts",
-    "account": "Account menu"
+    "account": "Account menu",
+    "main": "Main navigation"
   },
   "auth": {
     "loginTitle": "Log in",
@@ -236,22 +237,25 @@
     "title": "Recurring plans",
     "new": "New plan",
     "create": "Create plan",
-    "every": "Every",
-    "unit": "Unit",
-    "WEEKS": "Weeks",
-    "MONTHS": "Months",
     "start": "First purchase",
     "startHint": "If in the past, every priced period is bought now",
-    "eachWEEKS": "every {{count}} week(s)",
-    "eachMONTHS": "every {{count}} month(s)",
     "next": "Next purchase: {{date}}",
     "delete": "Delete",
     "confirm": "Delete plan",
     "keep": "Keep",
     "empty": "No plans. Past purchases are kept when you delete one.",
     "errorAmount": "Between 1 and 10,000,000, with 2 decimals",
-    "errorEvery": "A whole number from 1 to 52",
-    "unconfirmed": "Could not confirm. Check the list before retrying."
+    "unconfirmed": "Could not confirm. Check the list before retrying.",
+    "frequency": "Frequency",
+    "frequencies": {
+      "DAILY": "Daily",
+      "WEEKLY": "Weekly",
+      "MONTHLY": "Monthly",
+      "QUARTERLY": "Quarterly",
+      "ANNUAL": "Annual"
+    },
+    "dailyHint": "Buys on every trading session",
+    "nextSession": "Next purchase: next trading session"
   },
   "alerts": {
     "title": "Price alerts",

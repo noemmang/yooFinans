@@ -14,9 +14,13 @@
               <div>
                 <strong>{{ tickers().get(plan.instrumentId) }}</strong>
                 {{ plan.amount | currency: currency() : 'symbol' : '1.2-2' : language.current() }},
-                {{ t('plans.each' + plan.frequency, { count: plan.every }) }}
+                {{ t('plans.frequencies.' + plan.frequency) }}
                 <div class="label">
-                  {{ t('plans.next', { date: (plan.nextDate | date: 'mediumDate' : undefined : language.current()) }) }}
+                  @if (plan.frequency === 'DAILY') {
+                    {{ t('plans.nextSession') }}
+                  } @else {
+                    {{ t('plans.next', { date: (plan.nextDate | date: 'mediumDate' : undefined : language.current()) }) }}
+                  }
                 </div>
               </div>
               @if (confirming() === plan.id) {

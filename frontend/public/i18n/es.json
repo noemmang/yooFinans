@@ -11,7 +11,8 @@
     "language": "Cambiar idioma",
     "simulation": "Simulación",
     "alerts": "Alertas",
-    "account": "Menú de la cuenta"
+    "account": "Menú de la cuenta",
+    "main": "Navegación principal"
   },
   "auth": {
     "loginTitle": "Iniciar sesión",
@@ -236,22 +237,25 @@
     "title": "Planes periódicos",
     "new": "Nuevo plan",
     "create": "Crear plan",
-    "every": "Cada",
-    "unit": "Unidad",
-    "WEEKS": "Semanas",
-    "MONTHS": "Meses",
     "start": "Primera compra",
     "startHint": "Si es pasada, se compra ya todo lo que tenga precio",
-    "eachWEEKS": "cada {{count}} semana(s)",
-    "eachMONTHS": "cada {{count}} mes(es)",
     "next": "Próxima compra: {{date}}",
     "delete": "Eliminar",
     "confirm": "Eliminar plan",
     "keep": "Conservar",
     "empty": "Sin planes. Las compras ya hechas se conservan al eliminar uno.",
     "errorAmount": "Entre 1 y 10.000.000, con 2 decimales",
-    "errorEvery": "Un número entero entre 1 y 52",
-    "unconfirmed": "No se ha podido confirmar. Revisa la lista antes de repetir."
+    "unconfirmed": "No se ha podido confirmar. Revisa la lista antes de repetir.",
+    "frequency": "Frecuencia",
+    "frequencies": {
+      "DAILY": "Diaria",
+      "WEEKLY": "Semanal",
+      "MONTHLY": "Mensual",
+      "QUARTERLY": "Trimestral",
+      "ANNUAL": "Anual"
+    },
+    "dailyHint": "Compra en cada sesión de bolsa",
+    "nextSession": "Próxima compra: en la siguiente sesión"
   },
   "alerts": {
     "title": "Alertas de precio",

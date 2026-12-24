@@ -33,6 +33,7 @@ export class PlanForm {
   readonly instruments = input.required<Instrument[]>();
   readonly created = output<void>();
 
+  protected readonly frequencies = ['DAILY', 'WEEKLY', 'MONTHLY', 'QUARTERLY', 'ANNUAL'] as const;
   protected readonly dialogRef = inject(MatDialogRef, { optional: true });
   private readonly api = inject(PlansApi);
   protected readonly saving = signal(false);
@@ -46,24 +47,20 @@ export class PlanForm {
       Validators.max(10_000_000),
       maxDecimals(2),
     ]),
-    every: new FormControl(1, {
-      nonNullable: true,
-      validators: [Validators.required, Validators.min(1), Validators.max(52), Validators.pattern(/^\d+$/)],
-    }),
-    frequency: new FormControl<InvestmentPlan['frequency']>('MONTHS', { nonNullable: true }),
+    frequency: new FormControl<InvestmentPlan['frequency']>('MONTHLY', { nonNullable: true }),
     startDate: new FormControl('', { nonNullable: true, validators: Validators.required }),
   });
 
   // Mientras se envía no se admite otro envío ni se puede cerrar la ventana
   protected submit(): void {
-    const { instrumentId, amount, every, frequency, startDate } = this.form.getRawValue();
+    const { instrumentId, amount, frequency, startDate } = this.form.getRawValue();
     if (this.saving() || this.form.invalid || instrumentId === null || amount === null) {
       this.form.markAllAsTouched();
       return;
     }
     this.lock(true);
     this.errorCode.set(null);
-    this.api.create(this.portfolioId(), { instrumentId, amount, every, frequency, startDate }).subscribe({
+    this.api.create(this.portfolioId(), { instrumentId, amount, frequency, startDate }).subscribe({
       next: () => {
         this.lock(false);
         this.created.emit();
