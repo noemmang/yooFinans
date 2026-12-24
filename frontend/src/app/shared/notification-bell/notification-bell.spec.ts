@@ -1,10 +1,15 @@
+import { registerLocaleData } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import localeEs from '@angular/common/locales/es';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { describe, expect, it, vi } from 'vitest';
 import { NotificationBell } from './notification-bell';
+
+// El aviso formatea importe y fecha en español: el test registra el locale por sí mismo, sin depender de otros
+registerLocaleData(localeEs);
 
 // Cubre abrir el panel, pulsar un aviso y cerrar al pulsar fuera
 describe('NotificationBell', () => {
