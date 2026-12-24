@@ -166,6 +166,7 @@ API REST con errores devueltos como código (`{"code": "..."}`) que el frontend 
 | `GET /api/portfolios/{id}/summary` 🔒 | Patrimonio, rentabilidad, ganancias, comisiones y distribución |
 | `GET /api/portfolios/{id}/evolution` 🔒 | Patrimonio sesión a sesión desde la primera operación |
 | `GET /api/instruments` | Catálogo de instrumentos |
+| `GET /api/instruments/market` | Mercado: cada instrumento con su último cierre y su variación a un día, un mes y tres meses |
 | `GET /api/instruments/{id}` | Un instrumento (404 `INSTRUMENT_NOT_FOUND` si no existe) |
 | `GET /api/instruments/{id}/prices?from=&to=` | Cierres diarios vigentes ordenados por fecha, con rango opcional |
 | `GET /actuator/health` | Estado de la aplicación |
