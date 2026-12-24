@@ -8,14 +8,14 @@ import java.util.List;
 import java.util.Optional;
 
 // Alerta de precio de un usuario; vigila los cierres desde watchFrom y salta una sola vez
-// triggeredDate y triggeredPrice son null mientras no haya saltado; seen indica que el usuario ya vio el aviso
+// triggeredDate y triggeredPrice son null mientras no haya saltado
 public record PriceAlert(Long id, Long userId, Long instrumentId, AlertDirection direction, BigDecimal targetPrice,
-                         LocalDate watchFrom, LocalDate triggeredDate, BigDecimal triggeredPrice, boolean seen) {
+                         LocalDate watchFrom, LocalDate triggeredDate, BigDecimal triggeredPrice) {
 
     // Alerta nueva, todavía sin saltar
     public static PriceAlert watch(Long userId, Long instrumentId, AlertDirection direction, BigDecimal targetPrice,
                                    LocalDate watchFrom) {
-        return new PriceAlert(null, userId, instrumentId, direction, targetPrice, watchFrom, null, null, false);
+        return new PriceAlert(null, userId, instrumentId, direction, targetPrice, watchFrom, null, null);
     }
 
     // Recibe precios ordenados por fecha y devuelve el primero que cumple el objetivo; los sospechosos no cuentan
@@ -30,7 +30,7 @@ public record PriceAlert(Long id, Long userId, Long instrumentId, AlertDirection
     // La misma alerta marcada como saltada con ese precio
     public PriceAlert triggeredBy(MarketPrice price) {
         return new PriceAlert(id, userId, instrumentId, direction, targetPrice, watchFrom, price.priceDate(),
-                price.closePrice(), seen);
+                price.closePrice());
     }
 
     private boolean reaches(BigDecimal close) {

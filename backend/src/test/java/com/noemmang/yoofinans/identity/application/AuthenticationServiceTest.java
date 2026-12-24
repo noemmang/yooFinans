@@ -13,6 +13,8 @@ import com.noemmang.yoofinans.identity.domain.InvalidCredentialsException;
 import com.noemmang.yoofinans.identity.domain.InvalidRefreshTokenException;
 import com.noemmang.yoofinans.identity.domain.PasswordTooLongException;
 import com.noemmang.yoofinans.identity.domain.User;
+import com.noemmang.yoofinans.notifications.application.NotificationService;
+import com.noemmang.yoofinans.notifications.domain.Notification;
 import java.time.Instant;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,12 +39,14 @@ class AuthenticationServiceTest {
     @Mock PasswordHasher passwordHasher;
     @Mock AccessTokenIssuer accessTokenIssuer;
     @Mock RefreshTokenService refreshTokenService;
+    @Mock NotificationService notificationService;
 
     private AuthenticationService service;
 
     @BeforeEach
     void setUp() {
-        service = new AuthenticationService(userRepository, passwordHasher, accessTokenIssuer, refreshTokenService);
+        service = new AuthenticationService(userRepository, passwordHasher, accessTokenIssuer, refreshTokenService,
+                notificationService);
     }
 
     @Test
@@ -57,6 +61,7 @@ class AuthenticationServiceTest {
         verify(userRepository).save(saved.capture());
         assertEquals("ana@example.com", saved.getValue().email());
         assertEquals("HASHED", saved.getValue().passwordHash());
+        verify(notificationService).publish(any(Notification.class));
     }
 
     @Test

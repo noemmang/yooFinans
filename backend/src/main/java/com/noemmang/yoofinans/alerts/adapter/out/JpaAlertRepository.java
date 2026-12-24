@@ -38,18 +38,8 @@ class JpaAlertRepository implements AlertRepository {
     }
 
     @Override
-    public int countUnseen(Long userId) {
-        return jpa.countByUserIdAndSeenFalseAndTriggeredDateIsNotNull(userId);
-    }
-
-    @Override
     public boolean trigger(Long id, LocalDate date, BigDecimal price) {
         return jpa.trigger(id, date, price) == 1;
-    }
-
-    @Override
-    public void markSeen(Long userId) {
-        jpa.markSeen(userId);
     }
 
     @Override

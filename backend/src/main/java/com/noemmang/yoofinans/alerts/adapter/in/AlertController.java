@@ -3,7 +3,6 @@ package com.noemmang.yoofinans.alerts.adapter.in;
 import com.noemmang.yoofinans.alerts.application.AlertService;
 import jakarta.validation.Valid;
 import java.util.List;
-import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -37,18 +36,6 @@ public class AlertController {
     @GetMapping
     public List<AlertResponse> list(@AuthenticationPrincipal Jwt jwt) {
         return alertService.list(userId(jwt)).stream().map(AlertResponse::from).toList();
-    }
-
-    // Número de avisos sin ver, para la insignia de la pestaña
-    @GetMapping("/unseen-count")
-    public Map<String, Integer> unseenCount(@AuthenticationPrincipal Jwt jwt) {
-        return Map.of("count", alertService.unseenCount(userId(jwt)));
-    }
-
-    @PostMapping("/seen")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void markSeen(@AuthenticationPrincipal Jwt jwt) {
-        alertService.markSeen(userId(jwt));
     }
 
     @DeleteMapping("/{alertId}")

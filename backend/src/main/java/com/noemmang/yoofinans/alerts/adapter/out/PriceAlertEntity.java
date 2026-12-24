@@ -44,9 +44,6 @@ public class PriceAlertEntity {
     @Column(name = "triggered_price", precision = 19, scale = 6)
     private BigDecimal triggeredPrice;
 
-    @Column(name = "seen", nullable = false)
-    private boolean seen;
-
     protected PriceAlertEntity() {
     }
 
@@ -59,11 +56,10 @@ public class PriceAlertEntity {
         this.watchFrom = alert.watchFrom();
         this.triggeredDate = alert.triggeredDate();
         this.triggeredPrice = alert.triggeredPrice();
-        this.seen = alert.seen();
     }
 
     PriceAlert toDomain() {
         return new PriceAlert(id, userId, instrumentId, direction, targetPrice, watchFrom, triggeredDate,
-                triggeredPrice, seen);
+                triggeredPrice);
     }
 }

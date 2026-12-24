@@ -5,6 +5,8 @@ import com.noemmang.yoofinans.identity.domain.InvalidCredentialsException;
 import com.noemmang.yoofinans.identity.domain.InvalidRefreshTokenException;
 import com.noemmang.yoofinans.identity.domain.PasswordTooLongException;
 import com.noemmang.yoofinans.identity.domain.User;
+import com.noemmang.yoofinans.notifications.application.NotificationService;
+import com.noemmang.yoofinans.notifications.domain.Notification;
 import java.nio.charset.StandardCharsets;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
@@ -23,12 +25,16 @@ public class AuthenticationService {
     private final AccessTokenIssuer accessTokenIssuer;
     private final RefreshTokenService refreshTokenService;
 
+    private final NotificationService notificationService;
+
     public AuthenticationService(UserRepository userRepository, PasswordHasher passwordHasher,
-                                 AccessTokenIssuer accessTokenIssuer, RefreshTokenService refreshTokenService) {
+                                 AccessTokenIssuer accessTokenIssuer, RefreshTokenService refreshTokenService,
+                                 NotificationService notificationService) {
         this.userRepository = userRepository;
         this.passwordHasher = passwordHasher;
         this.accessTokenIssuer = accessTokenIssuer;
         this.refreshTokenService = refreshTokenService;
+        this.notificationService = notificationService;
     }
 
     // Registra un usuario con el correo normalizado y la contraseña hasheada; lanza si la contraseña es demasiado larga o el correo ya existe
@@ -41,7 +47,9 @@ public class AuthenticationService {
         if (userRepository.existsByEmail(normalizedEmail)) {
             throw new EmailAlreadyRegisteredException();
         }
-        return userRepository.save(new User(null, normalizedEmail, passwordHasher.hash(rawPassword), null));
+        User user = userRepository.save(new User(null, normalizedEmail, passwordHasher.hash(rawPassword), null));
+        notificationService.publish(Notification.welcome(user.id()));
+        return user;
     }
 
     // Comprueba correo y contraseña y devuelve access y refresh token; lanza InvalidCredentialsException si no coinciden

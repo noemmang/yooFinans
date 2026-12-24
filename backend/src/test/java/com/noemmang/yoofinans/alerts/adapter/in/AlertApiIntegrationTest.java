@@ -14,7 +14,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-// Alertas contra el servidor real: aviso al crear y en el Job, avisos sin ver y acceso por usuario
+// Alertas contra el servidor real: aviso al crear y en el Job, notificación publicada y acceso por usuario
 @IntegrationTest
 class AlertApiIntegrationTest {
 
@@ -54,8 +54,8 @@ class AlertApiIntegrationTest {
                 + "\",\"targetPrice\":" + target + "}", token);
     }
 
-    private String unseen(String token) throws Exception {
-        return api.send("GET", "/api/alerts/unseen-count", null, token).body();
+    private String notifications(String token) throws Exception {
+        return api.send("GET", "/api/notifications", null, token).body();
     }
 
     @Test
@@ -71,9 +71,9 @@ class AlertApiIntegrationTest {
 
         String list = api.send("GET", "/api/alerts", null, token).body();
         assertTrue(list.contains("\"triggeredDate\":\"2025-01-03\""), list);
-        assertEquals("{\"count\":1}", unseen(token));
-        assertEquals(204, api.send("POST", "/api/alerts/seen", null, token).statusCode());
-        assertEquals("{\"count\":0}", unseen(token));
+        String inbox = notifications(token);
+        assertTrue(inbox.contains("\"type\":\"PRICE_ABOVE\""), inbox);
+        assertTrue(inbox.contains("\"eventDate\":\"2025-01-03\""), inbox);
     }
 
     @Test
@@ -83,6 +83,7 @@ class AlertApiIntegrationTest {
         HttpResponse<String> response = create(token, "BELOW", 100);
 
         assertTrue(response.body().contains("\"triggeredDate\":\"2025-01-02\""), response.body());
+        assertTrue(notifications(token).contains("\"type\":\"PRICE_BELOW\""), notifications(token));
     }
 
     @Test

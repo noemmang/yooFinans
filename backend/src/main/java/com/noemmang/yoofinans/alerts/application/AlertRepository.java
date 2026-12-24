@@ -19,14 +19,8 @@ public interface AlertRepository {
 
     int countByUserId(Long userId);
 
-    // Avisos saltados que el usuario aún no ha visto
-    int countUnseen(Long userId);
-
     // Marca la alerta como saltada solo si existe y seguía pendiente; devuelve si lo hizo
     boolean trigger(Long id, LocalDate date, BigDecimal price);
-
-    // Marca como vistos los avisos saltados del usuario
-    void markSeen(Long userId);
 
     // Borra la alerta solo si es del usuario; devuelve si borró algo
     boolean delete(Long userId, Long id);

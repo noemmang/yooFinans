@@ -8,6 +8,8 @@ import com.noemmang.yoofinans.investmentplans.domain.PlanNotFoundException;
 import com.noemmang.yoofinans.investmentplans.domain.StartDateWithoutPricesException;
 import com.noemmang.yoofinans.marketdata.application.MarketPriceRepository;
 import com.noemmang.yoofinans.marketdata.domain.MarketPrice;
+import com.noemmang.yoofinans.notifications.application.NotificationService;
+import com.noemmang.yoofinans.notifications.domain.Notification;
 import com.noemmang.yoofinans.portfolio.application.PortfolioService;
 import com.noemmang.yoofinans.portfolio.domain.Portfolio;
 import com.noemmang.yoofinans.trading.application.TradingService;
@@ -32,14 +34,17 @@ public class PlanService {
     private final TradingService tradingService;
     private final InstrumentRepository instrumentRepository;
     private final MarketPriceRepository marketPriceRepository;
+    private final NotificationService notificationService;
 
     public PlanService(PlanRepository planRepository, PortfolioService portfolioService, TradingService tradingService,
-                       InstrumentRepository instrumentRepository, MarketPriceRepository marketPriceRepository) {
+                       InstrumentRepository instrumentRepository, MarketPriceRepository marketPriceRepository,
+                       NotificationService notificationService) {
         this.planRepository = planRepository;
         this.portfolioService = portfolioService;
         this.tradingService = tradingService;
         this.instrumentRepository = instrumentRepository;
         this.marketPriceRepository = marketPriceRepository;
+        this.notificationService = notificationService;
     }
 
     // Crea el plan y hace en el momento las compras que ya tengan precio (si empieza en el pasado)
@@ -59,7 +64,7 @@ public class PlanService {
         }
         InvestmentPlan plan = planRepository.save(
                 new InvestmentPlan(null, portfolioId, instrumentId, amount, frequency, every, startDate, 0));
-        return execute(portfolio, plan);
+        return buy(portfolio, plan, due(plan));
     }
 
     // Planes de una cartera del usuario
@@ -84,18 +89,36 @@ public class PlanService {
         return planRepository.findAll();
     }
 
-    // Ejecuta lo pendiente de un plan en su propia transacción; si ya no existe no hace nada
+    // Ejecuta lo pendiente de un plan en su propia transacción y avisa de lo comprado; si ya no existe no hace nada
     // El plan se lee después de bloquear la cartera: dos ejecuciones a la vez no compran dos veces
     public void run(Long portfolioId, Long planId) {
         Portfolio portfolio = portfolioService.lockById(portfolioId);
-        planRepository.findById(planId).ifPresent(plan -> execute(portfolio, plan));
+        planRepository.findById(planId).ifPresent(plan -> {
+            InvestmentPlan.Due due = due(plan);
+            buy(portfolio, plan, due);
+            if (!due.sessions().isEmpty()) {
+                notifyPurchases(portfolio, plan, due.sessions());
+            }
+        });
     }
 
-    private InvestmentPlan execute(Portfolio portfolio, InvestmentPlan plan) {
-        InvestmentPlan.Due due = plan.due(marketPriceRepository.findByInstrumentIdBetween(
-                plan.instrumentId(), plan.nextDate(), LAST_DATE));
+    // Periodos del plan que ya tienen sesión para comprar
+    private InvestmentPlan.Due due(InvestmentPlan plan) {
+        return plan.due(marketPriceRepository.findByInstrumentIdBetween(plan.instrumentId(), plan.nextDate(), LAST_DATE));
+    }
+
+    // Hace las compras y guarda el avance del plan
+    private InvestmentPlan buy(Portfolio portfolio, InvestmentPlan plan, InvestmentPlan.Due due) {
         due.sessions().forEach(price ->
                 tradingService.recordBuy(portfolio, plan.instrumentId(), price, plan.amount()));
         return due.plan().equals(plan) ? plan : planRepository.save(due.plan());
+    }
+
+    // Un solo aviso por ejecución, aunque se hayan recuperado varios periodos
+    private void notifyPurchases(Portfolio portfolio, InvestmentPlan plan, List<MarketPrice> sessions) {
+        String ticker = instrumentRepository.findById(plan.instrumentId()).orElseThrow().getTicker();
+        notificationService.publish(Notification.planExecuted(portfolio.userId(), portfolio.id(), ticker,
+                sessions.size(), plan.amount().multiply(BigDecimal.valueOf(sessions.size())),
+                sessions.getLast().priceDate()));
     }
 }
