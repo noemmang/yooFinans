@@ -18,7 +18,7 @@ describe('CreatePortfolioForm', () => {
       providers: [provideHttpClient(), provideHttpClientTesting(), { provide: MatDialogRef, useValue: dialogRef }],
     });
     const component = TestBed.createComponent(CreatePortfolioForm).componentInstance;
-    component['form'].setValue({ name: 'Test', initialCash: 100 });
+    component['form'].setValue({ name: 'Test' });
 
     component['create']();
     expect(dialogRef.disableClose).toBe(true);

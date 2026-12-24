@@ -22,10 +22,10 @@ describe('PortfoliosApi', () => {
 
   it('creates a portfolio with POST and the name and initial cash in the body', () => {
     const { api, http } = setup();
-    api.create({ name: 'Long term', initialCash: 1500.5 }).subscribe();
+    api.create({ name: 'Long term' }).subscribe();
     const req = http.expectOne('/api/portfolios');
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ name: 'Long term', initialCash: 1500.5 });
+    expect(req.request.body).toEqual({ name: 'Long term' });
     req.flush({});
     http.verify();
   });

@@ -73,7 +73,6 @@ export interface Portfolio {
   id: number;
   name: string;
   currency: string;
-  initialCash: number;
   fees: Fees;
   createdAt: string;
 }
@@ -89,7 +88,6 @@ export interface Fees {
 // Cuerpo de POST /api/portfolios
 export interface CreatePortfolioRequest {
   name: string;
-  initialCash: number;
 }
 // Operación tal como la devuelven los endpoints de compra, venta e historial
 export interface Transaction {
@@ -167,6 +165,8 @@ export interface PositionSummary {
   costBasis: number;
   unrealizedGain: number;
   weightPercent: number;
+  costWeightPercent: number;
+  returnPercent: number;
 }
 
 // Respuesta de GET /api/portfolios/{id}/summary

@@ -1,4 +1,3 @@
-import { CurrencyPipe } from '@angular/common';
 import { Component, TemplateRef, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,7 +8,6 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { errorCodeOf } from '../../core/api/api-error';
 import { PortfoliosApi } from '../../core/api/portfolios-api';
-import { LanguageService } from '../../core/i18n/language.service';
 import { CreatePortfolioForm } from './create-portfolio-form';
 
 // Pantalla de carteras: lista con su importe de partida y un botón flotante para crear otra
@@ -17,7 +15,6 @@ import { CreatePortfolioForm } from './create-portfolio-form';
   selector: 'app-portfolio-list',
   imports: [
     CreatePortfolioForm,
-    CurrencyPipe,
     MatButtonModule,
     MatCardModule,
     MatDialogModule,
@@ -33,7 +30,6 @@ export class PortfolioList {
   private readonly dialog = inject(MatDialog);
 
   // El idioma activo decide el formato de los importes (1.234,56 € o €1,234.56)
-  protected readonly language = inject(LanguageService);
   protected readonly portfolios = rxResource({ stream: () => this.api.list() });
 
   // Código de error al cargar la lista (o null); el texto lo pone Transloco

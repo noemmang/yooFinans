@@ -33,31 +33,25 @@ export class CreatePortfolioForm {
   protected readonly saving = signal(false);
   protected readonly errorCode = signal<string | null>(null);
 
-  // Mismas reglas que la API: nombre de 1 a 50 caracteres e importe de 0,01 a 10.000.000 con hasta 2 decimales
+  // Mismas reglas que la API: nombre de 1 a 50 caracteres
   protected readonly form = new FormGroup({
     name: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(50)],
     }),
-    initialCash: new FormControl<number | null>(null, [
-      Validators.required,
-      Validators.min(0.01),
-      Validators.max(10_000_000),
-      Validators.pattern(/^\d+(\.\d{1,2})?$/),
-    ]),
   });
 
   // Crea la cartera una sola vez; si va bien avisa y cierra la ventana, y si no muestra el código de error
   protected create(): void {
-    const { name, initialCash } = this.form.getRawValue();
-    if (this.form.invalid || initialCash === null || this.saving()) {
+    const { name } = this.form.getRawValue();
+    if (this.form.invalid || this.saving()) {
       this.form.markAllAsTouched();
       return;
     }
     this.saving.set(true);
     this.lockDialog(true);
     this.errorCode.set(null);
-    this.api.create({ name: name.trim(), initialCash }).subscribe({
+    this.api.create({ name: name.trim() }).subscribe({
       next: () => {
         this.created.emit();
         this.dialogRef?.close();
