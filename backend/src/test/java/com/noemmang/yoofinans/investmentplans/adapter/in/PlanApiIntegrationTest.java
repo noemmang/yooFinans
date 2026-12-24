@@ -4,6 +4,7 @@ import com.noemmang.yoofinans.ApiTestClient;
 import com.noemmang.yoofinans.IntegrationTest;
 import java.net.http.HttpResponse;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +35,16 @@ class PlanApiIntegrationTest {
             jdbcTemplate.update("insert into market_prices (instrument_id, price_date, close_price, currency, source, "
                     + "validation_status) values (?, ?::date, 100, 'EUR', 'TEST', 'VALID')", instrumentId, date);
         }
+    }
+
+    // La API confirma datos de verdad y la base es compartida: se borra el instrumento propio y todo lo que cuelga de él
+    @AfterEach
+    void deleteOwnData() {
+        jdbcTemplate.update("delete from investment_plans where instrument_id = ?", instrumentId);
+        jdbcTemplate.update("delete from holdings where instrument_id = ?", instrumentId);
+        jdbcTemplate.update("delete from transactions where instrument_id = ?", instrumentId);
+        jdbcTemplate.update("delete from market_prices where instrument_id = ?", instrumentId);
+        jdbcTemplate.update("delete from instruments where id = ?", instrumentId);
     }
 
     private HttpResponse<String> create(String token, String portfolioId, String startDate) throws Exception {
