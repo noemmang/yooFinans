@@ -4,11 +4,13 @@ import com.noemmang.yoofinans.marketdata.application.PriceIngestionService;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 // Punto de entrada del Job: con el perfil ingestion ejecuta la ingestión y termina; si algo falla, sale con error
 @Component
 @Profile("ingestion")
+@Order(1)
 class PriceIngestionJob implements ApplicationRunner {
 
     private final PriceIngestionService ingestionService;

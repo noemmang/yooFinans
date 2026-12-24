@@ -54,7 +54,13 @@ public class TradingService {
         Portfolio portfolio = portfolioService.getForUpdate(userId, portfolioId);
         MarketPrice price = executionPrice(portfolio, instrumentId, tradeDate);
         ensureNotBeforeLastTrade(portfolioId, price.priceDate());
+        return recordBuy(portfolio, instrumentId, price, amount);
+    }
 
+    // Guarda una compra a un precio ya elegido; quien llama tiene bloqueada la cartera y ha comprobado el precio
+    // No exige orden de fechas (los planes compran en el pasado): añadir compras nunca deja una venta sin participaciones
+    public Transaction recordBuy(Portfolio portfolio, Long instrumentId, MarketPrice price, BigDecimal amount) {
+        Long portfolioId = portfolio.id();
         Transaction transaction = Transaction.buy(portfolioId, instrumentId, price.priceDate(), price.closePrice(),
                 price.source(), price.currency(), amount, portfolio.fees());
 

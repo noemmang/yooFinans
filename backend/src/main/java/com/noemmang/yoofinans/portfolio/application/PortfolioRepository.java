@@ -21,6 +21,9 @@ public interface PortfolioRepository {
     // Como findByIdAndUserId pero bloquea la fila hasta el final de la transacción, para que dos operaciones de la misma cartera no se pisen
     Optional<Portfolio> findByIdAndUserIdForUpdate(Long id, Long userId);
 
+    // Como findByIdAndUserIdForUpdate sin filtrar por usuario; solo para procesos internos
+    Optional<Portfolio> findByIdForUpdate(Long id);
+
     // Fija las comisiones de la cartera; debe llamarse con la fila bloqueada
     void updateFees(Long id, FeeSchedule fees);
 

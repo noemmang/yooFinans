@@ -24,6 +24,10 @@ interface SpringDataPortfolioJpa extends JpaRepository<PortfolioEntity, Long> {
     @Query("select p from PortfolioEntity p where p.id = :id and p.userId = :userId")
     Optional<PortfolioEntity> findByIdAndUserIdForUpdate(@Param("id") Long id, @Param("userId") Long userId);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from PortfolioEntity p where p.id = :id")
+    Optional<PortfolioEntity> findByIdForUpdate(@Param("id") Long id);
+
     // Fija las cuatro comisiones de una cartera con un UPDATE directo
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update PortfolioEntity p set p.buyFeeFixed = :buyFixed, p.buyFeePercent = :buyPercent, "

@@ -54,6 +54,12 @@ public class PortfolioService {
                 .orElseThrow(() -> new PortfolioNotFoundException(portfolioId));
     }
 
+    // Bloquea una cartera sin usuario que la pida; solo para el Job de planes, nunca para una petición web
+    public Portfolio lockById(Long portfolioId) {
+        return portfolioRepository.findByIdForUpdate(portfolioId)
+                .orElseThrow(() -> new PortfolioNotFoundException(portfolioId));
+    }
+
     // Cambia las comisiones de una cartera del usuario; solo afectan a las operaciones futuras
     public Portfolio updateFees(Long userId, Long portfolioId, FeeSchedule fees) {
         Portfolio portfolio = getForUpdate(userId, portfolioId);

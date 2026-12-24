@@ -1,0 +1,53 @@
+package com.noemmang.yoofinans.investmentplans.domain;
+
+import com.noemmang.yoofinans.marketdata.domain.MarketPrice;
+import com.noemmang.yoofinans.marketdata.domain.ValidationStatus;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+
+// Plan periódico de compra; executions son los periodos ya resueltos e id es null hasta que se guarda
+public record InvestmentPlan(Long id, Long portfolioId, Long instrumentId, BigDecimal amount, Frequency frequency,
+                             int every, LocalDate startDate, int executions) {
+
+    // Días de espera a partir de los cuales un periodo se omite por falta de precios
+    private static final long MAX_WAIT_DAYS = 7;
+
+    // Sesiones en las que hay que comprar y el plan ya avanzado
+    public record Due(List<MarketPrice> sessions, InvestmentPlan plan) {
+    }
+
+    // Fecha prevista del siguiente periodo; se calcula desde el inicio para no desplazar el día del mes (31 de enero, 28 de febrero, 31 de marzo)
+    public LocalDate nextDate() {
+        long steps = (long) executions * every;
+        return frequency == Frequency.WEEKS ? startDate.plusWeeks(steps) : startDate.plusMonths(steps);
+    }
+
+    // Recibe los precios ordenados por fecha y resuelve todos los periodos que ya tienen sesión
+    // Cada periodo compra en la primera sesión no sospechosa desde su fecha; si tarda 7 días o más, se omite
+    public Due due(List<MarketPrice> prices) {
+        List<MarketPrice> reliable = prices.stream()
+                .filter(price -> price.validationStatus() != ValidationStatus.SUSPECT)
+                .toList();
+        List<MarketPrice> sessions = new ArrayList<>();
+        InvestmentPlan plan = this;
+        int index = 0;
+        while (true) {
+            LocalDate date = plan.nextDate();
+            while (index < reliable.size() && reliable.get(index).priceDate().isBefore(date)) {
+                index++;
+            }
+            if (index == reliable.size()) {
+                return new Due(sessions, plan);
+            }
+            MarketPrice price = reliable.get(index);
+            if (ChronoUnit.DAYS.between(date, price.priceDate()) < MAX_WAIT_DAYS) {
+                sessions.add(price);
+            }
+            plan = new InvestmentPlan(id, portfolioId, instrumentId, amount, frequency, every, startDate,
+                    plan.executions + 1);
+        }
+    }
+}

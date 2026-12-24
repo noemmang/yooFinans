@@ -57,6 +57,12 @@ class JpaPortfolioRepository implements PortfolioRepository {
 
     @Override
     @Transactional
+    public Optional<Portfolio> findByIdForUpdate(Long id) {
+        return jpa.findByIdForUpdate(id).map(PortfolioEntity::toDomain);
+    }
+
+    @Override
+    @Transactional
     public void updateFees(Long id, FeeSchedule fees) {
         jpa.updateFees(id, fees.buyFixed(), fees.buyPercent(), fees.sellFixed(), fees.sellPercent());
     }
