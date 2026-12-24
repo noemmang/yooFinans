@@ -68,7 +68,7 @@ class TradingServiceTest {
     void setUp() {
         service = new TradingService(portfolioService, instrumentRepository, marketPriceRepository,
                 transactionRepository, holdingRepository);
-        Portfolio portfolio = new Portfolio(PORTFOLIO_ID, USER_ID, "Mi cartera", "EUR", new BigDecimal("2000.00"), FEES, Instant.now());
+        Portfolio portfolio = new Portfolio(PORTFOLIO_ID, USER_ID, "Mi cartera", "EUR", FEES, Instant.now());
         Instrument instrument = new Instrument("iShares Core S&P 500", "IE00B5BMR087", "SXR8", InstrumentType.ETF,
                 "S&P 500", "XETR", "EUR", "iShares");
         when(portfolioService.getForUpdate(USER_ID, PORTFOLIO_ID)).thenReturn(portfolio);
@@ -175,7 +175,7 @@ class TradingServiceTest {
     }
 
     @Test
-    void buysMoreThanTheInitialCashBecauseThereIsNoBalance() {
+    void buysAnyAmountBecauseThereIsNoBalance() {
         assertEquals(new BigDecimal("50000.00"), buy("50000").grossAmount());
     }
 

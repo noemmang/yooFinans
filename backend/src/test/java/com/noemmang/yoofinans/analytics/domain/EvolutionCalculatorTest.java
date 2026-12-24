@@ -19,7 +19,7 @@ class EvolutionCalculatorTest {
     private static final LocalDate D2 = D1.plusDays(1);
     private static final LocalDate D3 = D1.plusDays(2);
     private static final Portfolio PORTFOLIO =
-            new Portfolio(1L, 2L, "Test", "EUR", dec("1000.00"), FeeSchedule.NONE, null);
+            new Portfolio(1L, 2L, "Test", "EUR", FeeSchedule.NONE, null);
 
     private static BigDecimal dec(String value) {
         return new BigDecimal(value);

@@ -25,7 +25,7 @@ class PortfolioFeesApiIntegrationTest {
     }
 
     private String createPortfolio(String token) throws Exception {
-        HttpResponse<String> created = api.send("POST", "/api/portfolios", "{\"name\":\"Mi cartera\",\"initialCash\":1000}", token);
+        HttpResponse<String> created = api.send("POST", "/api/portfolios", "{\"name\":\"Mi cartera\"}", token);
         assertEquals(201, created.statusCode());
         return ApiTestClient.integerField(created.body(), "id");
     }
@@ -41,7 +41,7 @@ class PortfolioFeesApiIntegrationTest {
     void aNewPortfolioHasNoFees() throws Exception {
         String token = api.registerAndLogin();
 
-        HttpResponse<String> response = api.send("POST", "/api/portfolios", "{\"name\":\"Mi cartera\",\"initialCash\":1000}", token);
+        HttpResponse<String> response = api.send("POST", "/api/portfolios", "{\"name\":\"Mi cartera\"}", token);
 
         assertTrue(response.body().contains("\"buyFixed\":0.00"));
         assertTrue(response.body().contains("\"buyPercent\":0.0000"));

@@ -31,7 +31,7 @@ public class PortfolioController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public PortfolioResponse create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody CreatePortfolioRequest request) {
-        return PortfolioResponse.from(portfolioService.create(userId(jwt), request.name(), request.initialCash()));
+        return PortfolioResponse.from(portfolioService.create(userId(jwt), request.name()));
     }
 
     // GET /api/portfolios: carteras del usuario

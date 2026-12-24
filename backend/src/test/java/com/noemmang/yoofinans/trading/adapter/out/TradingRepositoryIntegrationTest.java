@@ -53,7 +53,7 @@ class TradingRepositoryIntegrationTest {
     void setUp() {
         Long userId = jdbcTemplate.queryForObject("insert into users (email, password_hash) values (?, 'HASHED') returning id",
                 Long.class, "user-" + UUID.randomUUID() + "@example.com");
-        portfolioId = portfolioRepository.save(Portfolio.open(userId, "Mi cartera", new BigDecimal("10000"))).id();
+        portfolioId = portfolioRepository.save(Portfolio.open(userId, "Mi cartera")).id();
         instrumentId = instrumentRepository.findAll().get(0).getId();
     }
 
@@ -102,7 +102,7 @@ class TradingRepositoryIntegrationTest {
         transactionRepository.save(buyOn(DAY_1, "100"));
         Long otherUser = jdbcTemplate.queryForObject("insert into users (email, password_hash) values (?, 'HASHED') returning id",
                 Long.class, "user-" + UUID.randomUUID() + "@example.com");
-        Long otherPortfolio = portfolioRepository.save(Portfolio.open(otherUser, "Otra", new BigDecimal("100"))).id();
+        Long otherPortfolio = portfolioRepository.save(Portfolio.open(otherUser, "Otra")).id();
 
         assertTrue(transactionRepository.findAllByPortfolioId(otherPortfolio).isEmpty());
     }

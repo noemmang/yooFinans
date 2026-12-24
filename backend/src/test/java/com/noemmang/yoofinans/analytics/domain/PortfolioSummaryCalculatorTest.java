@@ -31,7 +31,7 @@ class PortfolioSummaryCalculatorTest {
     }
 
     private static Portfolio portfolio() {
-        return new Portfolio(1L, 2L, "Test", "EUR", dec("1000.00"), FeeSchedule.NONE, null);
+        return new Portfolio(1L, 2L, "Test", "EUR", FeeSchedule.NONE, null);
     }
 
     private static Map<Long, Quote> quote(String close) {
@@ -67,6 +67,9 @@ class PortfolioSummaryCalculatorTest {
         assertEquals(dec("65.95"), summary.returnPercent());
         assertEquals(dec("3.00"), summary.feesPaid());
         assertEquals(dec("100.00"), summary.positions().get(0).weightPercent());
+        assertEquals(dec("100.00"), summary.positions().get(0).costWeightPercent());
+        // 49,50 de ganancia sobre 200,50 de coste
+        assertEquals(dec("24.69"), summary.positions().get(0).returnPercent());
     }
 
     @Test

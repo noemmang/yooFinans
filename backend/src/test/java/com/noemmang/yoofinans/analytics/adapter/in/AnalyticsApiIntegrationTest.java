@@ -41,7 +41,7 @@ class AnalyticsApiIntegrationTest {
         ApiTestClient api = new ApiTestClient(port);
         String token = api.registerAndLogin();
         String id = ApiTestClient.integerField(api.send("POST", "/api/portfolios",
-                "{\"name\":\"Resumen\",\"initialCash\":1000}", token).body(), "id");
+                "{\"name\":\"Resumen\"}", token).body(), "id");
         assertEquals(201, api.send("POST", "/api/portfolios/" + id + "/transactions/buy",
                 "{\"instrumentId\":" + instrumentId + ",\"amount\":400}", token).statusCode());
 

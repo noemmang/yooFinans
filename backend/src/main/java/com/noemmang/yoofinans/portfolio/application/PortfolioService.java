@@ -5,7 +5,6 @@ import com.noemmang.yoofinans.portfolio.domain.Portfolio;
 import com.noemmang.yoofinans.portfolio.domain.PortfolioLimitReachedException;
 import com.noemmang.yoofinans.portfolio.domain.PortfolioNameAlreadyUsedException;
 import com.noemmang.yoofinans.portfolio.domain.PortfolioNotFoundException;
-import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,9 +22,9 @@ public class PortfolioService {
         this.portfolioRepository = portfolioRepository;
     }
 
-    // Crea una cartera con el importe de partida indicado; lanza si se supera el límite o el nombre ya está en uso
-    public Portfolio create(Long userId, String name, BigDecimal initialCash) {
-        Portfolio portfolio = Portfolio.open(userId, name, initialCash);
+    // Crea una cartera; lanza si se supera el límite o el nombre ya está en uso
+    public Portfolio create(Long userId, String name) {
+        Portfolio portfolio = Portfolio.open(userId, name);
         if (portfolioRepository.countByUserId(userId) >= MAX_PORTFOLIOS_PER_USER) {
             throw new PortfolioLimitReachedException();
         }

@@ -61,9 +61,9 @@ class TradingApiIntegrationTest {
                 + "validation_status) values (?, ?, ?, 'EUR', ?, 'VALID')", instrumentId, date, new BigDecimal(close), SOURCE);
     }
 
-    private String createPortfolio(String token, String cash) throws Exception {
+    private String createPortfolio(String token) throws Exception {
         HttpResponse<String> created = api.send("POST", "/api/portfolios",
-                "{\"name\":\"Cartera " + System.nanoTime() + "\",\"initialCash\":" + cash + "}", token);
+                "{\"name\":\"Cartera " + System.nanoTime() + "\"}", token);
         assertEquals(201, created.statusCode());
         return ApiTestClient.integerField(created.body(), "id");
     }
@@ -93,7 +93,7 @@ class TradingApiIntegrationTest {
     @Test
     void buysAtTheLatestCloseAndUpdatesHoldings() throws Exception {
         String token = api.registerAndLogin();
-        String portfolioId = createPortfolio(token, "10000");
+        String portfolioId = createPortfolio(token);
 
         HttpResponse<String> response = buy(token, portfolioId, "1000", null);
 
@@ -112,7 +112,7 @@ class TradingApiIntegrationTest {
     @Test
     void buysAtTheCloseOfTheRequestedDate() throws Exception {
         String token = api.registerAndLogin();
-        String portfolioId = createPortfolio(token, "10000");
+        String portfolioId = createPortfolio(token);
 
         HttpResponse<String> response = buy(token, portfolioId, "1000", DAY_2);
 
@@ -124,7 +124,7 @@ class TradingApiIntegrationTest {
     @Test
     void chargesTheFeesConfiguredInThePortfolio() throws Exception {
         String token = api.registerAndLogin();
-        String portfolioId = createPortfolio(token, "10000");
+        String portfolioId = createPortfolio(token);
         setFees(token, portfolioId, "{\"buyFixed\":1,\"buyPercent\":0.25,\"sellFixed\":2,\"sellPercent\":0.5}");
 
         HttpResponse<String> response = buy(token, portfolioId, "1000", DAY_1);
@@ -135,7 +135,7 @@ class TradingApiIntegrationTest {
     @Test
     void aFeeChangeDoesNotAffectOperationsAlreadyDone() throws Exception {
         String token = api.registerAndLogin();
-        String portfolioId = createPortfolio(token, "10000");
+        String portfolioId = createPortfolio(token);
         buy(token, portfolioId, "1000", DAY_1);
 
         setFees(token, portfolioId, "{\"buyFixed\":50,\"buyPercent\":5,\"sellFixed\":50,\"sellPercent\":5}");
@@ -147,7 +147,7 @@ class TradingApiIntegrationTest {
     @Test
     void sellsPartOfAPositionCreditingTheAmountMinusTheFee() throws Exception {
         String token = api.registerAndLogin();
-        String portfolioId = createPortfolio(token, "10000");
+        String portfolioId = createPortfolio(token);
         buy(token, portfolioId, "1000", DAY_1);
         setFees(token, portfolioId, "{\"buyFixed\":0,\"buyPercent\":0,\"sellFixed\":2,\"sellPercent\":0.5}");
 
@@ -163,7 +163,7 @@ class TradingApiIntegrationTest {
     @Test
     void sellingEverythingRemovesThePosition() throws Exception {
         String token = api.registerAndLogin();
-        String portfolioId = createPortfolio(token, "10000");
+        String portfolioId = createPortfolio(token);
         buy(token, portfolioId, "1000", DAY_1);
 
         assertEquals(201, sell(token, portfolioId, "10", DAY_2).statusCode());
@@ -174,7 +174,7 @@ class TradingApiIntegrationTest {
     @Test
     void rejectsSellingMoreThanHeldOrWhatIsNotHeld() throws Exception {
         String token = api.registerAndLogin();
-        String portfolioId = createPortfolio(token, "10000");
+        String portfolioId = createPortfolio(token);
 
         assertCode(sell(token, portfolioId, "1", null), 409, "INSUFFICIENT_SHARES");
         buy(token, portfolioId, "1000", DAY_1);
@@ -182,9 +182,9 @@ class TradingApiIntegrationTest {
     }
 
     @Test
-    void buysMoreThanTheInitialCashBecauseThereIsNoBalance() throws Exception {
+    void buysAnyAmountBecauseThereIsNoBalance() throws Exception {
         String token = api.registerAndLogin();
-        String portfolioId = createPortfolio(token, "1000");
+        String portfolioId = createPortfolio(token);
 
         assertEquals(201, buy(token, portfolioId, "50000", null).statusCode());
     }
@@ -192,7 +192,7 @@ class TradingApiIntegrationTest {
     @Test
     void rejectsADateWithoutPrice() throws Exception {
         String token = api.registerAndLogin();
-        String portfolioId = createPortfolio(token, "1000");
+        String portfolioId = createPortfolio(token);
 
         assertCode(buy(token, portfolioId, "100", LocalDate.of(2026, 11, 30)), 409, "NO_PRICE_AVAILABLE");
         assertCode(buy(token, portfolioId, "100", LocalDate.of(2999, 1, 1)), 409, "NO_PRICE_AVAILABLE");
@@ -201,7 +201,7 @@ class TradingApiIntegrationTest {
     @Test
     void rejectsASuspectPrice() throws Exception {
         String token = api.registerAndLogin();
-        String portfolioId = createPortfolio(token, "1000");
+        String portfolioId = createPortfolio(token);
         jdbcTemplate.update("update market_prices set validation_status = 'SUSPECT' where source = ? and price_date = ?", SOURCE, DAY_2);
 
         assertCode(buy(token, portfolioId, "100", DAY_2), 409, "PRICE_NOT_RELIABLE");
@@ -210,7 +210,7 @@ class TradingApiIntegrationTest {
     @Test
     void rejectsADateBeforeTheLastTradeOfThePortfolio() throws Exception {
         String token = api.registerAndLogin();
-        String portfolioId = createPortfolio(token, "1000");
+        String portfolioId = createPortfolio(token);
         buy(token, portfolioId, "100", DAY_3);
 
         assertCode(buy(token, portfolioId, "100", DAY_1), 409, "TRADE_DATE_BEFORE_LAST_TRADE");
@@ -220,7 +220,7 @@ class TradingApiIntegrationTest {
     @Test
     void reportsAnUnknownInstrument() throws Exception {
         String token = api.registerAndLogin();
-        String portfolioId = createPortfolio(token, "1000");
+        String portfolioId = createPortfolio(token);
 
         HttpResponse<String> response = api.send("POST", "/api/portfolios/" + portfolioId + "/transactions/buy",
                 body(999999L, "amount", "100", null), token);
@@ -232,7 +232,7 @@ class TradingApiIntegrationTest {
     void anotherUserCannotOperateOrReadAPortfolio() throws Exception {
         String owner = api.registerAndLogin();
         String other = api.registerAndLogin();
-        String portfolioId = createPortfolio(owner, "1000");
+        String portfolioId = createPortfolio(owner);
 
         assertCode(buy(other, portfolioId, "100", null), 404, "PORTFOLIO_NOT_FOUND");
         assertCode(sell(other, portfolioId, "1", null), 404, "PORTFOLIO_NOT_FOUND");
@@ -243,7 +243,7 @@ class TradingApiIntegrationTest {
     @Test
     void validatesTheRequestBody() throws Exception {
         String token = api.registerAndLogin();
-        String portfolioId = createPortfolio(token, "1000");
+        String portfolioId = createPortfolio(token);
 
         assertCode(buy(token, portfolioId, "0", null), 400, "VALIDATION_ERROR");
         assertCode(buy(token, portfolioId, "-5", null), 400, "VALIDATION_ERROR");
@@ -266,7 +266,7 @@ class TradingApiIntegrationTest {
     @Test
     void filtersTheHistoryByTypeAndRejectsAnUnknownOne() throws Exception {
         String token = api.registerAndLogin();
-        String portfolioId = createPortfolio(token, "10000");
+        String portfolioId = createPortfolio(token);
         buy(token, portfolioId, "100", DAY_1);
         String path = "/api/portfolios/" + portfolioId + "/transactions";
 
@@ -278,7 +278,7 @@ class TradingApiIntegrationTest {
     @Test
     void listsTheHistoryNewestFirst() throws Exception {
         String token = api.registerAndLogin();
-        String portfolioId = createPortfolio(token, "10000");
+        String portfolioId = createPortfolio(token);
         buy(token, portfolioId, "100", DAY_1);
         buy(token, portfolioId, "100", DAY_2);
 
@@ -291,7 +291,7 @@ class TradingApiIntegrationTest {
     @Test
     void thePositionsAlwaysMatchTheHistory() throws Exception {
         String token = api.registerAndLogin();
-        String portfolioId = createPortfolio(token, "10000");
+        String portfolioId = createPortfolio(token);
         setFees(token, portfolioId, "{\"buyFixed\":1,\"buyPercent\":0.25,\"sellFixed\":2,\"sellPercent\":0.5}");
         buy(token, portfolioId, "1234.56", DAY_1);
         buy(token, portfolioId, "777.77", DAY_2);
@@ -310,7 +310,7 @@ class TradingApiIntegrationTest {
     @Test
     void simultaneousBuysAreAllAddedToThePosition() throws Exception {
         String token = api.registerAndLogin();
-        String portfolioId = createPortfolio(token, "1000");
+        String portfolioId = createPortfolio(token);
         int requests = 6;
         ExecutorService executor = Executors.newFixedThreadPool(requests);
         CountDownLatch start = new CountDownLatch(1);

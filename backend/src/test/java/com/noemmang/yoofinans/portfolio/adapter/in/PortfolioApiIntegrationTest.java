@@ -24,34 +24,33 @@ class PortfolioApiIntegrationTest {
         api = new ApiTestClient(port);
     }
 
-    // Cuerpo JSON de alta; el importe va sin comillas porque es un número
-    private static String portfolioJson(String name, String initialCash) {
-        return "{\"name\":\"" + name + "\",\"initialCash\":" + initialCash + "}";
+    // Cuerpo JSON de alta
+    private static String portfolioJson(String name) {
+        return "{\"name\":\"" + name + "\"}";
     }
 
-    private HttpResponse<String> create(String token, String name, String initialCash) throws Exception {
-        return api.send("POST", "/api/portfolios", portfolioJson(name, initialCash), token);
+    private HttpResponse<String> create(String token, String name) throws Exception {
+        return api.send("POST", "/api/portfolios", portfolioJson(name), token);
     }
 
     @Test
-    void createsAPortfolioWithItsInitialCash() throws Exception {
+    void createsAPortfolioInEuros() throws Exception {
         String token = api.registerAndLogin();
 
-        HttpResponse<String> response = create(token, "Mi cartera", "10000");
+        HttpResponse<String> response = create(token, "Mi cartera");
 
         assertEquals(201, response.statusCode());
         assertTrue(response.body().contains("\"name\":\"Mi cartera\""));
         assertTrue(response.body().contains("\"currency\":\"EUR\""));
-        assertTrue(response.body().contains("\"initialCash\":10000.00"));
     }
 
     @Test
     void listsOnlyThePortfoliosOfTheLoggedUser() throws Exception {
         String tokenA = api.registerAndLogin();
         String tokenB = api.registerAndLogin();
-        create(tokenA, "De A uno", "100");
-        create(tokenA, "De A dos", "200");
-        create(tokenB, "De B", "300");
+        create(tokenA, "De A uno");
+        create(tokenA, "De A dos");
+        create(tokenB, "De B");
 
         String listOfA = api.send("GET", "/api/portfolios", null, tokenA).body();
 
@@ -63,7 +62,7 @@ class PortfolioApiIntegrationTest {
     @Test
     void readsAnOwnPortfolioById() throws Exception {
         String token = api.registerAndLogin();
-        String id = ApiTestClient.integerField(create(token, "Mi cartera", "100").body(), "id");
+        String id = ApiTestClient.integerField(create(token, "Mi cartera").body(), "id");
 
         HttpResponse<String> response = api.send("GET", "/api/portfolios/" + id, null, token);
 
@@ -75,7 +74,7 @@ class PortfolioApiIntegrationTest {
     void reportsNotFoundForThePortfolioOfAnotherUser() throws Exception {
         String owner = api.registerAndLogin();
         String other = api.registerAndLogin();
-        String id = ApiTestClient.integerField(create(owner, "Mi cartera", "100").body(), "id");
+        String id = ApiTestClient.integerField(create(owner, "Mi cartera").body(), "id");
 
         HttpResponse<String> response = api.send("GET", "/api/portfolios/" + id, null, other);
 
@@ -96,9 +95,9 @@ class PortfolioApiIntegrationTest {
     @Test
     void rejectsADuplicateNameIgnoringCase() throws Exception {
         String token = api.registerAndLogin();
-        create(token, "Mi cartera", "100");
+        create(token, "Mi cartera");
 
-        HttpResponse<String> response = create(token, "MI CARTERA", "100");
+        HttpResponse<String> response = create(token, "MI CARTERA");
 
         assertEquals(409, response.statusCode());
         assertEquals("{\"code\":\"PORTFOLIO_NAME_ALREADY_USED\"}", response.body());
@@ -106,48 +105,27 @@ class PortfolioApiIntegrationTest {
 
     @Test
     void allowsTheSameNameForDifferentUsers() throws Exception {
-        create(api.registerAndLogin(), "Mi cartera", "100");
+        create(api.registerAndLogin(), "Mi cartera");
 
-        assertEquals(201, create(api.registerAndLogin(), "Mi cartera", "100").statusCode());
-    }
-
-    @Test
-    void rejectsInitialCashOutOfRangeOrWithTooManyDecimals() throws Exception {
-        String token = api.registerAndLogin();
-
-        for (String invalidCash : new String[] { "0", "-5", "10000000.01", "10.001" }) {
-            HttpResponse<String> response = create(token, "Cartera", invalidCash);
-            assertEquals(400, response.statusCode(), invalidCash);
-            assertEquals("{\"code\":\"VALIDATION_ERROR\"}", response.body());
-        }
+        assertEquals(201, create(api.registerAndLogin(), "Mi cartera").statusCode());
     }
 
     @Test
     void rejectsABlankOrTooLongName() throws Exception {
         String token = api.registerAndLogin();
 
-        assertEquals(400, create(token, "  ", "100").statusCode());
-        assertEquals(400, create(token, "a".repeat(51), "100").statusCode());
-    }
-
-    @Test
-    void rejectsAMissingInitialCash() throws Exception {
-        String token = api.registerAndLogin();
-
-        HttpResponse<String> response = api.send("POST", "/api/portfolios", "{\"name\":\"Cartera\"}", token);
-
-        assertEquals(400, response.statusCode());
-        assertEquals("{\"code\":\"VALIDATION_ERROR\"}", response.body());
+        assertEquals(400, create(token, "  ").statusCode());
+        assertEquals(400, create(token, "a".repeat(51)).statusCode());
     }
 
     @Test
     void rejectsAnEleventhPortfolio() throws Exception {
         String token = api.registerAndLogin();
         for (int i = 1; i <= 10; i++) {
-            assertEquals(201, create(token, "Cartera " + i, "100").statusCode());
+            assertEquals(201, create(token, "Cartera " + i).statusCode());
         }
 
-        HttpResponse<String> response = create(token, "Cartera 11", "100");
+        HttpResponse<String> response = create(token, "Cartera 11");
 
         assertEquals(409, response.statusCode());
         assertEquals("{\"code\":\"PORTFOLIO_LIMIT_REACHED\"}", response.body());
@@ -156,7 +134,7 @@ class PortfolioApiIntegrationTest {
     @Test
     void requiresAuthentication() throws Exception {
         HttpResponse<String> list = api.send("GET", "/api/portfolios", null, null);
-        HttpResponse<String> create = create(null, "Mi cartera", "100");
+        HttpResponse<String> create = create(null, "Mi cartera");
 
         assertEquals(401, list.statusCode());
         assertEquals("{\"code\":\"UNAUTHORIZED\"}", list.body());

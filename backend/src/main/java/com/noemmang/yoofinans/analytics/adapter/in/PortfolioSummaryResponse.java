@@ -15,11 +15,13 @@ public record PortfolioSummaryResponse(String currency, BigDecimal invested, Big
     // Una posición valorada al último cierre guardado
     public record Position(Long instrumentId, String ticker, String name, BigDecimal shares, BigDecimal price,
                            LocalDate priceDate, boolean priceSuspect, BigDecimal marketValue, BigDecimal costBasis,
-                           BigDecimal unrealizedGain, BigDecimal weightPercent) {
+                           BigDecimal unrealizedGain, BigDecimal weightPercent, BigDecimal costWeightPercent,
+                           BigDecimal returnPercent) {
 
         static Position from(PositionSummary p) {
             return new Position(p.instrumentId(), p.ticker(), p.name(), p.shares(), p.price(), p.priceDate(),
-                    p.priceSuspect(), p.marketValue(), p.costBasis(), p.unrealizedGain(), p.weightPercent());
+                    p.priceSuspect(), p.marketValue(), p.costBasis(), p.unrealizedGain(), p.weightPercent(),
+                    p.costWeightPercent(), p.returnPercent());
         }
     }
 

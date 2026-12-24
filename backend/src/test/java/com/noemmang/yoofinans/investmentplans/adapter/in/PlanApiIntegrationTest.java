@@ -56,7 +56,7 @@ class PlanApiIntegrationTest {
 
     private String createPortfolio(String token) throws Exception {
         return ApiTestClient.integerField(api.send("POST", "/api/portfolios",
-                "{\"name\":\"Planes\",\"initialCash\":100}", token).body(), "id");
+                "{\"name\":\"Planes\"}", token).body(), "id");
     }
 
     @Test

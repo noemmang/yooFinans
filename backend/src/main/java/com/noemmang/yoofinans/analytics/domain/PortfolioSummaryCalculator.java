@@ -69,14 +69,16 @@ public final class PortfolioSummaryCalculator {
             valued.add(new PositionSummary(entry.getKey(), quote.ticker(), quote.name(), shares,
                     quote.price().closePrice(), quote.price().priceDate(),
                     quote.price().validationStatus() == ValidationStatus.SUSPECT, value, cost, value.subtract(cost),
-                    null));
+                    null, null, null));
         }
 
         BigDecimal total = marketValue;
+        BigDecimal totalCost = costBasis;
         List<PositionSummary> positions = valued.stream()
                 .map(p -> new PositionSummary(p.instrumentId(), p.ticker(), p.name(), p.shares(), p.price(),
                         p.priceDate(), p.priceSuspect(), p.marketValue(), p.costBasis(), p.unrealizedGain(),
-                        percent(p.marketValue(), total)))
+                        percent(p.marketValue(), total), percent(p.costBasis(), totalCost),
+                        percent(p.unrealizedGain(), p.costBasis())))
                 .toList();
         BigDecimal gain = marketValue.add(withdrawn).subtract(invested);
         return new PortfolioSummary(portfolio.currency(), invested, withdrawn, marketValue, costBasis,

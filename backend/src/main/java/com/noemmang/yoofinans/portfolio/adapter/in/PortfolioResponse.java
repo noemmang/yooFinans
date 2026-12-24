@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 // Datos de una cartera para la API, con sus comisiones
-public record PortfolioResponse(Long id, String name, String currency, BigDecimal initialCash,
+public record PortfolioResponse(Long id, String name, String currency,
                                 FeesResponse fees, Instant createdAt) {
 
     // Comisiones de compra y de venta: fijo en euros y porcentaje (por ejemplo 0.25 es el 0,25 %)
@@ -19,7 +19,7 @@ public record PortfolioResponse(Long id, String name, String currency, BigDecima
 
     // Convierte una cartera de dominio en su respuesta
     static PortfolioResponse from(Portfolio portfolio) {
-        return new PortfolioResponse(portfolio.id(), portfolio.name(), portfolio.currency(), portfolio.initialCash(),
+        return new PortfolioResponse(portfolio.id(), portfolio.name(), portfolio.currency(),
                 FeesResponse.from(portfolio.fees()), portfolio.createdAt());
     }
 }
