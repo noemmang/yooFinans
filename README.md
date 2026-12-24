@@ -121,7 +121,7 @@ El dominio no depende de Spring ni de JPA. Las reglas de dependencia entre capas
 
 ## ✨ Funcionalidades principales
 
-- 💼 Carteras virtuales con saldo, posiciones e historial de operaciones.
+- 💼 Carteras virtuales sin límite de dinero, con posiciones, ganancias e historial de operaciones.
 - 🛒 Compras y ventas simuladas, incluidas ventas parciales.
 - 💸 Comisiones fijas, porcentuales o combinadas.
 - 🇪🇸 Estimación de la fiscalidad española, versionada por ejercicio.
@@ -154,7 +154,7 @@ API REST con errores devueltos como código (`{"code": "..."}`) que el frontend 
 | `POST /api/auth/logout` | Revoca el refresh token |
 | `GET /api/users/me` 🔒 | Perfil del usuario autenticado |
 | `PUT /api/users/me/profile` 🔒 | Nombre de usuario y foto de perfil |
-| `POST /api/portfolios` 🔒 | Crea una cartera con su saldo inicial |
+| `POST /api/portfolios` 🔒 | Crea una cartera con su importe de partida (de referencia) |
 | `GET /api/portfolios` 🔒 | Carteras del usuario |
 | `GET /api/portfolios/{id}` 🔒 | Una cartera propia (404 si no existe o es de otro usuario) |
 | `PUT /api/portfolios/{id}/fees` 🔒 | Comisiones de la cartera: fijo y porcentaje de compra y de venta |
@@ -200,7 +200,7 @@ Se aceptan arranques en frío del backend a cambio de mantener el gasto muy bajo
 |---|---|---|
 | 0 | Repositorio y estructura base | ✅ Hecha |
 | 1 | Datos de mercado y actualización diaria | ✅ Hecha: catálogo, ingestión, API de consulta, gráfico y Job diario en Azure |
-| 2 | Usuarios y carteras | ✅ Hecha: registro, login con JWT y refresh token, perfil, carteras con saldo y su frontend |
+| 2 | Usuarios y carteras | ✅ Hecha: registro, login con JWT y refresh token, perfil, carteras y su frontend |
 | 3 | Compras y ventas | ✅ Hecha: compras, ventas, comisiones, posiciones, historial y su frontend |
 | 4 | Dashboard y análisis | ✅ Hecha: patrimonio, rentabilidad, ganancias, comisiones, evolución y distribución |
 | 5 | Planes periódicos y simulaciones | ⬜ Pendiente |
