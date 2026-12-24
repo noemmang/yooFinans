@@ -27,16 +27,15 @@
   "portfolios": {
     "title": "Mis carteras",
     "empty": "Todavía no tienes carteras. Crea la primera.",
-    "balance": "Saldo disponible",
-    "initialCash": "Saldo inicial",
+    "initialCash": "Importe de partida",
     "create": {
       "title": "Nueva cartera",
       "name": "Nombre",
-      "initialCash": "Saldo inicial (EUR)",
-      "initialCashHint": "Entre 0,01 y 10.000.000, con hasta 2 decimales",
+      "initialCash": "Importe de partida (EUR)",
+      "initialCashHint": "Solo de referencia: no limita las compras",
       "submit": "Crear cartera",
-      "errorMin": "El saldo mínimo es 0,01",
-      "errorMax": "El saldo máximo es 10.000.000",
+      "errorMin": "El importe mínimo es 0,01",
+      "errorMax": "El importe máximo es 10.000.000",
       "errorDecimals": "Como máximo 2 decimales"
     },
     "open": "Abrir cartera"
@@ -88,7 +87,6 @@
     "USERNAME_ALREADY_USED": "Ese nombre de usuario ya está en uso",
     "INVALID_AVATAR": "La foto no es válida",
     "UNKNOWN": "No se han podido cargar los datos. Comprueba que el backend está en marcha",
-    "INSUFFICIENT_BALANCE": "Saldo insuficiente para el importe y la comisión",
     "INSUFFICIENT_SHARES": "No tienes suficientes participaciones",
     "NO_PRICE_AVAILABLE": "No hay precio guardado para esa fecha",
     "PRICE_NOT_RELIABLE": "El precio de esa sesión está marcado como sospechoso y no se puede usar",
@@ -143,19 +141,20 @@
     "save": "Guardar comisiones"
   },
   "dashboard": {
-    "total": "Patrimonio",
-    "cash": "Saldo disponible",
-    "invested": "Valor invertido",
+    "invested": "Aportado",
     "unrealized": "Ganancia no realizada",
     "realized": "Ganancia realizada",
     "fees": "Comisiones pagadas",
-    "initial": "Saldo inicial",
     "evolution": "Evolución",
     "distribution": "Distribución",
     "noEvolution": "La evolución aparece tras la primera operación.",
     "skipped": "Sesiones omitidas por falta de algún precio: {{count}}",
     "suspect": "Alguna posición se valora con un precio marcado como sospechoso.",
-    "priceDate": "Precio del {{date}}"
+    "priceDate": "Precio del {{date}}",
+    "value": "Valor actual",
+    "withdrawn": "Retirado",
+    "noPositions": "Sin posiciones abiertas.",
+    "legend": "Línea continua: valor. Discontinua: aportado menos retirado."
   },
   "dialog": {
     "close": "Cerrar"

@@ -1,8 +1,8 @@
 <ng-container *transloco="let t">
   @if (summary(); as s) {
     <section class="total">
-      <span class="label">{{ t('dashboard.total') }}</span>
-      <strong>{{ s.totalValue | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</strong>
+      <span class="label">{{ t('dashboard.value') }}</span>
+      <strong>{{ s.marketValue | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</strong>
       <span [class.gain]="s.totalGain > 0" [class.loss]="s.totalGain < 0">
         {{ s.totalGain > 0 ? '+' : '' }}{{ s.totalGain | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}
         ({{ s.returnPercent | number: '1.2-2' : language.current() }} %)
@@ -11,12 +11,12 @@
 
     <dl class="stats">
       <div>
-        <dt>{{ t('dashboard.cash') }}</dt>
-        <dd>{{ s.cash | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</dd>
+        <dt>{{ t('dashboard.invested') }}</dt>
+        <dd>{{ s.invested | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</dd>
       </div>
       <div>
-        <dt>{{ t('dashboard.invested') }}</dt>
-        <dd>{{ s.marketValue | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</dd>
+        <dt>{{ t('dashboard.withdrawn') }}</dt>
+        <dd>{{ s.withdrawn | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</dd>
       </div>
       <div>
         <dt>{{ t('dashboard.unrealized') }}</dt>
@@ -34,10 +34,6 @@
         <dt>{{ t('dashboard.fees') }}</dt>
         <dd>{{ s.feesPaid | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</dd>
       </div>
-      <div>
-        <dt>{{ t('dashboard.initial') }}</dt>
-        <dd>{{ s.initialCash | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</dd>
-      </div>
     </dl>
 
     @if (suspect()) {
@@ -52,6 +48,7 @@
         <mat-card-content>
           @if (evolution().points.length) {
             <div echarts class="chart" [options]="chartOptions()" [autoResize]="true"></div>
+            <p class="label">{{ t('dashboard.legend') }}</p>
           } @else {
             <p>{{ t('dashboard.noEvolution') }}</p>
           }
@@ -67,13 +64,6 @@
         </mat-card-header>
         <mat-card-content>
           <ul>
-            <li>
-              <div class="row">
-                <strong>{{ t('dashboard.cash') }}</strong>
-                <span>{{ s.cashWeightPercent | number: '1.2-2' : language.current() }} %</span>
-              </div>
-              <div class="bar"><span [style.width.%]="s.cashWeightPercent"></span></div>
-            </li>
             @for (p of s.positions; track p.instrumentId) {
               <li>
                 <div class="row">
@@ -92,6 +82,8 @@
                   {{ t('dashboard.priceDate', { date: (p.priceDate | date: 'mediumDate' : undefined : language.current()) }) }}
                 </div>
               </li>
+            } @empty {
+              <li>{{ t('dashboard.noPositions') }}</li>
             }
           </ul>
         </mat-card-content>

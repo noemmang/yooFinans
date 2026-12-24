@@ -12,7 +12,7 @@ import { PortfoliosApi } from '../../core/api/portfolios-api';
 import { LanguageService } from '../../core/i18n/language.service';
 import { CreatePortfolioForm } from './create-portfolio-form';
 
-// Pantalla de carteras: lista con su saldo y un botón flotante para crear otra
+// Pantalla de carteras: lista con su importe de partida y un botón flotante para crear otra
 @Component({
   selector: 'app-portfolio-list',
   imports: [

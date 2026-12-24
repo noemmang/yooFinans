@@ -7,7 +7,7 @@ import { PortfolioDashboard } from './portfolio-dashboard';
 
 registerLocaleData(localeEs);
 
-// Cubre que se muestran el patrimonio, el signo de la ganancia y las posiciones que llegan del backend
+// Cubre que se muestran el valor, el signo de la ganancia y las posiciones que llegan del backend
 describe('PortfolioDashboard', () => {
   it('shows the figures received from the API', () => {
     TestBed.configureTestingModule({
@@ -19,7 +19,7 @@ describe('PortfolioDashboard', () => {
     const fixture = TestBed.createComponent(PortfolioDashboard);
     fixture.componentRef.setInput('summary', {
       currency: 'EUR',
-      totalValue: 1050.5,
+      marketValue: 1050.5,
       totalGain: 50.5,
       returnPercent: 5.05,
       positions: [{ instrumentId: 1, ticker: 'SXR8', weightPercent: 40, priceDate: '2026-12-18' }],

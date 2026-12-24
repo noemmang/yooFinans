@@ -27,13 +27,12 @@
   "portfolios": {
     "title": "My portfolios",
     "empty": "You don't have any portfolios yet. Create the first one.",
-    "balance": "Available cash",
-    "initialCash": "Initial cash",
+    "initialCash": "Starting amount",
     "create": {
       "title": "New portfolio",
       "name": "Name",
-      "initialCash": "Initial cash (EUR)",
-      "initialCashHint": "Between 0.01 and 10,000,000, with up to 2 decimals",
+      "initialCash": "Starting amount (EUR)",
+      "initialCashHint": "For reference only: it does not limit purchases",
       "submit": "Create portfolio",
       "errorMin": "The minimum amount is 0.01",
       "errorMax": "The maximum amount is 10,000,000",
@@ -88,7 +87,6 @@
     "USERNAME_ALREADY_USED": "That username is already taken",
     "INVALID_AVATAR": "The photo is not valid",
     "UNKNOWN": "The data could not be loaded. Check that the backend is running",
-    "INSUFFICIENT_BALANCE": "Not enough cash for the amount plus the fee",
     "INSUFFICIENT_SHARES": "You do not have enough shares",
     "NO_PRICE_AVAILABLE": "There is no stored price for that date",
     "PRICE_NOT_RELIABLE": "The price for that session is flagged as suspect and cannot be used",
@@ -143,19 +141,20 @@
     "save": "Save fees"
   },
   "dashboard": {
-    "total": "Portfolio value",
-    "cash": "Available cash",
-    "invested": "Invested value",
+    "invested": "Invested",
     "unrealized": "Unrealized gain",
     "realized": "Realized gain",
     "fees": "Fees paid",
-    "initial": "Initial cash",
     "evolution": "Performance",
     "distribution": "Allocation",
     "noEvolution": "The chart appears after your first trade.",
     "skipped": "Sessions left out because a price is missing: {{count}}",
     "suspect": "Some positions are valued with a price flagged as suspect.",
-    "priceDate": "Price as of {{date}}"
+    "priceDate": "Price as of {{date}}",
+    "value": "Current value",
+    "withdrawn": "Withdrawn",
+    "noPositions": "No open positions.",
+    "legend": "Solid line: value. Dashed: invested minus withdrawn."
   },
   "dialog": {
     "close": "Close"

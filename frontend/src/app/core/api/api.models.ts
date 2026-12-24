@@ -56,7 +56,6 @@ export interface Portfolio {
   name: string;
   currency: string;
   initialCash: number;
-  cashBalance: number;
   fees: Fees;
   createdAt: string;
 }
@@ -142,25 +141,22 @@ export interface PositionSummary {
 // Respuesta de GET /api/portfolios/{id}/summary
 export interface PortfolioSummary {
   currency: string;
-  initialCash: number;
-  cash: number;
+  invested: number;
+  withdrawn: number;
   marketValue: number;
-  totalValue: number;
   costBasis: number;
   unrealizedGain: number;
   realizedGain: number;
   totalGain: number;
   returnPercent: number;
   feesPaid: number;
-  cashWeightPercent: number;
   positions: PositionSummary[];
 }
 
 // Respuesta de GET /api/portfolios/{id}/evolution
 export interface PortfolioEvolution {
   currency: string;
-  initialCash: number;
-  points: { date: string; cash: number; marketValue: number; totalValue: number; gain: number }[];
+  points: { date: string; invested: number; withdrawn: number; marketValue: number; gain: number }[];
   skippedDates: string[];
 }
 

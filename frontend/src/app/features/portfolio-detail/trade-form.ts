@@ -17,7 +17,7 @@ import { TradingApi } from '../../core/api/trading-api';
 import { LanguageService } from '../../core/i18n/language.service';
 import { maxDecimals } from './decimals';
 
-// Formulario de compra (por importe) y venta (por participaciones); avisa con traded para recargar saldo, posiciones e historial
+// Formulario de compra (por importe) y venta (por participaciones); avisa con traded para recargar posiciones e historial
 @Component({
   selector: 'app-trade-form',
   imports: [

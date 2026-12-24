@@ -8,7 +8,7 @@ import { PortfolioEvolution, PortfolioSummary } from '../../core/api/api.models'
 import { LanguageService } from '../../core/i18n/language.service';
 import { themeColor } from '../../core/theme/theme-color';
 
-// Dashboard de una cartera: patrimonio, ganancias, evolución y distribución, tal como los calcula el backend
+// Dashboard de una cartera: valor, ganancias, evolución y distribución, tal como los calcula el backend
 @Component({
   selector: 'app-portfolio-dashboard',
   imports: [CurrencyPipe, DatePipe, DecimalPipe, MatCardModule, NgxEchartsDirective, TranslocoDirective],
@@ -24,7 +24,7 @@ export class PortfolioDashboard {
   // Aviso si alguna posición se valora con un precio marcado como sospechoso
   protected readonly suspect = computed(() => this.summary().positions.some((p) => p.priceSuspect));
 
-  // Línea del patrimonio por sesión, con el formato de importes del idioma activo
+  // Valor por sesión (continua) y dinero aportado menos retirado (discontinua): la distancia entre ambas es la ganancia de importes del idioma activo
   protected readonly chartOptions = computed<EChartsCoreOption>(() => {
     const { points, currency } = this.evolution();
     const money = new Intl.NumberFormat(this.language.current(), { style: 'currency', currency });
@@ -33,7 +33,7 @@ export class PortfolioDashboard {
     const line = themeColor('--mat-sys-outline-variant');
     const text = themeColor('--mat-sys-on-surface-variant');
     return {
-      color: [themeColor('--mat-sys-primary')],
+      color: [themeColor('--mat-sys-primary'), themeColor('--mat-sys-on-surface-variant')],
       textStyle: { color: text },
       grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
       tooltip: {
@@ -56,7 +56,16 @@ export class PortfolioDashboard {
         axisLabel: { color: text, formatter: (value: number) => number.format(value) },
       },
       // Con una sola sesión no hay línea que dibujar: se muestra el punto
-      series: [{ type: 'line', showSymbol: points.length < 2, data: points.map((p) => p.totalValue) }],
+      series: [
+        { type: 'line', showSymbol: points.length < 2, data: points.map((p) => p.marketValue) },
+        {
+          type: 'line',
+          showSymbol: points.length < 2,
+          lineStyle: { type: 'dashed' },
+          // Redondeo a céntimos para que la resta no muestre decimales sueltos
+          data: points.map((p) => Math.round((p.invested - p.withdrawn) * 100) / 100),
+        },
+      ],
     };
   });
 }

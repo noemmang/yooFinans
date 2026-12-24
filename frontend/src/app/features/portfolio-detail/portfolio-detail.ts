@@ -62,7 +62,7 @@ export class PortfolioDetail {
     return error ? errorCodeOf(error) : null;
   });
 
-  // Tras una operación vuelve a pedir al backend saldo, posiciones, historial y análisis (aquí no se calcula nada)
+  // Tras una operación vuelve a pedir al backend posiciones, historial y análisis (aquí no se calcula nada)
   protected reload(): void {
     this.portfolio.reload();
     this.holdings.reload();
