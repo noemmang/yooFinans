@@ -38,7 +38,7 @@ li {
 .add {
   position: fixed;
   right: max(32px, calc((100vw - 1100px) / 2 + 24px));
-  bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  bottom: max(40px, calc(var(--app-bottom-nav) + 16px));
   font-size: 2rem;
 }
 

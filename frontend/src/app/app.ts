@@ -1,6 +1,5 @@
 import { Component, effect, inject, untracked } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatTabsModule } from '@angular/material/tabs';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -10,12 +9,11 @@ import { LanguageService } from './core/i18n/language.service';
 import { NotificationBell } from './shared/notification-bell/notification-bell';
 import { UserMenu } from './shared/user-menu/user-menu';
 
-// Componente raíz: barra superior (idioma, campana y perfil), pestañas de navegación y la pantalla de la ruta activa
+// Componente raíz: barra superior (idioma, campana y perfil), navegación y la pantalla de la ruta activa
 @Component({
   selector: 'app-root',
   imports: [
     MatButtonModule,
-    MatTabsModule,
     MatToolbarModule,
     NotificationBell,
     RouterLink,
