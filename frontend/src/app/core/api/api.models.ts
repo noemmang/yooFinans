@@ -12,6 +12,24 @@ export interface Instrument {
   createdAt: string;
 }
 
+// Fila de GET /api/instruments/market; las variaciones son porcentajes y los datos que falten llegan a null
+export interface MarketInstrument {
+  instrumentId: number;
+  ticker: string;
+  name: string;
+  isin: string;
+  instrumentType: 'ETF' | 'FUND';
+  trackedIndex: string | null;
+  exchangeMic: string;
+  issuer: string;
+  currency: string;
+  lastDate: string | null;
+  lastClose: number | null;
+  dayChange: number | null;
+  monthChange: number | null;
+  quarterChange: number | null;
+}
+
 // Resultado de validar un precio en el backend
 export type ValidationStatus = 'VALID' | 'SUSPECT';
 

@@ -3,7 +3,7 @@
     "title": "YooFinans"
   },
   "nav": {
-    "prices": "Prices",
+    "market": "Market",
     "portfolios": "Portfolios",
     "login": "Log in",
     "logout": "Log out",
@@ -55,13 +55,47 @@
     "save": "Save changes",
     "saved": "Changes saved"
   },
-  "prices": {
-    "title": "Price evolution",
-    "instrument": "Instrument",
+  "market": {
+    "title": "Market",
+    "hint": "Daily closing prices, not real time.",
+    "search": "Search",
+    "searchHint": "Name, ticker, ISIN or index",
+    "type": "Type",
+    "all": "All",
+    "types": {
+      "ETF": "ETF",
+      "FUND": "Fund"
+    },
+    "period": "Period",
+    "periods": {
+      "dayChange": "1 day",
+      "monthChange": "1 month",
+      "quarterChange": "3 months"
+    },
+    "trend": "Trend",
+    "trends": {
+      "up": "Up",
+      "down": "Down",
+      "flat": "Unchanged",
+      "none": "No data"
+    },
+    "sort": "Sort by",
+    "sorts": {
+      "name": "Name",
+      "best": "Top gainers",
+      "worst": "Top losers"
+    },
+    "noMatches": "No instrument matches the filters.",
+    "clear": "Clear filters",
+    "empty": "There are no instruments yet.",
+    "back": "Back to market",
     "lastClose": "Last close",
     "lastDate": "Last close date",
-    "sessions": "Stored sessions",
-    "empty": "There are no stored prices for this instrument yet"
+    "index": "Index",
+    "exchange": "Exchange",
+    "issuer": "Issuer",
+    "evolution": "Price history",
+    "noPrices": "There are no stored prices for this instrument yet"
   },
   "validation": {
     "required": "Required field",

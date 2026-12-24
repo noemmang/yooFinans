@@ -1,65 +1,60 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSelectModule } from '@angular/material/select';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective } from 'ngx-echarts';
-import { ApiError } from '../../core/api/api.models';
+import { errorCodeOf } from '../../core/api/api-error';
 import { InstrumentsApi } from '../../core/api/instruments-api';
+import { LanguageService } from '../../core/i18n/language.service';
 import { themeColor } from '../../core/theme/theme-color';
 
-// Pantalla de evolución de precios: elige un instrumento y dibuja sus cierres diarios
+// Detalle de un instrumento: sus datos, variaciones y gráfico de cierres diarios
 @Component({
-  selector: 'app-price-evolution',
+  selector: 'app-instrument-detail',
   imports: [
+    CurrencyPipe,
     DatePipe,
     DecimalPipe,
+    MatButtonModule,
     MatCardModule,
-    MatFormFieldModule,
     MatProgressBarModule,
-    MatSelectModule,
     NgxEchartsDirective,
+    RouterLink,
     TranslocoDirective,
   ],
-  templateUrl: './price-evolution.html',
-  styleUrl: './price-evolution.scss',
+  templateUrl: './instrument-detail.html',
+  styleUrl: './instrument-detail.scss',
 })
-export class PriceEvolution {
+export class InstrumentDetail {
   private readonly api = inject(InstrumentsApi);
+  protected readonly language = inject(LanguageService);
+  private readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+  protected readonly periods = ['dayChange', 'monthChange', 'quarterChange'] as const;
 
-  protected readonly instruments = rxResource({ stream: () => this.api.list() });
+  private readonly market = rxResource({ stream: () => this.api.market() });
+  protected readonly prices = rxResource({ stream: () => this.api.prices(this.id) });
 
-  // Instrumento elegido: por defecto el primero del catálogo; el usuario puede cambiarlo
-  protected readonly selectedId = linkedSignal<number | null>(() => this.instruments.value()?.[0]?.id ?? null);
+  // Ficha del instrumento dentro del listado de mercado
+  protected readonly instrument = computed(() =>
+    this.market.hasValue() ? this.market.value().find((i) => i.instrumentId === this.id) : undefined,
+  );
 
-  protected readonly prices = rxResource({
-    params: () => this.selectedId() ?? undefined,
-    stream: ({ params }) => this.api.prices(params),
-  });
+  protected readonly loading = computed(() => this.market.isLoading() || this.prices.isLoading());
 
-  // Último cierre almacenado, si hay alguno
-  protected readonly last = computed(() => this.prices.value()?.at(-1));
-
-  protected readonly loading = computed(() => this.instruments.isLoading() || this.prices.isLoading());
-
-  // Código de error de la API (o UNKNOWN si no hay cuerpo); el texto lo pone Transloco
+  // Código de error de la API; un id desconocido responde INSTRUMENT_NOT_FOUND
   protected readonly errorCode = computed(() => {
-    const error = this.instruments.error() ?? this.prices.error();
-    if (!error) {
-      return null;
-    }
-    const cause = (error as { cause?: unknown }).cause ?? error;
-    return (cause instanceof HttpErrorResponse ? (cause.error as ApiError | null)?.code : undefined) ?? 'UNKNOWN';
+    const error = this.prices.error() ?? this.market.error();
+    return error ? errorCodeOf(error) : null;
   });
 
   // Opciones del gráfico de líneas: fechas en X, cierre en Y sin forzar el cero y zoom por rango; los colores salen de los tokens del tema
   protected readonly chartOptions = computed<EChartsCoreOption>(() => {
-    const prices = this.prices.value() ?? [];
+    const prices = this.prices.hasValue() ? this.prices.value() : [];
     const primary = themeColor('--mat-sys-primary');
     const text = themeColor('--mat-sys-on-surface-variant');
     const line = themeColor('--mat-sys-outline-variant');

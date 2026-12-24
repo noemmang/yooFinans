@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
 
-// Rutas: login y registro solo sin sesión, carteras y perfil solo con sesión y precios públicos; todo lo demás va a carteras
+// Rutas: login y registro solo sin sesión, carteras y perfil solo con sesión y mercado público; todo lo demás va a carteras
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'portfolios' },
   {
@@ -17,9 +17,15 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/auth-page').then((m) => m.AuthPage),
   },
   {
-    path: 'prices',
-    loadComponent: () => import('./features/prices/price-evolution').then((m) => m.PriceEvolution),
+    path: 'market',
+    loadComponent: () => import('./features/market/market-list').then((m) => m.MarketList),
   },
+  {
+    path: 'market/:id',
+    loadComponent: () => import('./features/market/instrument-detail').then((m) => m.InstrumentDetail),
+  },
+  // Dirección antigua de la pantalla de precios
+  { path: 'prices', redirectTo: 'market' },
   {
     path: 'portfolios',
     canActivate: [authGuard],

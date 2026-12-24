@@ -1,0 +1,77 @@
+<ng-container *transloco="let t">
+  <a mat-button routerLink="/market">{{ t('market.back') }}</a>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (errorCode(); as code) {
+    <p class="error" role="alert">{{ t('errors.' + code) }}</p>
+  } @else if (instrument(); as i) {
+    <h1>{{ i.ticker }}</h1>
+    <p class="name">{{ i.name }}</p>
+
+    @if (i.lastClose !== null) {
+      <p class="price">{{ i.lastClose | currency: i.currency : 'symbol' : '1.2-2' : language.current() }}</p>
+      <dl>
+        @for (period of periods; track period) {
+          @let change = i[period];
+          <div>
+            <dt>{{ t('market.periods.' + period) }}</dt>
+            <dd [class.up]="change !== null && change > 0" [class.down]="change !== null && change < 0">
+              @if (change === null) {
+                {{ t('market.trends.none') }}
+              } @else {
+                {{ change > 0 ? '+' : '' }}{{ change | number: '1.2-2' : language.current() }} %
+              }
+            </dd>
+          </div>
+        }
+      </dl>
+    }
+
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>{{ t('market.evolution') }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        @if (prices.hasValue() && prices.value().length) {
+          <div echarts class="chart" [options]="chartOptions()"></div>
+        } @else if (!loading()) {
+          <p>{{ t('market.noPrices') }}</p>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <dl class="facts">
+      @if (i.lastDate) {
+        <div>
+          <dt>{{ t('market.lastDate') }}</dt>
+          <dd>{{ i.lastDate | date: 'mediumDate' : undefined : language.current() }}</dd>
+        </div>
+      }
+      <div>
+        <dt>{{ t('market.type') }}</dt>
+        <dd>{{ t('market.types.' + i.instrumentType) }}</dd>
+      </div>
+      @if (i.trackedIndex) {
+        <div>
+          <dt>{{ t('market.index') }}</dt>
+          <dd>{{ i.trackedIndex }}</dd>
+        </div>
+      }
+      <div>
+        <dt>ISIN</dt>
+        <dd>{{ i.isin }}</dd>
+      </div>
+      <div>
+        <dt>{{ t('market.exchange') }}</dt>
+        <dd>{{ i.exchangeMic }}</dd>
+      </div>
+      <div>
+        <dt>{{ t('market.issuer') }}</dt>
+        <dd>{{ i.issuer }}</dd>
+      </div>
+    </dl>
+  }
+</ng-container>

@@ -14,8 +14,8 @@
   </mat-toolbar>
 
   <nav mat-tab-nav-bar [tabPanel]="panel">
-    <a mat-tab-link routerLink="/prices" routerLinkActive #prices="routerLinkActive" [active]="prices.isActive">
-      {{ t('nav.prices') }}
+    <a mat-tab-link routerLink="/market" routerLinkActive #market="routerLinkActive" [active]="market.isActive">
+      {{ t('nav.market') }}
     </a>
     @if (auth.isAuthenticated()) {
       <a mat-tab-link routerLink="/portfolios" routerLinkActive #portfolios="routerLinkActive" [active]="portfolios.isActive">

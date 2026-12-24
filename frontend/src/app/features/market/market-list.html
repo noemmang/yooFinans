@@ -1,0 +1,94 @@
+<ng-container *transloco="let t">
+  <h1>{{ t('market.title') }}</h1>
+  <p class="hint">{{ t('market.hint') }}</p>
+
+  <div class="filters">
+    <mat-form-field class="search" subscriptSizing="dynamic">
+      <mat-label>{{ t('market.search') }}</mat-label>
+      <input
+        matInput
+        type="search"
+        [placeholder]="t('market.searchHint')"
+        [value]="filters().text"
+        (input)="update({ text: $any($event.target).value })"
+      />
+    </mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ t('market.type') }}</mat-label>
+      <mat-select [value]="filters().type" (selectionChange)="update({ type: $event.value })">
+        <mat-option value="">{{ t('market.all') }}</mat-option>
+        <mat-option value="ETF">{{ t('market.types.ETF') }}</mat-option>
+        <mat-option value="FUND">{{ t('market.types.FUND') }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ t('market.period') }}</mat-label>
+      <mat-select [value]="filters().period" (selectionChange)="update({ period: $event.value })">
+        @for (period of periods; track period) {
+          <mat-option [value]="period">{{ t('market.periods.' + period) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ t('market.trend') }}</mat-label>
+      <mat-select [value]="filters().trend" (selectionChange)="update({ trend: $event.value })">
+        <mat-option value="">{{ t('market.all') }}</mat-option>
+        <mat-option value="up">{{ t('market.trends.up') }}</mat-option>
+        <mat-option value="down">{{ t('market.trends.down') }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ t('market.sort') }}</mat-label>
+      <mat-select [value]="filters().sort" (selectionChange)="update({ sort: $event.value })">
+        <mat-option value="name">{{ t('market.sorts.name') }}</mat-option>
+        <mat-option value="best">{{ t('market.sorts.best') }}</mat-option>
+        <mat-option value="worst">{{ t('market.sorts.worst') }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (market.isLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (errorCode(); as code) {
+    <p class="error" role="alert">{{ t('errors.' + code) }}</p>
+  } @else if (market.hasValue()) {
+    @if (rows().length) {
+      <mat-card>
+        <ul>
+          @for (row of rows(); track row.instrumentId) {
+            @let change = row[filters().period];
+            @let trend = trendOf(change);
+            <li>
+              <a [routerLink]="['/market', row.instrumentId]">
+                <span class="who">
+                  <strong>{{ row.ticker }}</strong>
+                  <span class="name">{{ row.name }}</span>
+                  <span class="meta">{{ t('market.types.' + row.instrumentType) }}{{ row.trackedIndex ? ', ' + row.trackedIndex : '' }}</span>
+                </span>
+                <span class="figures">
+                  <strong>{{
+                    row.lastClose === null ? '' : (row.lastClose | currency: row.currency : 'symbol' : '1.2-2' : language.current())
+                  }}</strong>
+                  <span [class]="'trend ' + trend">
+                    <span aria-hidden="true">{{ trend === 'up' ? '▲' : trend === 'down' ? '▼' : '' }}</span>
+                    {{ t('market.trends.' + trend) }}
+                    @if (change !== null) {
+                      {{ change > 0 ? '+' : '' }}{{ change | number: '1.2-2' : language.current() }} %
+                    }
+                  </span>
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      </mat-card>
+    } @else if (market.value().length) {
+      <p>{{ t('market.noMatches') }}</p>
+      <button mat-button type="button" (click)="clear()">{{ t('market.clear') }}</button>
+    } @else {
+      <p>{{ t('market.empty') }}</p>
+    }
+  }
+</ng-container>

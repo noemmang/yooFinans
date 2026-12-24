@@ -1,0 +1,59 @@
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSelectModule } from '@angular/material/select';
+import { RouterLink } from '@angular/router';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { errorCodeOf } from '../../core/api/api-error';
+import { InstrumentsApi } from '../../core/api/instruments-api';
+import { LanguageService } from '../../core/i18n/language.service';
+import { DEFAULT_FILTERS, MarketFilters, filterMarket, trendOf } from './market-filters';
+
+// Listado de mercado con buscador, filtros y orden; cada fila abre el detalle del instrumento
+@Component({
+  selector: 'app-market-list',
+  imports: [
+    CurrencyPipe,
+    DecimalPipe,
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatProgressBarModule,
+    MatSelectModule,
+    RouterLink,
+    TranslocoDirective,
+  ],
+  templateUrl: './market-list.html',
+  styleUrl: './market-list.scss',
+})
+export class MarketList {
+  private readonly api = inject(InstrumentsApi);
+  protected readonly language = inject(LanguageService);
+  protected readonly trendOf = trendOf;
+  protected readonly periods = ['dayChange', 'monthChange', 'quarterChange'] as const;
+
+  protected readonly market = rxResource({ stream: () => this.api.market() });
+  protected readonly filters = signal<MarketFilters>(DEFAULT_FILTERS);
+
+  protected readonly rows = computed(() => (this.market.hasValue() ? filterMarket(this.market.value(), this.filters()) : []));
+
+  protected readonly errorCode = computed(() => {
+    const error = this.market.error();
+    return error ? errorCodeOf(error) : null;
+  });
+
+  // Cambia un filtro conservando los demás
+  protected update(change: Partial<MarketFilters>): void {
+    this.filters.update((filters) => ({ ...filters, ...change }));
+  }
+
+  protected clear(): void {
+    this.filters.set(DEFAULT_FILTERS);
+  }
+}

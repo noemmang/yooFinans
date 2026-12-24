@@ -3,7 +3,7 @@
     "title": "YooFinans"
   },
   "nav": {
-    "prices": "Precios",
+    "market": "Mercado",
     "portfolios": "Carteras",
     "login": "Iniciar sesión",
     "logout": "Cerrar sesión",
@@ -55,13 +55,47 @@
     "save": "Guardar cambios",
     "saved": "Cambios guardados"
   },
-  "prices": {
-    "title": "Evolución de precios",
-    "instrument": "Instrumento",
+  "market": {
+    "title": "Mercado",
+    "hint": "Precios de cierre diarios, no en tiempo real.",
+    "search": "Buscar",
+    "searchHint": "Nombre, ticker, ISIN o índice",
+    "type": "Tipo",
+    "all": "Todos",
+    "types": {
+      "ETF": "ETF",
+      "FUND": "Fondo"
+    },
+    "period": "Periodo",
+    "periods": {
+      "dayChange": "1 día",
+      "monthChange": "1 mes",
+      "quarterChange": "3 meses"
+    },
+    "trend": "Tendencia",
+    "trends": {
+      "up": "Sube",
+      "down": "Baja",
+      "flat": "Sin cambios",
+      "none": "Sin datos"
+    },
+    "sort": "Ordenar por",
+    "sorts": {
+      "name": "Nombre",
+      "best": "Más subida",
+      "worst": "Más caída"
+    },
+    "noMatches": "Ningún instrumento cumple los filtros.",
+    "clear": "Quitar filtros",
+    "empty": "Todavía no hay instrumentos.",
+    "back": "Volver al mercado",
     "lastClose": "Último cierre",
     "lastDate": "Fecha del último cierre",
-    "sessions": "Sesiones almacenadas",
-    "empty": "Todavía no hay precios guardados para este instrumento"
+    "index": "Índice",
+    "exchange": "Bolsa",
+    "issuer": "Emisor",
+    "evolution": "Evolución del precio",
+    "noPrices": "Todavía no hay precios guardados para este instrumento"
   },
   "validation": {
     "required": "Campo obligatorio",
