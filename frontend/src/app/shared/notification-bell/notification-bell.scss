@@ -1,0 +1,168 @@
+// El icono es un SVG en línea: no hace falta cargar una fuente de iconos
+svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon {
+  display: inline-flex;
+}
+
+// Panel lateral bajo la barra superior; en móvil ocupa todo el ancho
+.panel {
+  position: fixed;
+  top: 56px;
+  right: 0;
+  bottom: 0;
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: var(--mat-sys-surface-container-low);
+  color: var(--mat-sys-on-surface);
+  // La barra superior impide el salto de línea y el panel vive dentro de ella
+  white-space: normal;
+  border-left: 1px solid var(--mat-sys-outline-variant);
+  box-shadow: var(--mat-sys-level3);
+  animation: slide-in 180ms ease;
+}
+
+@media (min-width: 600px) {
+  .panel {
+    top: 64px;
+    width: 400px;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+header,
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.toolbar {
+  justify-content: flex-end;
+}
+
+h2 {
+  margin: 0;
+  font: var(--mat-sys-title-medium);
+}
+
+ul {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+li.unread {
+  background: color-mix(in srgb, var(--mat-sys-primary) 8%, transparent);
+}
+
+// Botones propios de la lista, sin borde y con el mismo cambio de color que el resto
+.item,
+.remove {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: var(--mat-sys-body-medium);
+  cursor: pointer;
+  transition:
+    background-color 220ms ease,
+    color 220ms ease;
+}
+
+.item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 16px;
+  text-align: left;
+}
+
+.remove {
+  align-self: stretch;
+  min-width: 44px;
+  font-size: 1.25rem;
+}
+
+@media (hover: hover) {
+  .item:hover {
+    background: var(--mat-sys-surface-container-highest);
+  }
+
+  .remove:hover {
+    background: var(--mat-sys-tertiary);
+    color: var(--mat-sys-on-tertiary);
+  }
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--mat-sys-title-small);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mat-sys-primary);
+}
+
+.age {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-small);
+}
+
+.empty {
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 24px;
+  border: none;
+  color: var(--mat-sys-on-surface-variant);
+  text-align: center;
+}
+
+.more {
+  margin: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+}
+
+.error {
+  margin: 8px 16px;
+  color: var(--mat-sys-error);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}

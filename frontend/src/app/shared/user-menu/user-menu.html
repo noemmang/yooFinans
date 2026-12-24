@@ -1,0 +1,22 @@
+<ng-container *transloco="let t">
+  <button mat-button type="button" class="trigger" [matMenuTriggerFor]="menu" [attr.aria-label]="t('nav.account')">
+    <app-user-avatar [avatar]="auth.user()?.avatar" [name]="auth.user()?.username ?? auth.user()?.email ?? ''" />
+    <span class="name">{{ auth.user()?.username ?? auth.user()?.email }}</span>
+  </button>
+
+  <mat-menu #menu="matMenu" xPosition="before">
+    @if (auth.user(); as user) {
+      <div class="identity">
+        @if (user.username) {
+          <strong>{{ user.username }}</strong>
+        }
+        <span>{{ user.email }}</span>
+      </div>
+      <mat-divider />
+    }
+    <a mat-menu-item routerLink="/profile">{{ t('nav.profile') }}</a>
+    <a mat-menu-item routerLink="/alerts">{{ t('nav.alerts') }}</a>
+    <mat-divider />
+    <button mat-menu-item type="button" class="logout" (click)="logout()">{{ t('nav.logout') }}</button>
+  </mat-menu>
+</ng-container>

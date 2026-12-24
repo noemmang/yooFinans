@@ -1,5 +1,5 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, TemplateRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, TemplateRef, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -9,6 +9,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { AlertsApi } from '../../core/api/alerts-api';
 import { errorCodeOf } from '../../core/api/api-error';
 import { InstrumentsApi } from '../../core/api/instruments-api';
+import { NotificationsApi } from '../../core/api/notifications-api';
 import { LanguageService } from '../../core/i18n/language.service';
 import { AlertForm } from './alert-form';
 
@@ -31,6 +32,7 @@ import { AlertForm } from './alert-form';
 export class AlertsPage {
   private readonly api = inject(AlertsApi);
   private readonly instrumentsApi = inject(InstrumentsApi);
+  private readonly notifications = inject(NotificationsApi);
   private readonly dialog = inject(MatDialog);
   protected readonly language = inject(LanguageService);
 
@@ -48,22 +50,13 @@ export class AlertsPage {
     return error ? errorCodeOf(error) : this.deleteError();
   });
 
-  constructor() {
-    // Al mostrar avisos nuevos se marcan como vistos; la lista conserva la marca de "nuevo" hasta recargarse
-    effect(() => {
-      if (this.alerts.hasValue() && this.alerts.value().some((a) => a.triggeredDate && !a.seen)) {
-        untracked(() => this.api.markSeen());
-      }
-    });
-  }
-
   protected open(content: TemplateRef<unknown>): void {
     this.dialog.open(content, { width: '720px', maxWidth: '94vw', maxHeight: '96vh' });
   }
 
   // Una alerta nueva puede nacer ya cumplida
   protected refresh(): void {
-    this.api.refreshUnseen();
+    this.notifications.refreshUnread();
   }
 
   protected delete(id: number): void {
@@ -72,7 +65,6 @@ export class AlertsPage {
     this.api.delete(id).subscribe({
       next: () => {
         this.alerts.reload();
-        this.api.refreshUnseen();
       },
       error: (error: unknown) => this.deleteError.set(errorCodeOf(error)),
     });

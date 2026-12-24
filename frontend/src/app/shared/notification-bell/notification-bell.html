@@ -1,0 +1,78 @@
+<ng-container *transloco="let t">
+  <button
+    mat-icon-button
+    type="button"
+    class="trigger"
+    [attr.aria-label]="t('notifications.title')"
+    [attr.aria-expanded]="open()"
+    (click)="toggle()"
+  >
+    <span
+      class="icon"
+      [matBadge]="notifications.unread() > 9 ? '9+' : notifications.unread()"
+      [matBadgeHidden]="!notifications.unread()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" />
+      </svg>
+    </span>
+  </button>
+
+  @if (open()) {
+    <aside class="panel" [attr.aria-label]="t('notifications.title')">
+      <header>
+        <h2>{{ t('notifications.title') }}</h2>
+        <button mat-button type="button" (click)="open.set(false)">{{ t('dialog.close') }}</button>
+      </header>
+
+      @if (notifications.items().length) {
+        <div class="toolbar">
+          @if (notifications.unread()) {
+            <button mat-button type="button" (click)="notifications.markAllRead()">{{ t('notifications.readAll') }}</button>
+          }
+          <button mat-button type="button" (click)="notifications.removeAll()">{{ t('notifications.removeAll') }}</button>
+        </div>
+      }
+
+      @if (notifications.loading()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      @if (notifications.errorCode(); as code) {
+        <p class="error" role="alert">{{ t('errors.' + code) }}</p>
+      }
+
+      <ul>
+        @for (n of notifications.items(); track n.id) {
+          <li [class.unread]="!n.read">
+            <button type="button" class="item" (click)="select(n)">
+              <span class="title">
+                {{ t('notifications.' + n.type + '.title', params(n)) }}
+                @if (!n.read) {
+                  <span class="dot" [attr.aria-label]="t('notifications.unread')" role="img"></span>
+                }
+              </span>
+              <span>{{ t('notifications.' + n.type + '.message', params(n)) }}</span>
+              <span class="age">{{ age(n.createdAt) }}</span>
+            </button>
+            <button type="button" class="remove" [attr.aria-label]="t('notifications.remove')" (click)="notifications.remove(n.id)">
+              ×
+            </button>
+          </li>
+        } @empty {
+          @if (!notifications.loading() && !notifications.errorCode()) {
+            <li class="empty">
+              <strong>{{ t('notifications.empty') }}</strong>
+              <span>{{ t('notifications.emptyHint') }}</span>
+            </li>
+          }
+        }
+      </ul>
+
+      @if (notifications.hasMore()) {
+        <button mat-button type="button" class="more" [disabled]="notifications.loading()" (click)="notifications.loadMore()">
+          {{ t('notifications.more') }}
+        </button>
+      }
+    </aside>
+  }
+</ng-container>

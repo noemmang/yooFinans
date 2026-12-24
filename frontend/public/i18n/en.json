@@ -10,7 +10,8 @@
     "profile": "Profile",
     "language": "Change language",
     "simulation": "Simulation",
-    "alerts": "Alerts"
+    "alerts": "Alerts",
+    "account": "Account menu"
   },
   "auth": {
     "loginTitle": "Log in",
@@ -98,7 +99,8 @@
     "PLAN_NOT_FOUND": "The plan no longer exists",
     "START_DATE_WITHOUT_PRICES": "No stored prices from that date. Choose a later one.",
     "ALERT_NOT_FOUND": "The alert no longer exists",
-    "ALERT_LIMIT_REACHED": "You reached the limit of 20 alerts. Delete one."
+    "ALERT_LIMIT_REACHED": "You reached the limit of 20 alerts. Delete one.",
+    "NOTIFICATION_NOT_FOUND": "That notification no longer exists."
   },
   "trade": {
     "title": "Trade",
@@ -219,7 +221,7 @@
   },
   "alerts": {
     "title": "Price alerts",
-    "hint": "Checked against the daily close; the notice shows up here and on the tab.",
+    "hint": "They are checked against the daily close; when one is met, the notice shows up in the bell.",
     "new": "New alert",
     "create": "Create",
     "direction": "Notify me when it",
@@ -229,11 +231,36 @@
     "errorTarget": "Between 0.01 and 1,000,000, up to 6 decimals",
     "pending": "Pending",
     "triggered": "Triggered on {{date}} with a close of {{price}}",
-    "newMark": "New",
     "delete": "Delete",
     "keep": "Keep",
     "confirm": "Yes, delete",
     "empty": "You have no alerts.",
     "unconfirmed": "It could not be confirmed. Check the list before trying again."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "readAll": "Mark all as read",
+    "removeAll": "Discard all",
+    "remove": "Discard",
+    "unread": "Unread",
+    "more": "Load more",
+    "empty": "You have no notifications",
+    "emptyHint": "Your met alerts and plan purchases will show up here.",
+    "WELCOME": {
+      "title": "Welcome to YooFinans",
+      "message": "Your account is ready. Create a portfolio to get started."
+    },
+    "PRICE_ABOVE": {
+      "title": "{{ticker}} rose to your target",
+      "message": "It closed at {{price}} on {{date}} (target: {{target}})."
+    },
+    "PRICE_BELOW": {
+      "title": "{{ticker}} fell to your target",
+      "message": "It closed at {{price}} on {{date}} (target: {{target}})."
+    },
+    "PLAN_EXECUTED": {
+      "title": "Your {{ticker}} plan made purchases",
+      "message": "Purchases: {{count}}, for {{amount}} before fees. Last session: {{date}}."
+    }
   }
 }

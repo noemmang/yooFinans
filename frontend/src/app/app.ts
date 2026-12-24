@@ -1,28 +1,28 @@
 import { Component, effect, inject, untracked } from '@angular/core';
-import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { AlertsApi } from './core/api/alerts-api';
+import { NotificationsApi } from './core/api/notifications-api';
 import { AuthService } from './core/auth/auth.service';
 import { LanguageService } from './core/i18n/language.service';
-import { UserAvatar } from './shared/user-avatar/user-avatar';
+import { NotificationBell } from './shared/notification-bell/notification-bell';
+import { UserMenu } from './shared/user-menu/user-menu';
 
-// Componente raíz: barra superior (idioma y sesión), pestañas de navegación y la pantalla de la ruta activa
+// Componente raíz: barra superior (idioma, campana y perfil), pestañas de navegación y la pantalla de la ruta activa
 @Component({
   selector: 'app-root',
   imports: [
-    MatBadgeModule,
     MatButtonModule,
     MatTabsModule,
     MatToolbarModule,
+    NotificationBell,
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
     TranslocoDirective,
-    UserAvatar,
+    UserMenu,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -30,20 +30,13 @@ import { UserAvatar } from './shared/user-avatar/user-avatar';
 export class App {
   protected readonly auth = inject(AuthService);
   protected readonly language = inject(LanguageService);
-  private readonly router = inject(Router);
-  protected readonly alerts = inject(AlertsApi);
+  private readonly notifications = inject(NotificationsApi);
 
-  // Al haber sesión pide los avisos sin ver; al cerrarla los olvida
+  // Al haber sesión vigila los avisos sin leer; al cerrarla los olvida
   constructor() {
     effect(() => {
       const authenticated = this.auth.isAuthenticated();
-      untracked(() => (authenticated ? this.alerts.refreshUnseen() : this.alerts.clearUnseen()));
+      untracked(() => (authenticated ? this.notifications.start() : this.notifications.clear()));
     });
-  }
-
-  // Cierra la sesión y lleva al login
-  protected logout(): void {
-    this.auth.logout();
-    void this.router.navigateByUrl('/login');
   }
 }

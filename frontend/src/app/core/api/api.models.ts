@@ -195,7 +195,6 @@ export interface PriceAlert {
   targetPrice: number;
   triggeredDate: string | null;
   triggeredPrice: number | null;
-  seen: boolean;
 }
 
 // Cuerpo de POST /api/alerts
@@ -211,4 +210,26 @@ export interface SimulationResult {
   returnPercent: number;
   positions: { instrumentId: number; shares: number; value: number }[];
   points: { date: string; paid: number; value: number }[];
+}
+
+// Notificación de la campana; los datos que no apliquen al tipo llegan a null
+export interface AppNotification {
+  id: number;
+  type: 'WELCOME' | 'PRICE_ABOVE' | 'PRICE_BELOW' | 'PLAN_EXECUTED';
+  ticker: string | null;
+  portfolioId: number | null;
+  eventDate: string | null;
+  price: number | null;
+  targetPrice: number | null;
+  amount: number | null;
+  purchases: number | null;
+  read: boolean;
+  createdAt: string;
+}
+
+// Página de GET /api/notifications
+export interface NotificationPage {
+  items: AppNotification[];
+  page: number;
+  totalPages: number;
 }

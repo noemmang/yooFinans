@@ -10,7 +10,8 @@
     "profile": "Perfil",
     "language": "Cambiar idioma",
     "simulation": "Simulación",
-    "alerts": "Alertas"
+    "alerts": "Alertas",
+    "account": "Menú de la cuenta"
   },
   "auth": {
     "loginTitle": "Iniciar sesión",
@@ -98,7 +99,8 @@
     "PLAN_NOT_FOUND": "El plan ya no existe",
     "START_DATE_WITHOUT_PRICES": "No hay precios guardados desde esa fecha. Elige una más reciente.",
     "ALERT_NOT_FOUND": "La alerta ya no existe",
-    "ALERT_LIMIT_REACHED": "Has llegado al máximo de 20 alertas. Borra alguna."
+    "ALERT_LIMIT_REACHED": "Has llegado al máximo de 20 alertas. Borra alguna.",
+    "NOTIFICATION_NOT_FOUND": "Esa notificación ya no existe."
   },
   "trade": {
     "title": "Operar",
@@ -219,7 +221,7 @@
   },
   "alerts": {
     "title": "Alertas de precio",
-    "hint": "Se comprueban con el cierre diario; el aviso aparece aquí y en la pestaña.",
+    "hint": "Se comprueban con el cierre diario; cuando se cumplan, el aviso llega a la campana.",
     "new": "Nueva alerta",
     "create": "Crear",
     "direction": "Avisar cuando",
@@ -229,11 +231,36 @@
     "errorTarget": "Entre 0,01 y 1.000.000, con 6 decimales como máximo",
     "pending": "Pendiente",
     "triggered": "Saltó el {{date}} con un cierre de {{price}}",
-    "newMark": "Nueva",
     "delete": "Borrar",
     "keep": "Conservar",
     "confirm": "Sí, borrar",
     "empty": "No tienes alertas.",
     "unconfirmed": "No se ha podido confirmar. Revisa la lista antes de repetir."
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "readAll": "Marcar todo como leído",
+    "removeAll": "Descartar todo",
+    "remove": "Descartar",
+    "unread": "Sin leer",
+    "more": "Cargar más",
+    "empty": "No tienes notificaciones",
+    "emptyHint": "Aquí verás tus alertas cumplidas y las compras de tus planes.",
+    "WELCOME": {
+      "title": "Te damos la bienvenida a YooFinans",
+      "message": "Tu cuenta está lista. Crea una cartera para empezar."
+    },
+    "PRICE_ABOVE": {
+      "title": "{{ticker}} ha subido a tu objetivo",
+      "message": "Cerró a {{price}} el {{date}} (objetivo: {{target}})."
+    },
+    "PRICE_BELOW": {
+      "title": "{{ticker}} ha bajado a tu objetivo",
+      "message": "Cerró a {{price}} el {{date}} (objetivo: {{target}})."
+    },
+    "PLAN_EXECUTED": {
+      "title": "Tu plan de {{ticker}} ha comprado",
+      "message": "Compras: {{count}}, por {{amount}} sin comisiones. Última sesión: {{date}}."
+    }
   }
 }

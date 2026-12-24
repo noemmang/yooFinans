@@ -130,8 +130,14 @@ html .mat-mdc-fab {
     @include filled-hover;
   }
 
-  html .mat-mdc-button:not(:disabled):hover {
+  html .mat-mdc-button:not(:disabled):hover,
+  html .mat-mdc-icon-button:not(:disabled):hover {
     @include text-hover;
+  }
+
+  html .mat-mdc-menu-item:not([disabled]):hover {
+    --mat-menu-item-label-text-color: var(--mat-sys-on-tertiary);
+    background-color: var(--mat-sys-tertiary);
   }
 }
 
@@ -142,7 +148,8 @@ html .mat-button-toggle.cdk-keyboard-focused {
   @include filled-hover;
 }
 
-html .mat-mdc-button:focus-visible {
+html .mat-mdc-button:focus-visible,
+html .mat-mdc-icon-button:focus-visible {
   @include text-hover;
 }
 

@@ -1,0 +1,39 @@
+// El nombre solo se muestra desde tamaño tableta para que la barra no desborde en móvil
+.trigger {
+  min-width: 0;
+  padding-inline: 8px;
+}
+
+.name {
+  display: none;
+  max-width: 200px;
+  margin-left: 8px;
+  overflow: hidden;
+  vertical-align: middle;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 600px) {
+  .name {
+    display: inline-block;
+  }
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px 12px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-medium);
+  overflow-wrap: anywhere;
+
+  strong {
+    color: var(--mat-sys-on-surface);
+    font: var(--mat-sys-title-small);
+  }
+}
+
+.logout {
+  --mat-menu-item-label-text-color: var(--mat-sys-error);
+}

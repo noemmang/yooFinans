@@ -1,0 +1,38 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { describe, expect, it, vi } from 'vitest';
+import { NotificationBell } from './notification-bell';
+
+// Cubre abrir el panel, pulsar un aviso y cerrar al pulsar fuera
+describe('NotificationBell', () => {
+  it('opens the panel, goes to the related screen and closes on outside click', () => {
+    TestBed.configureTestingModule({
+      imports: [NotificationBell, TranslocoTestingModule.forRoot({ langs: { es: {} }, translocoConfig: { defaultLang: 'es' } })],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(NotificationBell);
+    const element: HTMLElement = fixture.nativeElement;
+    const http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+
+    element.querySelector<HTMLButtonElement>('.trigger')!.click();
+    http.expectOne('/api/notifications?page=0').flush({
+      items: [{ id: 1, type: 'PLAN_EXECUTED', ticker: 'SXR8', portfolioId: 7, eventDate: '2026-12-23', price: null,
+        targetPrice: null, amount: 200, purchases: 1, read: true, createdAt: '2026-12-23T19:00:00Z' }],
+      page: 0,
+      totalPages: 1,
+    });
+    fixture.detectChanges();
+    element.querySelector<HTMLButtonElement>('.item')!.click();
+    expect(navigate).toHaveBeenCalledWith('/portfolios/7');
+
+    element.querySelector<HTMLButtonElement>('.trigger')!.click();
+    document.body.click();
+    fixture.detectChanges();
+    expect(element.querySelector('.panel')).toBeNull();
+  });
+});

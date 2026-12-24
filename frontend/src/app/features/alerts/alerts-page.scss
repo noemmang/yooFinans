@@ -34,14 +34,6 @@ li {
   font: var(--mat-sys-label-large);
 }
 
-.new {
-  margin-right: 8px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--mat-sys-primary);
-  color: var(--mat-sys-on-primary);
-}
-
 // Botón flotante junto al contenido, por encima de la zona segura del móvil
 .add {
   position: fixed;

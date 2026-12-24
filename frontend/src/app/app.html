@@ -2,17 +2,12 @@
   <mat-toolbar>
     <a class="brand" routerLink="/">{{ t('app.title') }}</a>
     <span class="spacer"></span>
-    @if (auth.user(); as user) {
-      <a class="user" routerLink="/profile" [attr.aria-label]="t('nav.profile')">
-        <app-user-avatar [avatar]="user.avatar" [name]="user.username ?? user.email" />
-        <span class="name">{{ user.username ?? user.email }}</span>
-      </a>
-    }
     <button mat-button type="button" [attr.aria-label]="t('nav.language')" (click)="language.toggle()">
       {{ language.otherLabel() }}
     </button>
     @if (auth.isAuthenticated()) {
-      <button mat-button type="button" (click)="logout()">{{ t('nav.logout') }}</button>
+      <app-notification-bell />
+      <app-user-menu />
     } @else {
       <a mat-button routerLink="/login">{{ t('nav.login') }}</a>
     }
@@ -28,11 +23,6 @@
       </a>
       <a mat-tab-link routerLink="/simulation" routerLinkActive #simulation="routerLinkActive" [active]="simulation.isActive">
         {{ t('nav.simulation') }}
-      </a>
-      <a mat-tab-link routerLink="/alerts" routerLinkActive #alertsLink="routerLinkActive" [active]="alertsLink.isActive">
-        <span [matBadge]="alerts.unseen()" [matBadgeHidden]="!alerts.unseen()" [matBadgeOverlap]="false">
-          {{ t('nav.alerts') }}
-        </span>
       </a>
     }
   </nav>
