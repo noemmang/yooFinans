@@ -18,12 +18,12 @@ svg {
   position: fixed;
   top: 56px;
   right: 0;
-  bottom: 0;
+  bottom: var(--app-bottom-nav);
   z-index: 150;
   display: flex;
   flex-direction: column;
   width: 100%;
-  background: var(--mat-sys-surface-container-low);
+  background: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   // La barra superior impide el salto de línea y el panel vive dentro de ella
   white-space: normal;
