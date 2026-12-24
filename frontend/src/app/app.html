@@ -29,6 +29,11 @@
       <a mat-tab-link routerLink="/simulation" routerLinkActive #simulation="routerLinkActive" [active]="simulation.isActive">
         {{ t('nav.simulation') }}
       </a>
+      <a mat-tab-link routerLink="/alerts" routerLinkActive #alertsLink="routerLinkActive" [active]="alertsLink.isActive">
+        <span [matBadge]="alerts.unseen()" [matBadgeHidden]="!alerts.unseen()" [matBadgeOverlap]="false">
+          {{ t('nav.alerts') }}
+        </span>
+      </a>
     }
   </nav>
 

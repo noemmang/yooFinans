@@ -36,6 +36,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/simulation/simulation-page').then((m) => m.SimulationPage),
   },
   {
+    path: 'alerts',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/alerts/alerts-page').then((m) => m.AlertsPage),
+  },
+  {
     path: 'profile',
     canActivate: [authGuard],
     loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage),

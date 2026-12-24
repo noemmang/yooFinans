@@ -9,7 +9,8 @@
     "logout": "Cerrar sesión",
     "profile": "Perfil",
     "language": "Cambiar idioma",
-    "simulation": "Simulación"
+    "simulation": "Simulación",
+    "alerts": "Alertas"
   },
   "auth": {
     "loginTitle": "Iniciar sesión",
@@ -95,7 +96,9 @@
     "COMMISSION_EXCEEDS_PROCEEDS": "La comisión supera el importe de la venta",
     "AMOUNT_TOO_SMALL": "El importe es demasiado pequeño",
     "PLAN_NOT_FOUND": "El plan ya no existe",
-    "START_DATE_WITHOUT_PRICES": "No hay precios guardados desde esa fecha. Elige una más reciente."
+    "START_DATE_WITHOUT_PRICES": "No hay precios guardados desde esa fecha. Elige una más reciente.",
+    "ALERT_NOT_FOUND": "La alerta ya no existe",
+    "ALERT_LIMIT_REACHED": "Has llegado al máximo de 20 alertas. Borra alguna."
   },
   "trade": {
     "title": "Operar",
@@ -165,9 +168,8 @@
     "title": "Simulación",
     "configure": "Configurar simulación",
     "run": "Simular",
-    "empty": "Compara qué habría pasado aportando cada mes con dos repartos distintos, usando los precios guardados.",
+    "empty": "Compara qué habría pasado aportando periódicamente con dos repartos distintos, usando los precios guardados.",
     "strategy": "Reparto {{name}}",
-    "monthlyAmount": "Aportación mensual (€)",
     "from": "Desde",
     "to": "Hasta",
     "toHint": "Vacío: hasta hoy",
@@ -183,9 +185,16 @@
     "invested": "Aportado",
     "fees": "Comisiones",
     "period": "Periodo",
-    "note": "Empieza en el primer precio guardado desde la fecha elegida. Rentabilidad sobre lo pagado, comisiones incluidas. Resultados pasados no garantizan resultados futuros.",
+    "note": "Empieza en el primer precio guardado desde la fecha elegida. Rentabilidad sobre lo pagado, comisiones incluidas. Resultados pasados no garantizan resultados futuros. Se aporta en la primera sesión de cada periodo.",
     "legend": "Línea continua: valor. Discontinua: total pagado.",
-    "differentPeriods": "Atención: A y B no cubren las mismas fechas o aportaciones, así que la comparación no es equivalente."
+    "differentPeriods": "Atención: A y B no cubren las mismas fechas o aportaciones, así que la comparación no es equivalente.",
+    "amount": "Importe por aportación (€)",
+    "frequency": "Frecuencia",
+    "DAILY": "Diaria",
+    "WEEKLY": "Semanal",
+    "MONTHLY": "Mensual",
+    "QUARTERLY": "Trimestral",
+    "ANNUAL": "Anual"
   },
   "plans": {
     "title": "Planes periódicos",
@@ -206,6 +215,25 @@
     "empty": "Sin planes. Las compras ya hechas se conservan al eliminar uno.",
     "errorAmount": "Entre 1 y 10.000.000, con 2 decimales",
     "errorEvery": "Un número entero entre 1 y 52",
+    "unconfirmed": "No se ha podido confirmar. Revisa la lista antes de repetir."
+  },
+  "alerts": {
+    "title": "Alertas de precio",
+    "hint": "Se comprueban con el cierre diario; el aviso aparece aquí y en la pestaña.",
+    "new": "Nueva alerta",
+    "create": "Crear",
+    "direction": "Avisar cuando",
+    "ABOVE": "sube a",
+    "BELOW": "baja a",
+    "target": "Precio objetivo (€)",
+    "errorTarget": "Entre 0,01 y 1.000.000, con 6 decimales como máximo",
+    "pending": "Pendiente",
+    "triggered": "Saltó el {{date}} con un cierre de {{price}}",
+    "newMark": "Nueva",
+    "delete": "Borrar",
+    "keep": "Conservar",
+    "confirm": "Sí, borrar",
+    "empty": "No tienes alertas.",
     "unconfirmed": "No se ha podido confirmar. Revisa la lista antes de repetir."
   }
 }

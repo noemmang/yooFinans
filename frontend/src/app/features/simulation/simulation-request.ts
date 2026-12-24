@@ -1,8 +1,9 @@
-import { SimulationRequest } from '../../core/api/api.models';
+import { ContributionFrequency, SimulationRequest } from '../../core/api/api.models';
 
 // Datos del formulario: lo común a los dos repartos y el porcentaje de cada instrumento en A y en B
 export interface SimulationSetup {
-  monthlyAmount: number;
+  amount: number;
+  frequency: ContributionFrequency;
   from: string;
   to: string;
   feeFixed: number;
@@ -25,7 +26,7 @@ export function validWeights(setup: SimulationSetup): boolean {
 
 // Una petición por reparto relleno, sin los instrumentos a 0
 export function toRequests(setup: SimulationSetup): SimulationRequest[] {
-  const { monthlyAmount, from, to, feeFixed, feePercent, weights } = setup;
+  const { amount, frequency, from, to, feeFixed, feePercent, weights } = setup;
   return (['a', 'b'] as const)
     .map((side) =>
       weights
@@ -34,7 +35,8 @@ export function toRequests(setup: SimulationSetup): SimulationRequest[] {
     )
     .filter((allocations) => allocations.length > 0)
     .map((allocations) => ({
-      monthlyAmount,
+      amount,
+      frequency,
       from,
       ...(to ? { to } : {}),
       feeFixed,

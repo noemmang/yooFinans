@@ -4,7 +4,8 @@ import { SimulationSetup, toRequests, validWeights } from './simulation-request'
 // Cubre la validación del reparto y las peticiones que salen del formulario
 describe('simulation request', () => {
   const setup = (weights: [number | null, number | null][]): SimulationSetup => ({
-    monthlyAmount: 100,
+    amount: 100,
+    frequency: 'QUARTERLY',
     from: '2026-08-01',
     to: '',
     feeFixed: 1,
@@ -41,6 +42,7 @@ describe('simulation request', () => {
     expect(a.allocations).toEqual([{ instrumentId: 1, percent: 100 }]);
     expect(b.allocations).toHaveLength(2);
     expect('to' in a).toBe(false);
+    expect([a.frequency, b.frequency]).toEqual(['QUARTERLY', 'QUARTERLY']);
   });
 
   it('builds only one request when the second allocation is empty', () => {

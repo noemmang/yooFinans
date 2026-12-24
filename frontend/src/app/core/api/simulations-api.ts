@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { SimulationRequest, SimulationResult } from './api.models';
 
-// Cliente HTTP de la simulación histórica de aportaciones mensuales
+// Cliente HTTP de la simulación histórica de aportaciones periódicas
 @Injectable({ providedIn: 'root' })
 export class SimulationsApi {
   private readonly http = inject(HttpClient);

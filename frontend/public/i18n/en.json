@@ -9,7 +9,8 @@
     "logout": "Log out",
     "profile": "Profile",
     "language": "Change language",
-    "simulation": "Simulation"
+    "simulation": "Simulation",
+    "alerts": "Alerts"
   },
   "auth": {
     "loginTitle": "Log in",
@@ -95,7 +96,9 @@
     "COMMISSION_EXCEEDS_PROCEEDS": "The fee is higher than the sale amount",
     "AMOUNT_TOO_SMALL": "The amount is too small",
     "PLAN_NOT_FOUND": "The plan no longer exists",
-    "START_DATE_WITHOUT_PRICES": "No stored prices from that date. Choose a later one."
+    "START_DATE_WITHOUT_PRICES": "No stored prices from that date. Choose a later one.",
+    "ALERT_NOT_FOUND": "The alert no longer exists",
+    "ALERT_LIMIT_REACHED": "You reached the limit of 20 alerts. Delete one."
   },
   "trade": {
     "title": "Trade",
@@ -165,9 +168,8 @@
     "title": "Simulation",
     "configure": "Set up simulation",
     "run": "Run simulation",
-    "empty": "Compare what would have happened investing every month with two different allocations, using stored prices.",
+    "empty": "Compare what would have happened contributing regularly with two different mixes, using stored prices.",
     "strategy": "Allocation {{name}}",
-    "monthlyAmount": "Monthly contribution (€)",
     "from": "From",
     "to": "To",
     "toHint": "Empty: until today",
@@ -183,9 +185,16 @@
     "invested": "Contributed",
     "fees": "Fees",
     "period": "Period",
-    "note": "Starts at the first stored price from the chosen date. Return is measured on the total paid, fees included. Past results do not guarantee future results.",
+    "note": "Starts at the first stored price from the chosen date. Return is measured on the total paid, fees included. Past results do not guarantee future results. Each contribution is made on the first session of its period.",
     "legend": "Solid line: value. Dashed: total paid.",
-    "differentPeriods": "Note: A and B do not cover the same dates or contributions, so the comparison is not like for like."
+    "differentPeriods": "Note: A and B do not cover the same dates or contributions, so the comparison is not like for like.",
+    "amount": "Amount per contribution (€)",
+    "frequency": "Frequency",
+    "DAILY": "Daily",
+    "WEEKLY": "Weekly",
+    "MONTHLY": "Monthly",
+    "QUARTERLY": "Quarterly",
+    "ANNUAL": "Yearly"
   },
   "plans": {
     "title": "Recurring plans",
@@ -207,5 +216,24 @@
     "errorAmount": "Between 1 and 10,000,000, with 2 decimals",
     "errorEvery": "A whole number from 1 to 52",
     "unconfirmed": "Could not confirm. Check the list before retrying."
+  },
+  "alerts": {
+    "title": "Price alerts",
+    "hint": "Checked against the daily close; the notice shows up here and on the tab.",
+    "new": "New alert",
+    "create": "Create",
+    "direction": "Notify me when it",
+    "ABOVE": "rises to",
+    "BELOW": "falls to",
+    "target": "Target price (€)",
+    "errorTarget": "Between 0.01 and 1,000,000, up to 6 decimals",
+    "pending": "Pending",
+    "triggered": "Triggered on {{date}} with a close of {{price}}",
+    "newMark": "New",
+    "delete": "Delete",
+    "keep": "Keep",
+    "confirm": "Yes, delete",
+    "empty": "You have no alerts.",
+    "unconfirmed": "It could not be confirmed. Check the list before trying again."
   }
 }

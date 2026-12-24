@@ -4,8 +4,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Instrument } from '../../core/api/api.models';
+import { ContributionFrequency, Instrument } from '../../core/api/api.models';
 import { maxDecimals } from '../portfolio-detail/decimals';
 import { SimulationSetup, validWeights } from './simulation-request';
 
@@ -22,6 +23,7 @@ export interface SimulationFormData {
     MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
+    MatSelectModule,
     ReactiveFormsModule,
     TranslocoDirective,
   ],
@@ -32,10 +34,14 @@ export class SimulationForm {
   protected readonly data = inject<SimulationFormData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(MatDialogRef);
   protected readonly badWeights = signal(false);
+  protected readonly frequencies: ContributionFrequency[] = ['DAILY', 'WEEKLY', 'MONTHLY', 'QUARTERLY', 'ANNUAL'];
 
   // Mismos límites que la API
   protected readonly form = new FormGroup({
-    monthlyAmount: this.number(this.data.previous?.monthlyAmount ?? 200, 1, 1_000_000, 2),
+    amount: this.number(this.data.previous?.amount ?? 200, 1, 1_000_000, 2),
+    frequency: new FormControl<ContributionFrequency>(this.data.previous?.frequency ?? 'MONTHLY', {
+      nonNullable: true,
+    }),
     from: new FormControl(this.data.previous?.from ?? `${new Date().getFullYear()}-01-01`, {
       nonNullable: true,
       validators: Validators.required,

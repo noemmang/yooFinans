@@ -1,0 +1,41 @@
+<ng-container *transloco="let t">
+  <h2 mat-dialog-title>{{ t('alerts.new') }}</h2>
+  <mat-dialog-content>
+    <form id="alertForm" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <mat-form-field class="wide">
+        <mat-label>{{ t('trade.instrument') }}</mat-label>
+        <mat-select formControlName="instrumentId">
+          @for (instrument of instruments(); track instrument.id) {
+            <mat-option [value]="instrument.id">{{ instrument.ticker }} - {{ instrument.name }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ t('validation.required') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t('alerts.direction') }}</mat-label>
+        <mat-select formControlName="direction">
+          <mat-option value="BELOW">{{ t('alerts.BELOW') }}</mat-option>
+          <mat-option value="ABOVE">{{ t('alerts.ABOVE') }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t('alerts.target') }}</mat-label>
+        <input matInput type="number" step="0.01" inputmode="decimal" formControlName="targetPrice" />
+        <mat-error>{{ t('alerts.errorTarget') }}</mat-error>
+      </mat-form-field>
+
+      @if (errorCode(); as code) {
+        <p class="error" role="alert">{{ t(code === 'UNKNOWN' ? 'alerts.unconfirmed' : 'errors.' + code) }}</p>
+      }
+      @if (saving()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+    </form>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    @if (dialogRef) {
+      <button mat-button type="button" mat-dialog-close [disabled]="saving()">{{ t('dialog.close') }}</button>
+    }
+    <button mat-flat-button type="submit" form="alertForm" [disabled]="saving()">{{ t('alerts.create') }}</button>
+  </mat-dialog-actions>
+</ng-container>

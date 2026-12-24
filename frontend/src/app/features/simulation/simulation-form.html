@@ -2,16 +2,24 @@
   <h2 mat-dialog-title>{{ t('simulation.configure') }}</h2>
   <mat-dialog-content>
     <form id="simulationForm" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <mat-form-field class="wide">
-        <mat-label>{{ t('simulation.monthlyAmount') }}</mat-label>
+      <mat-form-field>
+        <mat-label>{{ t('simulation.amount') }}</mat-label>
         <input
           matInput
           type="number"
           step="0.01"
           inputmode="decimal"
-          formControlName="monthlyAmount"
+          formControlName="amount"
         />
         <mat-error>{{ t('simulation.errorValue') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t('simulation.frequency') }}</mat-label>
+        <mat-select formControlName="frequency">
+          @for (frequency of frequencies; track frequency) {
+            <mat-option [value]="frequency">{{ t('simulation.' + frequency) }}</mat-option>
+          }
+        </mat-select>
       </mat-form-field>
       <mat-form-field>
         <mat-label>{{ t('simulation.from') }}</mat-label>

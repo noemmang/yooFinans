@@ -1,0 +1,55 @@
+h1 {
+  margin: 0 0 8px;
+  font: var(--mat-sys-headline-small);
+}
+
+// Deja sitio para que el botón flotante no tape la última fila
+mat-card {
+  margin: 16px 0 88px;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// En móvil los botones bajan si no caben junto al texto
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.label {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-medium);
+}
+
+.triggered {
+  color: var(--mat-sys-primary);
+  font: var(--mat-sys-label-large);
+}
+
+.new {
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+}
+
+// Botón flotante junto al contenido, por encima de la zona segura del móvil
+.add {
+  position: fixed;
+  right: max(32px, calc((100vw - 1100px) / 2 + 24px));
+  bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  font-size: 2rem;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}

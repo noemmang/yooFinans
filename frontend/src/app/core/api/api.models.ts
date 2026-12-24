@@ -174,14 +174,32 @@ export interface PortfolioEvolution {
   skippedDates: string[];
 }
 
+// Cada cuánto se aporta en una simulación
+export type ContributionFrequency = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'ANNUAL';
+
 export interface SimulationRequest {
-  monthlyAmount: number;
+  amount: number;
+  frequency: ContributionFrequency;
   from: string;
   to?: string;
   feeFixed: number;
   feePercent: number;
   allocations: { instrumentId: number; percent: number }[];
 }
+
+// Alerta de precio; triggeredDate y triggeredPrice son null mientras siga pendiente
+export interface PriceAlert {
+  id: number;
+  instrumentId: number;
+  direction: 'ABOVE' | 'BELOW';
+  targetPrice: number;
+  triggeredDate: string | null;
+  triggeredPrice: number | null;
+  seen: boolean;
+}
+
+// Cuerpo de POST /api/alerts
+export type CreateAlertRequest = Pick<PriceAlert, 'instrumentId' | 'direction' | 'targetPrice'>;
 
 export interface SimulationResult {
   startDate: string;
