@@ -41,8 +41,27 @@ dd {
   color: var(--app-loss);
 }
 
+// En móvil la ficha va debajo del precio; con sitio, en la esquina superior derecha
 .facts {
-  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, auto));
+  justify-content: start;
+  gap: 12px 24px;
+}
+
+@media (min-width: 768px) {
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 32px;
+  }
+
+  .facts {
+    grid-template-columns: repeat(3, auto);
+    margin-top: 8px;
+    text-align: right;
+  }
 }
 
 // Gráfico más bajo en móvil
