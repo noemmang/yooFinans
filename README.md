@@ -155,6 +155,7 @@ API REST con errores devueltos como código (`{"code": "..."}`) que el frontend 
 | `GET /api/users/me` 🔒 | Perfil del usuario autenticado |
 | `PUT /api/users/me/profile` 🔒 | Nombre de usuario y foto de perfil |
 | `POST /api/portfolios` 🔒 | Crea una cartera con su importe de partida (de referencia) |
+| `GET/POST /api/portfolios/{id}/plans`, `DELETE .../{planId}` 🔒 | Planes periódicos de compra |
 | `GET /api/portfolios` 🔒 | Carteras del usuario |
 | `GET /api/portfolios/{id}` 🔒 | Una cartera propia (404 si no existe o es de otro usuario) |
 | `PUT /api/portfolios/{id}/fees` 🔒 | Comisiones de la cartera: fijo y porcentaje de compra y de venta |
