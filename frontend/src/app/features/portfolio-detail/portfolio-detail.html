@@ -18,6 +18,13 @@
 
     <app-portfolio-dashboard [summary]="summary.value()" [evolution]="evolution.value()" />
 
+    <app-investment-plans
+      [portfolioId]="id"
+      [currency]="portfolio.value().currency"
+      [instruments]="instruments.value()"
+      (changed)="reload()"
+    />
+
     <app-transaction-history [portfolioId]="id" [instruments]="instruments.value()" [version]="version()" />
   }
 

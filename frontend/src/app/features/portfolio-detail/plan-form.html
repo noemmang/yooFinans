@@ -1,0 +1,52 @@
+<ng-container *transloco="let t">
+  <h2 mat-dialog-title>{{ t('plans.new') }}</h2>
+  <mat-dialog-content>
+    <form id="planForm" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <mat-form-field class="wide">
+        <mat-label>{{ t('trade.instrument') }}</mat-label>
+        <mat-select formControlName="instrumentId">
+          @for (instrument of instruments(); track instrument.id) {
+            <mat-option [value]="instrument.id">{{ instrument.ticker }} - {{ instrument.name }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ t('validation.required') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t('trade.amount') }}</mat-label>
+        <input matInput type="number" step="0.01" inputmode="decimal" formControlName="amount" />
+        <mat-error>{{ t('plans.errorAmount') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t('plans.every') }}</mat-label>
+        <input matInput type="number" step="1" inputmode="numeric" formControlName="every" />
+        <mat-error>{{ t('plans.errorEvery') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t('plans.unit') }}</mat-label>
+        <mat-select formControlName="frequency">
+          <mat-option value="WEEKS">{{ t('plans.WEEKS') }}</mat-option>
+          <mat-option value="MONTHS">{{ t('plans.MONTHS') }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t('plans.start') }}</mat-label>
+        <input matInput type="date" formControlName="startDate" />
+        <mat-hint>{{ t('plans.startHint') }}</mat-hint>
+        <mat-error>{{ t('validation.required') }}</mat-error>
+      </mat-form-field>
+
+      @if (errorCode(); as code) {
+        <p class="error" role="alert">{{ t(code === 'UNKNOWN' ? 'plans.unconfirmed' : 'errors.' + code) }}</p>
+      }
+      @if (saving()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+    </form>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    @if (dialogRef) {
+      <button mat-button type="button" mat-dialog-close [disabled]="saving()">{{ t('dialog.close') }}</button>
+    }
+    <button mat-flat-button type="submit" form="planForm" [disabled]="saving()">{{ t('plans.create') }}</button>
+  </mat-dialog-actions>
+</ng-container>

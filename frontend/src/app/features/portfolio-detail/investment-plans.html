@@ -1,0 +1,45 @@
+<ng-container *transloco="let t">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>{{ t('plans.title') }}</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      @if (errorCode(); as code) {
+        <p class="error" role="alert">{{ t('errors.' + code) }}</p>
+      }
+      @if (plans.hasValue()) {
+        <ul>
+          @for (plan of plans.value(); track plan.id) {
+            <li>
+              <div>
+                <strong>{{ tickers().get(plan.instrumentId) }}</strong>
+                {{ plan.amount | currency: currency() : 'symbol' : '1.2-2' : language.current() }},
+                {{ t('plans.each' + plan.frequency, { count: plan.every }) }}
+                <div class="label">
+                  {{ t('plans.next', { date: (plan.nextDate | date: 'mediumDate' : undefined : language.current()) }) }}
+                </div>
+              </div>
+              @if (confirming() === plan.id) {
+                <span>
+                  <button mat-button type="button" (click)="confirming.set(null)">{{ t('plans.keep') }}</button>
+                  <button mat-flat-button type="button" (click)="delete(plan.id)">{{ t('plans.confirm') }}</button>
+                </span>
+              } @else {
+                <button mat-button type="button" (click)="confirming.set(plan.id)">{{ t('plans.delete') }}</button>
+              }
+            </li>
+          } @empty {
+            <li>{{ t('plans.empty') }}</li>
+          }
+        </ul>
+      }
+    </mat-card-content>
+    <mat-card-actions>
+      <button mat-button type="button" (click)="open(planDialog)">{{ t('plans.new') }}</button>
+    </mat-card-actions>
+  </mat-card>
+
+  <ng-template #planDialog>
+    <app-plan-form [portfolioId]="portfolioId()" [instruments]="instruments()" (created)="onCreated()" />
+  </ng-template>
+</ng-container>

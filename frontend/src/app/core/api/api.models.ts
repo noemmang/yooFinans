@@ -103,6 +103,20 @@ export interface TransactionQuery {
   instrumentId?: number;
 }
 
+// Plan periódico de compra; nextDate es la fecha prevista de la siguiente
+export interface InvestmentPlan {
+  id: number;
+  instrumentId: number;
+  amount: number;
+  frequency: 'WEEKS' | 'MONTHS';
+  every: number;
+  startDate: string;
+  nextDate: string;
+}
+
+// Cuerpo de POST .../plans
+export type CreatePlanRequest = Omit<InvestmentPlan, 'id' | 'nextDate'>;
+
 // Posición de una cartera en un instrumento
 export interface Holding {
   instrumentId: number;
