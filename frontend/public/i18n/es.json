@@ -332,5 +332,28 @@
   },
   "confirm": {
     "cancel": "Cancelar"
+  },
+  "tax": {
+    "title": "Fiscalidad",
+    "year": "Ejercicio",
+    "estimated": "Impuesto estimado",
+    "base": "Base a tributar",
+    "gains": "Ganancias",
+    "losses": "Pérdidas",
+    "applied": "Pérdidas anteriores compensadas",
+    "pending": "Pérdidas para años siguientes",
+    "deferred": "Pérdidas aplazadas por recompra: {{amount}}. Se recuperan al vender esas participaciones.",
+    "open": "Ejercicio en curso: la cifra puede cambiar.",
+    "provisionalRules": "La escala de este año no está confirmada; se usa la última conocida.",
+    "sales": "Ventas ({{count}})",
+    "proceeds": "Obtenido",
+    "cost": "Coste",
+    "result": "Resultado",
+    "saleDeferred": "Pérdida aplazada",
+    "recovered": "Pérdida recuperada",
+    "computable": "Computable",
+    "provisionalSale": "Una recompra todavía puede aplazar esta pérdida.",
+    "empty": "Todavía no hay ventas. El impuesto solo se calcula al vender.",
+    "disclaimer": "Estimación orientativa: trata esta cartera como tu único ahorro. No sustituye a la declaración ni a un asesor."
   }
 }

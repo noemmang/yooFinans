@@ -266,3 +266,39 @@ export interface NotificationPage {
   page: number;
   totalPages: number;
 }
+
+// Venta dentro de la estimación fiscal
+export interface TaxSale {
+  date: string;
+  instrumentId: number;
+  name: string;
+  shares: number;
+  proceeds: number;
+  cost: number;
+  result: number;
+  deferredLoss: number;
+  recoveredLoss: number;
+  computableResult: number;
+  provisional: boolean;
+}
+
+export interface TaxYear {
+  year: number;
+  closed: boolean;
+  provisionalRules: boolean;
+  gains: number;
+  losses: number;
+  netResult: number;
+  appliedPriorLosses: number;
+  taxableBase: number;
+  estimatedTax: number;
+  pendingLosses: number;
+  sales: TaxSale[];
+}
+
+// Respuesta de GET /api/portfolios/{id}/tax, del ejercicio más reciente al más antiguo
+export interface TaxReport {
+  currency: string;
+  pendingDeferredLoss: number;
+  years: TaxYear[];
+}

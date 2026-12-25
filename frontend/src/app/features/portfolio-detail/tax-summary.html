@@ -1,0 +1,129 @@
+<ng-container *transloco="let t">
+  <h2 mat-dialog-title>{{ t('tax.title') }}</h2>
+  <mat-dialog-content>
+    @if (report.isLoading()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    @if (errorCode(); as code) {
+      <p class="error" role="alert">{{ t('errors.' + code) }}</p>
+    } @else if (report.hasValue()) {
+      @let currency = report.value().currency;
+      @let lang = language.current();
+      @if (year(); as current) {
+        @if (report.value().years.length > 1) {
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ t('tax.year') }}</mat-label>
+            <mat-select [value]="current.year" (selectionChange)="selected.set($event.value)">
+              @for (option of report.value().years; track option.year) {
+                <mat-option [value]="option.year">{{ option.year }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+
+        <p class="total">
+          <span>{{ t('tax.estimated') }} {{ current.year }}</span>
+          <strong>{{ current.estimatedTax | currency: currency : 'symbol' : '1.2-2' : lang }}</strong>
+        </p>
+        @if (!current.closed) {
+          <p class="note">{{ t('tax.open') }}</p>
+        }
+        @if (current.provisionalRules) {
+          <p class="note">{{ t('tax.provisionalRules') }}</p>
+        }
+
+        <dl>
+          <div>
+            <dt>{{ t('tax.gains') }}</dt>
+            <dd>{{ current.gains | currency: currency : 'symbol' : '1.2-2' : lang }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('tax.losses') }}</dt>
+            <dd>{{ current.losses | currency: currency : 'symbol' : '1.2-2' : lang }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('tax.applied') }}</dt>
+            <dd>{{ current.appliedPriorLosses | currency: currency : 'symbol' : '1.2-2' : lang }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('tax.base') }}</dt>
+            <dd>{{ current.taxableBase | currency: currency : 'symbol' : '1.2-2' : lang }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('tax.pending') }}</dt>
+            <dd>{{ current.pendingLosses | currency: currency : 'symbol' : '1.2-2' : lang }}</dd>
+          </div>
+        </dl>
+
+        @if (report.value().pendingDeferredLoss > 0) {
+          <p class="note">
+            {{ t('tax.deferred', { amount: report.value().pendingDeferredLoss | currency: currency : 'symbol' : '1.2-2' : lang }) }}
+          </p>
+        }
+
+        <details>
+          <summary>{{ t('tax.sales', { count: current.sales.length }) }}</summary>
+          <ul>
+            @for (sale of current.sales; track $index) {
+              <li>
+                <div class="row">
+                  <strong>{{ sale.name }}</strong>
+                  <span>{{ sale.date | date: 'mediumDate' : undefined : lang }}</span>
+                </div>
+                <dl>
+                  <div>
+                    <dt>{{ t('detail.quantity') }}</dt>
+                    <dd>{{ sale.shares | number: '1.0-6' : lang }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ t('tax.proceeds') }}</dt>
+                    <dd>{{ sale.proceeds | currency: currency : 'symbol' : '1.2-2' : lang }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ t('tax.cost') }}</dt>
+                    <dd>{{ sale.cost | currency: currency : 'symbol' : '1.2-2' : lang }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ t('tax.result') }}</dt>
+                    <dd [class.gain]="sale.result > 0" [class.loss]="sale.result < 0">
+                      {{ sale.result > 0 ? '+' : '' }}{{ sale.result | currency: currency : 'symbol' : '1.2-2' : lang }}
+                    </dd>
+                  </div>
+                  @if (sale.deferredLoss > 0) {
+                    <div>
+                      <dt>{{ t('tax.saleDeferred') }}</dt>
+                      <dd>{{ sale.deferredLoss | currency: currency : 'symbol' : '1.2-2' : lang }}</dd>
+                    </div>
+                  }
+                  @if (sale.recoveredLoss > 0) {
+                    <div>
+                      <dt>{{ t('tax.recovered') }}</dt>
+                      <dd>{{ sale.recoveredLoss | currency: currency : 'symbol' : '1.2-2' : lang }}</dd>
+                    </div>
+                  }
+                  @if (sale.deferredLoss > 0 || sale.recoveredLoss > 0) {
+                    <div>
+                      <dt>{{ t('tax.computable') }}</dt>
+                      <dd>{{ sale.computableResult | currency: currency : 'symbol' : '1.2-2' : lang }}</dd>
+                    </div>
+                  }
+                </dl>
+                @if (sale.provisional) {
+                  <p class="note">{{ t('tax.provisionalSale') }}</p>
+                }
+              </li>
+            }
+          </ul>
+        </details>
+      } @else {
+        <p>{{ t('tax.empty') }}</p>
+      }
+      <p class="note">{{ t('tax.disclaimer') }}</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    @if (dialogRef) {
+      <button mat-button type="button" mat-dialog-close>{{ t('dialog.close') }}</button>
+    }
+  </mat-dialog-actions>
+</ng-container>

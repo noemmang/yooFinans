@@ -332,5 +332,28 @@
   },
   "confirm": {
     "cancel": "Cancel"
+  },
+  "tax": {
+    "title": "Taxes",
+    "year": "Tax year",
+    "estimated": "Estimated tax",
+    "base": "Taxable base",
+    "gains": "Gains",
+    "losses": "Losses",
+    "applied": "Earlier losses offset",
+    "pending": "Losses carried forward",
+    "deferred": "Losses deferred by repurchase: {{amount}}. They are recovered when you sell those shares.",
+    "open": "Year in progress: the figure may change.",
+    "provisionalRules": "This year’s rates are not confirmed; the latest known ones are used.",
+    "sales": "Sales ({{count}})",
+    "proceeds": "Proceeds",
+    "cost": "Cost",
+    "result": "Result",
+    "saleDeferred": "Deferred loss",
+    "recovered": "Recovered loss",
+    "computable": "Counts for tax",
+    "provisionalSale": "A repurchase can still defer this loss.",
+    "empty": "No sales yet. Tax is only calculated when you sell.",
+    "disclaimer": "Indicative estimate for Spain: it treats this portfolio as your only savings. It does not replace your tax return or an adviser."
   }
 }

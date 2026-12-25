@@ -1,0 +1,66 @@
+mat-form-field {
+  margin-top: 8px;
+}
+
+// La cuota es la cifra principal de la ventana
+.total {
+  display: flex;
+  flex-direction: column;
+  margin: 16px 0 8px;
+
+  strong {
+    font: var(--mat-sys-headline-medium);
+  }
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+dt,
+.note {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-medium);
+}
+
+dd {
+  margin: 0;
+}
+
+summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 8px 0;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.gain {
+  color: var(--app-gain);
+}
+
+.loss {
+  color: var(--app-loss);
+}
+
+.error {
+  color: var(--mat-sys-error);
+}

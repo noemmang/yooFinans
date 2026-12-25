@@ -1,10 +1,19 @@
-// Botones de la cartera, a la derecha del valor actual; en móvil bajan si no caben
+// Botones de la cartera: en móvil en dos columnas y desde 600 px en fila a la derecha del valor
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: 8px;
-  margin-left: auto;
+  width: 100%;
+}
+
+@media (min-width: 600px) {
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    width: auto;
+    margin-left: auto;
+  }
 }
 
 .error {
