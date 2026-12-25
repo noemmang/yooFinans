@@ -11,11 +11,12 @@ import { AppNotification } from '../../core/api/api.models';
 import { NotificationsApi } from '../../core/api/notifications-api';
 import { LanguageService } from '../../core/i18n/language.service';
 import { confirmDelete } from '../confirm-dialog/confirm-dialog';
+import { Icon } from '../icon/icon';
 
 // Campana de la barra superior: insignia con los avisos sin leer y panel lateral con la lista
 @Component({
   selector: 'app-notification-bell',
-  imports: [MatBadgeModule, MatButtonModule, MatProgressBarModule, TranslocoDirective],
+  imports: [Icon, MatBadgeModule, MatButtonModule, MatProgressBarModule, TranslocoDirective],
   templateUrl: './notification-bell.html',
   styleUrl: './notification-bell.scss',
   host: {

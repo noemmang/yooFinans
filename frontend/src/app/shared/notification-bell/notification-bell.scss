@@ -106,10 +106,18 @@ li.unread {
   text-align: left;
 }
 
+// Círculo de 40px centrado en el alto del aviso
 .remove {
-  align-self: stretch;
-  min-width: 44px;
-  font-size: 1.25rem;
+  display: inline-flex;
+  flex: none;
+  align-self: center;
+  align-items: center;
+  justify-content: center;
+  width: var(--app-control);
+  height: var(--app-control);
+  margin-right: var(--app-inset);
+  padding: 0;
+  border-radius: 50%;
 }
 
 @media (hover: hover) {

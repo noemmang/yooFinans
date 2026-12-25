@@ -55,7 +55,7 @@
               <span class="age">{{ age(n.createdAt) }}</span>
             </button>
             <button type="button" class="remove" [attr.aria-label]="t('notifications.remove')" (click)="remove(n)">
-              ×
+              <app-icon />
             </button>
           </li>
         } @empty {
