@@ -32,7 +32,7 @@
                   <div class="label">{{ t('alerts.pending') }}</div>
                 }
               </div>
-              <button mat-icon-button type="button" [attr.aria-label]="t('alerts.delete')" (click)="delete(alert)">✕</button>
+              <button mat-icon-button type="button" [attr.aria-label]="t('alerts.delete')" (click)="delete(alert)"><app-icon /></button>
             </li>
           } @empty {
             <li>{{ t('alerts.empty') }}</li>
@@ -45,7 +45,7 @@
   <p class="label hint">{{ t('alerts.hint') }}</p>
 
   @if (instruments.hasValue()) {
-    <button mat-fab type="button" class="add" [attr.aria-label]="t('alerts.new')" (click)="open(alertDialog)">+</button>
+    <button mat-fab type="button" class="add" [attr.aria-label]="t('alerts.new')" (click)="open(alertDialog)"><app-icon name="plus" /></button>
   }
 
   <ng-template #alertDialog>

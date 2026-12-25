@@ -42,7 +42,6 @@ li > div {
   position: fixed;
   right: max(32px, calc((100vw - 1100px) / 2 + 24px));
   bottom: max(40px, calc(var(--app-bottom-nav) + 16px));
-  font-size: 2rem;
 }
 
 .error {

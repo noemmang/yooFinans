@@ -14,11 +14,12 @@ import { NotificationsApi } from '../../core/api/notifications-api';
 import { LanguageService } from '../../core/i18n/language.service';
 import { confirmDelete } from '../../shared/confirm-dialog/confirm-dialog';
 import { AlertForm } from './alert-form';
+import { Icon } from '../../shared/icon/icon';
 
 // Pantalla de alertas: las que han saltado y las pendientes, alta en ventana emergente y borrado con confirmación
 @Component({
   selector: 'app-alerts-page',
-  imports: [
+  imports: [Icon, 
     AlertForm,
     CurrencyPipe,
     DatePipe,
