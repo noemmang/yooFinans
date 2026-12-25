@@ -208,9 +208,9 @@ Se aceptan arranques en frío del backend a cambio de mantener el gasto muy bajo
 | 2 | Usuarios y carteras | ✅ Hecha: registro, login con JWT y refresh token, perfil, carteras y su frontend |
 | 3 | Compras y ventas | ✅ Hecha: compras, ventas, comisiones, posiciones, historial y su frontend |
 | 4 | Dashboard y análisis | ✅ Hecha: patrimonio, rentabilidad, ganancias, comisiones, evolución y distribución |
-| 5 | Planes periódicos y simulaciones | ⬜ Pendiente |
-| 6 | Alertas | ⬜ Pendiente |
-| 7 | Fiscalidad | ⬜ Pendiente |
+| 5 | Planes periódicos y simulaciones | ✅ Hecha: planes ejecutados por el Job, simulación histórica, comparación de repartos y simulaciones guardadas |
+| 6 | Alertas | ✅ Hecha: alertas de precio y notificaciones dentro de la app |
+| 7 | Fiscalidad | ✅ Hecha: estimación por cartera y ejercicio, regla de recompra y compensación de pérdidas |
 | 8 | Fondos indexados tradicionales | ⬜ Pendiente |
 | 9 | Objetivos y ampliaciones | ⬜ Pendiente |
 
