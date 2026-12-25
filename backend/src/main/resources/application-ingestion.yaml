@@ -9,3 +9,7 @@ yoofinans:
       base-url: https://www.alphavantage.co
       # Sin valor por defecto a propósito: si falta la clave, el Job no arranca
       api-key: ${ALPHAVANTAGE_API_KEY}
+    eodhd:
+      base-url: https://eodhd.com
+      # Sin valor por defecto a propósito: si falta la clave, el Job no arranca
+      api-key: ${EODHD_API_KEY}

@@ -29,13 +29,13 @@ public class PriceIngestionService {
     private static final BigDecimal SUSPECT_DAILY_CHANGE = new BigDecimal("0.20");
 
     private final InstrumentRepository instrumentRepository;
-    private final PriceProvider priceProvider;
+    private final List<PriceProvider> priceProviders;
     private final MarketPriceRepository marketPriceRepository;
 
-    public PriceIngestionService(InstrumentRepository instrumentRepository, PriceProvider priceProvider,
+    public PriceIngestionService(InstrumentRepository instrumentRepository, List<PriceProvider> priceProviders,
                                  MarketPriceRepository marketPriceRepository) {
         this.instrumentRepository = instrumentRepository;
-        this.priceProvider = priceProvider;
+        this.priceProviders = priceProviders;
         this.marketPriceRepository = marketPriceRepository;
     }
 
@@ -55,6 +55,7 @@ public class PriceIngestionService {
 
     // Descarga la serie de un instrumento: guarda las fechas nuevas y, si la fuente ha cambiado un cierre ya guardado, lo guarda como vigente conservando el anterior
     private void ingest(Instrument instrument) {
+        PriceProvider priceProvider = providerFor(instrument.getExchangeMic());
         List<DailyClose> closes = priceProvider.fetchDailyCloses(instrument.getTicker(), instrument.getExchangeMic())
                 .stream().sorted(Comparator.comparing(DailyClose::date)).toList();
         Map<LocalDate, BigDecimal> stored = marketPriceRepository.findClosesByInstrumentId(instrument.getId());
@@ -83,6 +84,12 @@ public class PriceIngestionService {
         marketPriceRepository.saveCorrections(corrections);
         log.info("{}: {} precios recibidos, {} nuevos, {} corregidos", instrument.getTicker(), closes.size(),
                 newPrices.size(), corrections.size());
+    }
+
+    // Elige la primera fuente que cubre la bolsa del instrumento; sin ninguna, falla solo ese instrumento
+    private PriceProvider providerFor(String exchangeMic) {
+        return priceProviders.stream().filter(provider -> provider.supports(exchangeMic)).findFirst()
+                .orElseThrow(() -> new IllegalStateException("Sin fuente de precios para la bolsa " + exchangeMic));
     }
 
     // Marca SUSPECT si el cierre se aleja más del umbral respecto al día anterior de la serie

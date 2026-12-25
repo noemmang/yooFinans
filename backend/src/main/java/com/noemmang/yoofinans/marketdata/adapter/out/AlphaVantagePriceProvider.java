@@ -34,6 +34,11 @@ class AlphaVantagePriceProvider implements PriceProvider {
     }
 
     @Override
+    public boolean supports(String exchangeMic) {
+        return SUFFIX_BY_MIC.containsKey(exchangeMic);
+    }
+
+    @Override
     public String sourceName() {
         return "ALPHA_VANTAGE";
     }
