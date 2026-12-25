@@ -51,10 +51,12 @@
           <dt>ISIN</dt>
           <dd>{{ i.isin }}</dd>
         </div>
-        <div>
-          <dt>{{ t('market.exchange') }}</dt>
-          <dd>{{ i.exchangeMic }}</dd>
-        </div>
+        @if (i.instrumentType !== 'FUND') {
+          <div>
+            <dt>{{ t('market.exchange') }}</dt>
+            <dd>{{ i.exchangeMic }}</dd>
+          </div>
+        }
         <div>
           <dt>{{ t('market.issuer') }}</dt>
           <dd>{{ i.issuer }}</dd>
