@@ -246,13 +246,14 @@
     "save": "Guardar simulación",
     "saveSubmit": "Guardar",
     "name": "Nombre",
-    "today": "hoy",
     "delete": {
       "label": "Eliminar la simulación {{name}}",
       "title": "¿Eliminar «{{name}}»?",
       "message": "Se borrará la simulación guardada. No se puede deshacer.",
       "confirm": "Eliminar simulación"
-    }
+    },
+    "cardValue": "Valor aportando {{amount}} ({{frequency}})",
+    "cardB": "Reparto B: {{value}} ({{percent}} %)"
   },
   "plans": {
     "title": "Planes periódicos",

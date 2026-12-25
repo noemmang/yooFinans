@@ -33,3 +33,9 @@ form > mat-progress-bar,
     margin-bottom: 8px;
   }
 }
+
+// Un botón junto a un campo se centra con su caja de 56px
+form > button {
+  justify-self: start;
+  margin-top: 8px;
+}

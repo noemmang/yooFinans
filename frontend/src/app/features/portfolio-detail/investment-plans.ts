@@ -11,11 +11,12 @@ import { PlansApi } from '../../core/api/plans-api';
 import { LanguageService } from '../../core/i18n/language.service';
 import { confirmDelete } from '../../shared/confirm-dialog/confirm-dialog';
 import { PlanForm } from './plan-form';
+import { Icon } from '../../shared/icon/icon';
 
 // Planes periódicos de una cartera: lista, alta en ventana emergente y borrado con ventana de confirmación
 @Component({
   selector: 'app-investment-plans',
-  imports: [CurrencyPipe, DatePipe, MatButtonModule, MatCardModule, MatDialogModule, PlanForm, TranslocoDirective],
+  imports: [Icon, CurrencyPipe, DatePipe, MatButtonModule, MatCardModule, MatDialogModule, PlanForm, TranslocoDirective],
   templateUrl: './investment-plans.html',
   styleUrl: './investment-plans.scss',
 })

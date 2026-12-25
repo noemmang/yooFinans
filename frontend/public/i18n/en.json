@@ -246,13 +246,14 @@
     "save": "Save simulation",
     "saveSubmit": "Save",
     "name": "Name",
-    "today": "today",
     "delete": {
       "label": "Delete simulation {{name}}",
       "title": "Delete “{{name}}”?",
       "message": "The saved simulation will be deleted. This cannot be undone.",
       "confirm": "Delete simulation"
-    }
+    },
+    "cardValue": "Value investing {{amount}} ({{frequency}})",
+    "cardB": "Mix B: {{value}} ({{percent}} %)"
   },
   "plans": {
     "title": "Recurring plans",

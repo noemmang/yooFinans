@@ -16,7 +16,7 @@
                   <strong>{{ byId().get(plan.instrumentId)?.name }}</strong>
                   <span>{{ byId().get(plan.instrumentId)?.ticker }}</span>
                 </div>
-                <button mat-icon-button type="button" [attr.aria-label]="t('plans.delete')" (click)="delete(plan)">✕</button>
+                <button mat-icon-button type="button" [attr.aria-label]="t('plans.delete')" (click)="delete(plan)"><app-icon /></button>
               </div>
               <dl>
                 <div>
