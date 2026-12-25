@@ -27,6 +27,9 @@ public interface PortfolioRepository {
     // Fija las comisiones de la cartera; debe llamarse con la fila bloqueada
     void updateFees(Long id, FeeSchedule fees);
 
+    // Borra la cartera y, en cascada, su historial, posiciones, planes y avisos; debe llamarse con la fila bloqueada
+    void delete(Long id);
+
     // Cuenta las carteras de un usuario
     long countByUserId(Long userId);
 

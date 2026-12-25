@@ -59,6 +59,12 @@ public class PortfolioService {
                 .orElseThrow(() -> new PortfolioNotFoundException(portfolioId));
     }
 
+    // Borra una cartera del usuario con todo lo suyo; bloquea antes la fila para no cruzarse con una operación en curso
+    public void delete(Long userId, Long portfolioId) {
+        getForUpdate(userId, portfolioId);
+        portfolioRepository.delete(portfolioId);
+    }
+
     // Cambia las comisiones de una cartera del usuario; solo afectan a las operaciones futuras
     public Portfolio updateFees(Long userId, Long portfolioId, FeeSchedule fees) {
         Portfolio portfolio = getForUpdate(userId, portfolioId);

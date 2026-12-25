@@ -68,6 +68,13 @@ class JpaPortfolioRepository implements PortfolioRepository {
     }
 
     @Override
+    @Transactional
+    public void delete(Long id) {
+        jpa.deleteById(id);
+        jpa.flush();
+    }
+
+    @Override
     public long countByUserId(Long userId) {
         return jpa.countByUserId(userId);
     }

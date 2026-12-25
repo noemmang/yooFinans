@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -44,6 +45,13 @@ public class PortfolioController {
     @GetMapping("/{id}")
     public PortfolioResponse get(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
         return PortfolioResponse.from(portfolioService.getFor(userId(jwt), id));
+    }
+
+    // DELETE /api/portfolios/{id}: borra la cartera y su historial con 204; 404 si no existe o es de otro
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        portfolioService.delete(userId(jwt), id);
     }
 
     // PUT /api/portfolios/{id}/fees: sustituye las comisiones de la cartera (solo cuentan para las operaciones nuevas); 404 si no es del usuario

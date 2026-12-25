@@ -132,6 +132,17 @@ class PortfolioApiIntegrationTest {
     }
 
     @Test
+    void deletesOnlyAnOwnPortfolio() throws Exception {
+        String owner = api.registerAndLogin();
+        String other = api.registerAndLogin();
+        String id = ApiTestClient.integerField(create(owner, "Mi cartera").body(), "id");
+
+        assertEquals(404, api.send("DELETE", "/api/portfolios/" + id, null, other).statusCode());
+        assertEquals(204, api.send("DELETE", "/api/portfolios/" + id, null, owner).statusCode());
+        assertEquals(404, api.send("GET", "/api/portfolios/" + id, null, owner).statusCode());
+    }
+
+    @Test
     void requiresAuthentication() throws Exception {
         HttpResponse<String> list = api.send("GET", "/api/portfolios", null, null);
         HttpResponse<String> create = create(null, "Mi cartera");

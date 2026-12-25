@@ -131,4 +131,22 @@ class PortfolioServiceTest {
         assertThrows(PortfolioNotFoundException.class, () -> service.updateFees(USER_ID, 5L, FeeSchedule.NONE));
         verify(portfolioRepository, never()).updateFees(any(), any());
     }
+
+    @Test
+    void deletesAnOwnPortfolio() {
+        Portfolio portfolio = new Portfolio(5L, USER_ID, "Mi cartera", "EUR", FeeSchedule.NONE, Instant.now());
+        when(portfolioRepository.findByIdAndUserIdForUpdate(5L, USER_ID)).thenReturn(Optional.of(portfolio));
+
+        service.delete(USER_ID, 5L);
+
+        verify(portfolioRepository).delete(5L);
+    }
+
+    @Test
+    void doesNotDeleteAForeignPortfolio() {
+        when(portfolioRepository.findByIdAndUserIdForUpdate(5L, USER_ID)).thenReturn(Optional.empty());
+
+        assertThrows(PortfolioNotFoundException.class, () -> service.delete(USER_ID, 5L));
+        verify(portfolioRepository, never()).delete(any());
+    }
 }
