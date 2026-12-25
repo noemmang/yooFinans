@@ -39,7 +39,17 @@ export const routes: Routes = [
   {
     path: 'simulation',
     canActivate: [authGuard],
-    loadComponent: () => import('./features/simulation/simulation-page').then((m) => m.SimulationPage),
+    loadComponent: () => import('./features/simulation/simulation-list').then((m) => m.SimulationList),
+  },
+  {
+    path: 'simulation/new',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/simulation/simulation-detail').then((m) => m.SimulationDetail),
+  },
+  {
+    path: 'simulation/:id',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/simulation/simulation-detail').then((m) => m.SimulationDetail),
   },
   {
     path: 'alerts',

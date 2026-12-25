@@ -6,58 +6,18 @@
   gap: 16px;
 }
 
-.tile {
-  position: relative;
+// Tarjeta de alta
+.add-tile {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   height: var(--app-card-height);
-  min-width: 0;
   padding: 16px;
-  overflow: hidden;
-  border-radius: 16px;
-  background: var(--mat-sys-surface-container-low);
+  border-radius: var(--app-radius);
   transition:
     background-color 220ms ease,
+    color 220ms ease,
     transform 220ms ease;
-}
-
-// Toda la tarjeta abre; el enlace se estira sobre ella y el botón de borrar queda por encima
-.open {
-  overflow: hidden;
-  padding: 0 40px 0 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: var(--mat-sys-title-medium);
-  text-align: left;
-  text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  cursor: pointer;
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 16px;
-  }
-
-  &:focus-visible::after {
-    outline: 2px solid var(--mat-sys-primary);
-    outline-offset: -2px;
-  }
-}
-
-.remove {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  z-index: 1;
-}
-
-// Tarjeta de alta
-.add-tile {
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -67,9 +27,8 @@
   font: var(--mat-sys-title-medium);
   cursor: pointer;
 
-  span:first-child {
-    font-size: 3.5rem;
-    line-height: 1;
+  app-icon {
+    --app-icon-size: 48px;
   }
 
   &:disabled {
@@ -79,11 +38,6 @@
 }
 
 @media (hover: hover) {
-  .tile:not(.add-tile):hover {
-    background: var(--mat-sys-surface-container-high);
-    transform: translateY(-2px);
-  }
-
   .add-tile:not(:disabled):hover {
     background: var(--mat-sys-on-surface);
     color: var(--mat-sys-on-primary);
@@ -96,7 +50,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tile {
+  .add-tile {
     transition: none;
   }
 }

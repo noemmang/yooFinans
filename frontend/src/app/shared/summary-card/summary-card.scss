@@ -1,0 +1,121 @@
+// El botón de borrar es un círculo de 40px a 8px de la esquina (radio 28) y el nombre comparte su centro
+article {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: var(--app-card-height);
+  min-width: 0;
+  padding: var(--app-inset) 16px 16px;
+  overflow: hidden;
+  border-radius: var(--app-radius);
+  background: var(--mat-sys-surface-container-low);
+  transition:
+    background-color 220ms ease,
+    transform 220ms ease;
+}
+
+// El enlace se estira sobre toda la tarjeta y el botón de borrar queda por encima
+.open {
+  overflow: hidden;
+  padding-right: var(--app-control);
+  color: inherit;
+  font: var(--mat-sys-title-medium);
+  line-height: var(--app-control);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--app-radius);
+  }
+
+  &:focus-visible::after {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: -2px;
+  }
+}
+
+.remove {
+  position: absolute;
+  top: var(--app-inset);
+  right: var(--app-inset);
+  z-index: 1;
+}
+
+@media (hover: hover) {
+  article:hover {
+    background: var(--mat-sys-surface-container-high);
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  article {
+    transition: none;
+  }
+}
+
+.label {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-medium);
+}
+
+.open + button + .label {
+  margin-top: 4px;
+}
+
+.value {
+  font: var(--mat-sys-headline-small);
+  white-space: nowrap;
+}
+
+.gain {
+  color: var(--app-gain);
+}
+
+.loss {
+  color: var(--app-loss);
+}
+
+// Barra de reparto: un tramo por instrumento
+.mix {
+  display: flex;
+  flex: none;
+  height: 8px;
+  margin-top: auto;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-highest);
+}
+
+ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font: var(--mat-sys-body-small);
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}

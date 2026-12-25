@@ -1,0 +1,74 @@
+mat-card {
+  margin-bottom: 16px;
+}
+
+.table {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 8px 6px;
+  text-align: right;
+  vertical-align: top;
+  font: var(--mat-sys-body-medium);
+}
+
+th[scope='row'] {
+  text-align: left;
+}
+
+th[scope='row'],
+.note,
+table span {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+table span {
+  display: block;
+  font: var(--mat-sys-label-medium);
+}
+
+// El color de cada columna es el de su línea en el gráfico
+thead th {
+  font: var(--mat-sys-title-medium);
+  color: var(--mat-sys-primary);
+}
+
+thead th.second {
+  color: var(--mat-sys-on-surface);
+}
+
+.big {
+  font: var(--mat-sys-title-large);
+}
+
+.gain {
+  color: var(--app-gain);
+}
+
+.loss {
+  color: var(--app-loss);
+}
+
+.chart {
+  height: 300px;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}
+
+// Acciones de la simulación sin guardar, arriba a la derecha
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 8px;
+}

@@ -1,0 +1,26 @@
+<ng-container *transloco="let t">
+  <h1 class="app-sr-only">{{ t('simulation.title') }}</h1>
+
+  @if (instruments.isLoading() || saved.isLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (errorCode(); as code) {
+    <p class="error" role="alert">{{ t('errors.' + code) }}</p>
+  }
+
+  @if (saved.hasValue() && instruments.hasValue()) {
+    <div class="cards">
+      @for (simulation of saved.value(); track simulation.id) {
+        <app-simulation-card [simulation]="simulation" [instruments]="instruments.value()" (remove)="delete(simulation)" />
+      }
+      <button type="button" class="add-tile" (click)="create()">
+        <app-icon name="plus" />
+        <span>{{ t('simulation.new') }}</span>
+      </button>
+    </div>
+    @if (!saved.value().length) {
+      <p class="note">{{ t('simulation.empty') }}</p>
+    }
+  }
+</ng-container>
