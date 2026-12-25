@@ -211,7 +211,7 @@ Se aceptan arranques en frío del backend a cambio de mantener el gasto muy bajo
 | 5 | Planes periódicos y simulaciones | ✅ Hecha: planes ejecutados por el Job, simulación histórica, comparación de repartos y simulaciones guardadas |
 | 6 | Alertas | ✅ Hecha: alertas de precio y notificaciones dentro de la app |
 | 7 | Fiscalidad | ✅ Hecha: estimación por cartera y ejercicio, regla de recompra y compensación de pérdidas |
-| 8 | Fondos indexados tradicionales | ⬜ Pendiente |
+| 8 | Fondos indexados tradicionales | 🟡 En curso: fondos reales con su valor liquidativo diario |
 | 9 | Objetivos y ampliaciones | ⬜ Pendiente |
 
 ## 📂 Estructura del repositorio
