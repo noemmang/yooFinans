@@ -43,7 +43,8 @@ class PriceIngestionServiceTest {
         instrument = mockInstrument(1L, "SXR8");
         when(instrumentRepository.findAll()).thenReturn(List.of(instrument));
         when(priceProvider.sourceName()).thenReturn("TEST");
-        service = new PriceIngestionService(instrumentRepository, priceProvider, marketPriceRepository);
+        when(priceProvider.supports("XETR")).thenReturn(true);
+        service = new PriceIngestionService(instrumentRepository, List.of(priceProvider), marketPriceRepository);
     }
 
     // Crea un instrumento simulado de Xetra en euros con ese id y ticker
@@ -54,6 +55,21 @@ class PriceIngestionServiceTest {
         when(mocked.getExchangeMic()).thenReturn("XETR");
         when(mocked.getCurrency()).thenReturn("EUR");
         return mocked;
+    }
+
+    @Test
+    void asksTheSourceThatCoversTheExchangeOfEachInstrument() {
+        PriceProvider funds = mock(PriceProvider.class);
+        Instrument fund = mockInstrument(2L, "IE00B03HCZ61");
+        when(fund.getExchangeMic()).thenReturn("XXXX");
+        when(funds.supports("XXXX")).thenReturn(true);
+        when(instrumentRepository.findAll()).thenReturn(List.of(fund));
+        service = new PriceIngestionService(instrumentRepository, List.of(priceProvider, funds), marketPriceRepository);
+
+        service.ingestAll();
+
+        verify(funds).fetchDailyCloses("IE00B03HCZ61", "XXXX");
+        verify(priceProvider, never()).fetchDailyCloses("IE00B03HCZ61", "XXXX");
     }
 
     @Test

@@ -14,7 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
 
-// Catálogo contra PostgreSQL real: datos de la migración V2 y restricciones de unicidad y formato de ISIN
+// Catálogo contra PostgreSQL real: datos de las migraciones V2 y V20 y restricciones de unicidad y formato de ISIN
 @IntegrationTest
 @Transactional
 class InstrumentCatalogIntegrationTest {
@@ -22,14 +22,15 @@ class InstrumentCatalogIntegrationTest {
     @Autowired SpringDataInstrumentRepository repository;
 
     @Test
-    void initialCatalogHasBothEtfsInXetra() {
+    void initialCatalogHasTwoEtfsInXetraAndTwoUnlistedFunds() {
         List<Instrument> instruments = repository.findAll();
 
-        assertEquals(Set.of("SXR8", "EUNL"), instruments.stream().map(Instrument::getTicker).collect(Collectors.toSet()));
+        assertEquals(Set.of("SXR8", "EUNL", "IE00B03HCZ61", "IE0032126645"),
+                instruments.stream().map(Instrument::getTicker).collect(Collectors.toSet()));
         for (Instrument instrument : instruments) {
-            assertEquals("XETR", instrument.getExchangeMic());
+            boolean fund = instrument.getInstrumentType() == InstrumentType.FUND;
+            assertEquals(fund ? "XXXX" : "XETR", instrument.getExchangeMic());
             assertEquals("EUR", instrument.getCurrency());
-            assertEquals(InstrumentType.ETF, instrument.getInstrumentType());
         }
     }
 
