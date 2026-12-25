@@ -10,11 +10,12 @@ import { PortfoliosApi } from '../../core/api/portfolios-api';
 import { confirmDelete } from '../../shared/confirm-dialog/confirm-dialog';
 import { CreatePortfolioForm } from './create-portfolio-form';
 import { PortfolioCard } from './portfolio-card';
+import { Icon } from '../../shared/icon/icon';
 
 // Pantalla de carteras: una tarjeta por cartera y otra con «+» para crear; borrar pide confirmación
 @Component({
   selector: 'app-portfolio-list',
-  imports: [CreatePortfolioForm, MatDialogModule, MatProgressBarModule, PortfolioCard, TranslocoDirective],
+  imports: [Icon, CreatePortfolioForm, MatDialogModule, MatProgressBarModule, PortfolioCard, TranslocoDirective],
   templateUrl: './portfolio-list.html',
   styleUrls: ['../../shared/card-grid.scss', './portfolio-list.scss'],
 })

@@ -1,23 +1,30 @@
-import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, output } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
-import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AnalyticsApi } from '../../core/api/analytics-api';
 import { Portfolio } from '../../core/api/api.models';
-import { LanguageService } from '../../core/i18n/language.service';
+import { CardFigures, SummaryCard } from '../../shared/summary-card/summary-card';
 
-// Tarjeta de una cartera: valor actual, rentabilidad y reparto, tal como los calcula el backend
+// Pide el resumen de una cartera y lo pinta en la tarjeta común
 @Component({
   selector: 'app-portfolio-card',
-  imports: [CurrencyPipe, DecimalPipe, MatButtonModule, RouterLink, TranslocoDirective],
-  templateUrl: './portfolio-card.html',
-  styleUrls: ['../../shared/card-grid.scss', './portfolio-card.scss'],
+  imports: [SummaryCard, TranslocoDirective],
+  template: `
+    <app-summary-card
+      *transloco="let t"
+      [name]="portfolio().name"
+      [link]="['/portfolios', portfolio().id]"
+      [removeLabel]="t('portfolios.delete.label', { name: portfolio().name })"
+      [label]="t('dashboard.value')"
+      [figures]="figures()"
+      [failed]="!!summary.error()"
+      [slices]="slices()"
+      (remove)="remove.emit()"
+    />
+  `,
 })
 export class PortfolioCard {
   private readonly api = inject(AnalyticsApi);
-  protected readonly language = inject(LanguageService);
 
   readonly portfolio = input.required<Portfolio>();
   readonly remove = output<void>();
@@ -27,12 +34,17 @@ export class PortfolioCard {
     stream: ({ params }) => this.api.summary(params),
   });
 
-  // Las posiciones de más peso primero, cada una con su color
-  protected readonly positions = computed(() =>
+  protected readonly figures = computed<CardFigures | null>(() => {
+    if (!this.summary.hasValue()) {
+      return null;
+    }
+    const s = this.summary.value();
+    return { value: s.marketValue, gain: s.totalGain, returnPercent: s.returnPercent, hasGain: !!s.invested };
+  });
+
+  protected readonly slices = computed(() =>
     this.summary.hasValue()
-      ? [...this.summary.value().positions]
-          .sort((a, b) => b.weightPercent - a.weightPercent)
-          .map((p, index) => ({ ...p, color: `var(--app-series-${(index % 6) + 1})` }))
+      ? this.summary.value().positions.map((p) => ({ id: p.instrumentId, name: p.name, percent: p.weightPercent }))
       : [],
   );
 }

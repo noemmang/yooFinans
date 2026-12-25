@@ -14,8 +14,8 @@
       @for (portfolio of portfolios.value(); track portfolio.id) {
         <app-portfolio-card [portfolio]="portfolio" (remove)="delete(portfolio)" />
       }
-      <button type="button" class="tile add-tile" (click)="open(createDialog)">
-        <span aria-hidden="true">+</span>
+      <button type="button" class="add-tile" (click)="open(createDialog)">
+        <app-icon name="plus" />
         <span>{{ t('portfolios.create.title') }}</span>
       </button>
     </div>
