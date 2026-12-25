@@ -1,5 +1,5 @@
 <ng-container *transloco="let t">
-  <h1>{{ t('profile.title') }}</h1>
+  <h1 class="app-sr-only">{{ t('profile.title') }}</h1>
 
   <mat-card>
     <mat-card-content>
@@ -9,7 +9,7 @@
           <input #file type="file" accept="image/*" hidden (change)="onFileSelected($event)" />
           <button mat-flat-button type="button" (click)="file.click()">{{ t('profile.changePhoto') }}</button>
           @if (avatar()) {
-            <button mat-button type="button" (click)="removeAvatar()">{{ t('profile.removePhoto') }}</button>
+            <button mat-button type="button" (click)="confirmRemoveAvatar()">{{ t('profile.removePhoto') }}</button>
           }
         </div>
       </div>

@@ -65,8 +65,8 @@ export class TransactionHistory {
     return error ? errorCodeOf(error) : null;
   });
 
-  // Ticker de cada instrumento por id
-  protected readonly tickers = computed(() => new Map(this.instruments().map((i) => [i.id, i.ticker])));
+  // Nombre de cada instrumento por id
+  protected readonly names = computed(() => new Map(this.instruments().map((i) => [i.id, i.name])));
 
   // Cambiar un filtro vuelve a la primera página
   protected filterByType(type: Transaction['type'] | ''): void {

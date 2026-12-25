@@ -1,6 +1,5 @@
 <ng-container *transloco="let t">
-  <h1>{{ t('market.title') }}</h1>
-  <p class="hint">{{ t('market.hint') }}</p>
+  <h1 class="app-sr-only">{{ t('market.title') }}</h1>
 
   <div class="filters">
     <mat-form-field class="search" subscriptSizing="dynamic">
@@ -63,9 +62,8 @@
             <li>
               <a [routerLink]="['/market', row.instrumentId]">
                 <span class="who">
-                  <strong>{{ row.ticker }}</strong>
-                  <span class="name">{{ row.name }}</span>
-                  <span class="meta">{{ t('market.types.' + row.instrumentType) }}{{ row.trackedIndex ? ', ' + row.trackedIndex : '' }}</span>
+                  <strong class="name">{{ row.name }}</strong>
+                  <span class="meta">{{ row.ticker }}, {{ t('market.types.' + row.instrumentType) }}{{ row.trackedIndex ? ', ' + row.trackedIndex : '' }}</span>
                 </span>
                 <span class="figures">
                   <strong>{{
@@ -91,4 +89,6 @@
       <p>{{ t('market.empty') }}</p>
     }
   }
+
+  <p class="hint">{{ t('market.hint') }}</p>
 </ng-container>

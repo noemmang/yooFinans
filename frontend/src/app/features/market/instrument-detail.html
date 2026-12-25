@@ -1,6 +1,4 @@
 <ng-container *transloco="let t">
-  <a mat-button routerLink="/market">{{ t('market.back') }}</a>
-
   @if (loading()) {
     <mat-progress-bar mode="indeterminate" />
   }
@@ -10,8 +8,8 @@
   } @else if (instrument(); as i) {
     <div class="head">
       <div>
-        <h1>{{ i.ticker }}</h1>
-        <p class="name">{{ i.name }}</p>
+        <h1>{{ i.name }}</h1>
+        <p class="ticker">{{ i.ticker }}</p>
 
         @if (i.lastClose !== null) {
           <p class="price">{{ i.lastClose | currency: i.currency : 'symbol' : '1.2-2' : language.current() }}</p>

@@ -2,12 +2,14 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { errorCodeOf } from '../../core/api/api-error';
 import { AuthService } from '../../core/auth/auth.service';
+import { confirmDelete } from '../../shared/confirm-dialog/confirm-dialog';
 import { resizeToAvatar } from '../../core/profile/avatar-image';
 import { UserAvatar } from '../../shared/user-avatar/user-avatar';
 
@@ -29,6 +31,7 @@ import { UserAvatar } from '../../shared/user-avatar/user-avatar';
 })
 export class ProfilePage {
   private readonly auth = inject(AuthService);
+  private readonly dialog = inject(MatDialog);
 
   protected readonly user = this.auth.user;
   protected readonly saving = signal(false);
@@ -77,6 +80,14 @@ export class ProfilePage {
   }
 
   // Deja la foto pendiente de quitar
+  protected confirmRemoveAvatar(): void {
+    confirmDelete(this.dialog, {
+      title: 'profile.removeTitle',
+      message: 'profile.removeMessage',
+      confirm: 'profile.removePhoto',
+    }).subscribe(() => this.removeAvatar());
+  }
+
   protected removeAvatar(): void {
     this.avatarChange.set(null);
     this.imageError.set(false);

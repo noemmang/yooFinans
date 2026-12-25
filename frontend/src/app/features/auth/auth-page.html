@@ -1,9 +1,7 @@
 <ng-container *transloco="let t">
   <mat-card>
-    <mat-card-header>
-      <mat-card-title>{{ isRegister ? t('auth.registerTitle') : t('auth.loginTitle') }}</mat-card-title>
-    </mat-card-header>
     <mat-card-content>
+      <h1 class="app-sr-only">{{ isRegister ? t('auth.registerTitle') : t('auth.loginTitle') }}</h1>
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <mat-form-field>
           <mat-label>{{ t('auth.email') }}</mat-label>

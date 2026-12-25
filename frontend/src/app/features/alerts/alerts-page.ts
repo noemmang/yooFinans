@@ -8,9 +8,11 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AlertsApi } from '../../core/api/alerts-api';
 import { errorCodeOf } from '../../core/api/api-error';
+import { PriceAlert } from '../../core/api/api.models';
 import { InstrumentsApi } from '../../core/api/instruments-api';
 import { NotificationsApi } from '../../core/api/notifications-api';
 import { LanguageService } from '../../core/i18n/language.service';
+import { confirmDelete } from '../../shared/confirm-dialog/confirm-dialog';
 import { AlertForm } from './alert-form';
 
 // Pantalla de alertas: las que han saltado y las pendientes, alta en ventana emergente y borrado con confirmación
@@ -38,11 +40,10 @@ export class AlertsPage {
 
   protected readonly instruments = rxResource({ stream: () => this.instrumentsApi.list() });
   protected readonly alerts = rxResource({ stream: () => this.api.list() });
-  protected readonly confirming = signal<number | null>(null);
   private readonly deleteError = signal<string | null>(null);
 
-  protected readonly tickers = computed(
-    () => new Map(this.instruments.hasValue() ? this.instruments.value().map((i) => [i.id, i.ticker]) : []),
+  protected readonly names = computed(
+    () => new Map(this.instruments.hasValue() ? this.instruments.value().map((i) => [i.id, i.name]) : []),
   );
 
   protected readonly errorCode = computed(() => {
@@ -59,14 +60,18 @@ export class AlertsPage {
     this.notifications.refreshUnread();
   }
 
-  protected delete(id: number): void {
-    this.confirming.set(null);
-    this.deleteError.set(null);
-    this.api.delete(id).subscribe({
-      next: () => {
-        this.alerts.reload();
-      },
-      error: (error: unknown) => this.deleteError.set(errorCodeOf(error)),
+  protected delete(alert: PriceAlert): void {
+    confirmDelete(this.dialog, {
+      title: 'alerts.deleteTitle',
+      message: 'alerts.deleteMessage',
+      confirm: 'alerts.confirm',
+      params: { name: this.names().get(alert.instrumentId) ?? '' },
+    }).subscribe(() => {
+      this.deleteError.set(null);
+      this.api.delete(alert.id).subscribe({
+        next: () => this.alerts.reload(),
+        error: (error: unknown) => this.deleteError.set(errorCodeOf(error)),
+      });
     });
   }
 }

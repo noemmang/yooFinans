@@ -217,6 +217,22 @@ export interface PriceAlert {
 // Cuerpo de POST /api/alerts
 export type CreateAlertRequest = Pick<PriceAlert, 'instrumentId' | 'direction' | 'targetPrice'>;
 
+// Simulación guardada: la configuración, no el resultado
+export interface SavedSimulation {
+  id: number;
+  name: string;
+  amount: number;
+  frequency: ContributionFrequency;
+  from: string;
+  to: string | null;
+  feeFixed: number;
+  feePercent: number;
+  weights: { instrumentId: number; a: number | null; b: number | null }[];
+}
+
+// Cuerpo de POST /api/simulations/saved
+export type SaveSimulationRequest = Omit<SavedSimulation, 'id' | 'to'> & { to?: string };
+
 export interface SimulationResult {
   startDate: string;
   endDate: string;

@@ -1,0 +1,52 @@
+<ng-container *transloco="let t">
+  <article class="tile">
+    <a class="open" [routerLink]="['/portfolios', portfolio().id]">{{ portfolio().name }}</a>
+    <button
+      mat-icon-button
+      type="button"
+      class="remove"
+      [attr.aria-label]="t('portfolios.delete.label', { name: portfolio().name })"
+      (click)="remove.emit()"
+    >
+      ✕
+    </button>
+
+    @if (summary.hasValue()) {
+      @let s = summary.value();
+      <span class="label">{{ t('dashboard.value') }}</span>
+      <strong class="value">{{ s.marketValue | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</strong>
+      @if (s.invested) {
+        <span [class.gain]="s.totalGain > 0" [class.loss]="s.totalGain < 0">
+          {{ s.totalGain > 0 ? '+' : '' }}{{ s.totalGain | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}
+          ({{ s.returnPercent | number: '1.2-2' : language.current() }} %)
+        </span>
+      } @else {
+        <span class="label">{{ t('portfolios.noTrades') }}</span>
+      }
+
+      @if (positions().length) {
+        <div class="mix" aria-hidden="true">
+          @for (p of positions(); track p.instrumentId) {
+            <span [style.width.%]="p.weightPercent" [style.background]="p.color"></span>
+          }
+        </div>
+        <ul>
+          @for (p of positions().slice(0, 2); track p.instrumentId) {
+            <li>
+              <span class="dot" [style.background]="p.color"></span>
+              <span class="name" [title]="p.name">{{ p.name }}</span>
+              <span>{{ p.weightPercent | number: '1.0-0' : language.current() }} %</span>
+            </li>
+          }
+        </ul>
+        @if (positions().length > 2) {
+          <span class="label">{{ t('portfolios.more', { count: positions().length - 2 }) }}</span>
+        }
+      }
+    } @else if (summary.error()) {
+      <span class="label" role="alert">{{ t('portfolios.summaryError') }}</span>
+    } @else {
+      <span class="label">{{ t('portfolios.loading') }}</span>
+    }
+  </article>
+</ng-container>

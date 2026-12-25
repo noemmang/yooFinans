@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SimulationSetup, toRequests, validWeights } from './simulation-request';
+import { SimulationSetup, toRequests, validWeights , toSaveRequest, toSetup } from './simulation-request';
 
 // Cubre la validación del reparto y las peticiones que salen del formulario
 describe('simulation request', () => {
@@ -47,5 +47,21 @@ describe('simulation request', () => {
 
   it('builds only one request when the second allocation is empty', () => {
     expect(toRequests(setup([[100, null]]))).toHaveLength(1);
+  });
+});
+
+// Cubre lo que se envía al guardar y la vuelta a la configuración
+describe('saved simulation', () => {
+  const setup: SimulationSetup = {
+    amount: 200, frequency: 'MONTHLY', from: '2026-01-01', to: '', feeFixed: 0, feePercent: 0,
+    weights: [{ instrumentId: 1, a: 100, b: null }, { instrumentId: 2, a: null, b: null }],
+  };
+
+  it('omits an empty end date and unused instruments', () => {
+    const request = toSaveRequest('Plan', setup);
+
+    expect('to' in request).toBe(false);
+    expect(request.weights).toEqual([{ instrumentId: 1, a: 100, b: null }]);
+    expect(toSetup({ id: 5, ...request, to: null }).to).toBe('');
   });
 });

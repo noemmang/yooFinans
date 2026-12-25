@@ -70,6 +70,22 @@ html {
   --app-series-6: #5fc4b8;
 }
 
+// Alto único de las tarjetas de carteras y simulaciones
+html {
+  --app-card-height: 232px;
+}
+
+// Texto solo para lectores de pantalla: las pantallas no muestran título
+.app-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 // Alto de la barra de navegación inferior; en escritorio no existe
 html {
   --app-bottom-nav: calc(60px + env(safe-area-inset-bottom, 0px));

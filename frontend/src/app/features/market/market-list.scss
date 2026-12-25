@@ -1,15 +1,11 @@
-h1 {
-  margin: 0;
-  font: var(--mat-sys-headline-medium);
-}
-
 .hint,
 .meta {
   color: var(--mat-sys-on-surface-variant);
 }
 
 .hint {
-  margin: 4px 0 16px;
+  margin: 12px 0 0;
+  font: var(--mat-sys-label-medium);
 }
 
 // Dos columnas en móvil con el buscador a lo ancho; en escritorio todo en una fila

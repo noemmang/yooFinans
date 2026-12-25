@@ -1,4 +1,4 @@
-import { ContributionFrequency, SimulationRequest } from '../../core/api/api.models';
+import { ContributionFrequency, SaveSimulationRequest, SavedSimulation, SimulationRequest } from '../../core/api/api.models';
 
 // Datos del formulario: lo común a los dos repartos y el porcentaje de cada instrumento en A y en B
 export interface SimulationSetup {
@@ -43,4 +43,21 @@ export function toRequests(setup: SimulationSetup): SimulationRequest[] {
       feePercent,
       allocations,
     }));
+}
+
+// Cuerpo para guardar: sin fecha final si está vacía y sin instrumentos fuera de ambos repartos
+export function toSaveRequest(name: string, setup: SimulationSetup): SaveSimulationRequest {
+  const { to, weights, ...rest } = setup;
+  return {
+    name,
+    ...rest,
+    ...(to ? { to } : {}),
+    weights: weights
+      .filter((w) => (w.a ?? 0) > 0 || (w.b ?? 0) > 0)
+      .map((w) => ({ instrumentId: w.instrumentId, a: w.a || null, b: w.b || null })),
+  };
+}
+
+export function toSetup({ amount, frequency, from, to, feeFixed, feePercent, weights }: SavedSimulation): SimulationSetup {
+  return { amount, frequency, from, to: to ?? '', feeFixed, feePercent, weights };
 }

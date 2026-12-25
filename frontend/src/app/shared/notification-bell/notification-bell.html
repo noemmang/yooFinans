@@ -30,7 +30,7 @@
           @if (notifications.unread()) {
             <button mat-button type="button" (click)="notifications.markAllRead()">{{ t('notifications.readAll') }}</button>
           }
-          <button mat-button type="button" (click)="notifications.removeAll()">{{ t('notifications.removeAll') }}</button>
+          <button mat-button type="button" (click)="removeAll()">{{ t('notifications.removeAll') }}</button>
         </div>
       }
 
@@ -54,7 +54,7 @@
               <span>{{ t('notifications.' + n.type + '.message', params(n)) }}</span>
               <span class="age">{{ age(n.createdAt) }}</span>
             </button>
-            <button type="button" class="remove" [attr.aria-label]="t('notifications.remove')" (click)="notifications.remove(n.id)">
+            <button type="button" class="remove" [attr.aria-label]="t('notifications.remove')" (click)="remove(n)">
               ×
             </button>
           </li>

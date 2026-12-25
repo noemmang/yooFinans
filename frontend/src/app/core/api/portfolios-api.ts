@@ -23,6 +23,11 @@ export class PortfoliosApi {
     return this.http.get<Portfolio>(`/api/portfolios/${id}`);
   }
 
+  // Borra la cartera y todo su historial
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/portfolios/${id}`);
+  }
+
   // Sustituye las comisiones y devuelve la cartera actualizada
   updateFees(id: number, fees: Fees): Observable<Portfolio> {
     return this.http.put<Portfolio>(`/api/portfolios/${id}/fees`, fees);

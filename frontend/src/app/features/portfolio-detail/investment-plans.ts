@@ -6,12 +6,13 @@ import { MatCardModule } from '@angular/material/card';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { errorCodeOf } from '../../core/api/api-error';
-import { Instrument } from '../../core/api/api.models';
+import { Instrument, InvestmentPlan } from '../../core/api/api.models';
 import { PlansApi } from '../../core/api/plans-api';
 import { LanguageService } from '../../core/i18n/language.service';
+import { confirmDelete } from '../../shared/confirm-dialog/confirm-dialog';
 import { PlanForm } from './plan-form';
 
-// Planes periódicos de una cartera: lista, alta en ventana emergente y borrado con confirmación
+// Planes periódicos de una cartera: lista, alta en ventana emergente y borrado con ventana de confirmación
 @Component({
   selector: 'app-investment-plans',
   imports: [CurrencyPipe, DatePipe, MatButtonModule, MatCardModule, MatDialogModule, PlanForm, TranslocoDirective],
@@ -33,7 +34,6 @@ export class InvestmentPlans {
     params: () => this.portfolioId(),
     stream: ({ params }) => this.api.list(params),
   });
-  protected readonly confirming = signal<number | null>(null);
   private readonly deleteError = signal<string | null>(null);
 
   protected readonly errorCode = computed(() => {
@@ -52,12 +52,18 @@ export class InvestmentPlans {
     this.changed.emit();
   }
 
-  protected delete(planId: number): void {
-    this.confirming.set(null);
-    this.deleteError.set(null);
-    this.api.delete(this.portfolioId(), planId).subscribe({
-      next: () => this.plans.reload(),
-      error: (error: unknown) => this.deleteError.set(errorCodeOf(error)),
+  protected delete(plan: InvestmentPlan): void {
+    confirmDelete(this.dialog, {
+      title: 'plans.deleteTitle',
+      message: 'plans.deleteMessage',
+      confirm: 'plans.confirm',
+      params: { name: this.byId().get(plan.instrumentId)?.name ?? '' },
+    }).subscribe(() => {
+      this.deleteError.set(null);
+      this.api.delete(this.portfolioId(), plan.id).subscribe({
+        next: () => this.plans.reload(),
+        error: (error: unknown) => this.deleteError.set(errorCodeOf(error)),
+      });
     });
   }
 }

@@ -1,5 +1,6 @@
 <ng-container *transloco="let t">
   @if (summary(); as s) {
+    <div class="top">
     <section class="total">
       <span class="label">{{ t('dashboard.value') }}</span>
       <strong>{{ s.marketValue | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</strong>
@@ -8,6 +9,8 @@
         ({{ s.returnPercent | number: '1.2-2' : language.current() }} %)
       </span>
     </section>
+      <ng-content select="[actions]" />
+    </div>
 
     <dl class="stats">
       <div>
@@ -59,10 +62,8 @@
       </mat-card>
 
       <mat-card>
-        <mat-card-header>
+        <mat-card-header class="split">
           <mat-card-title>{{ t('dashboard.distribution') }}</mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
           @if (s.positions.length) {
             <mat-button-toggle-group
               [value]="metric()"
@@ -73,7 +74,10 @@
               <mat-button-toggle value="value">{{ t('dashboard.value') }}</mat-button-toggle>
               <mat-button-toggle value="cost">{{ t('dashboard.openCost') }}</mat-button-toggle>
             </mat-button-toggle-group>
-
+          }
+        </mat-card-header>
+        <mat-card-content>
+          @if (s.positions.length) {
             <div class="donut" [style.background]="donut()" aria-hidden="true">
               <div>{{ (metric() === 'value' ? s.marketValue : s.costBasis) | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</div>
             </div>
@@ -84,11 +88,11 @@
                   <div class="row">
                     <span class="who">
                       <span class="dot" [style.background]="color($index)"></span>
-                      <strong>{{ p.ticker }}</strong>
+                      <strong>{{ p.name }}</strong>
                     </span>
                     <strong>{{ (metric() === 'value' ? p.weightPercent : p.costWeightPercent) | number: '1.2-2' : language.current() }} %</strong>
                   </div>
-                  <div class="label">{{ p.name }}</div>
+                  <div class="label">{{ p.ticker }}</div>
                   <div class="row">
                     <span>{{ (metric() === 'value' ? p.marketValue : p.costBasis) | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}</span>
                     <span class="label">{{ t('detail.shares', { shares: (p.shares | number: '1.0-6' : language.current()) }) }}</span>
@@ -114,7 +118,7 @@
             @for (p of s.positions; track p.instrumentId) {
               <li>
                 <div class="row">
-                  <strong>{{ p.ticker }}</strong>
+                  <strong>{{ p.name }}</strong>
                   <span [class.gain]="p.unrealizedGain > 0" [class.loss]="p.unrealizedGain < 0">
                     {{ p.unrealizedGain > 0 ? '+' : '' }}{{ p.unrealizedGain | currency: s.currency : 'symbol' : '1.2-2' : language.current() }}
                     ({{ p.returnPercent | number: '1.2-2' : language.current() }} %)

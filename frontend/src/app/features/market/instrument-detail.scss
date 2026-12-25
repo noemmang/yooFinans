@@ -1,15 +1,16 @@
 h1 {
-  margin: 8px 0 0;
-  font: var(--mat-sys-headline-medium);
+  margin: 0;
+  font: var(--mat-sys-title-medium);
 }
 
-.name,
+.ticker,
 dt {
   color: var(--mat-sys-on-surface-variant);
 }
 
-.name {
+.ticker {
   margin: 0;
+  font: var(--mat-sys-label-medium);
 }
 
 .price {

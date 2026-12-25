@@ -29,13 +29,21 @@
   },
   "portfolios": {
     "title": "Mis carteras",
-    "empty": "Todavía no tienes carteras. Crea la primera.",
     "create": {
       "title": "Nueva cartera",
       "name": "Nombre",
       "submit": "Crear cartera"
     },
-    "open": "Abrir cartera"
+    "noTrades": "Sin operaciones todavía",
+    "more": "y {{count}} más",
+    "summaryError": "No se ha podido calcular el valor",
+    "loading": "Calculando…",
+    "delete": {
+      "label": "Eliminar la cartera {{name}}",
+      "title": "¿Eliminar «{{name}}»?",
+      "message": "Se borrarán la cartera, su historial, sus posiciones y sus planes. No se puede deshacer.",
+      "confirm": "Eliminar cartera"
+    }
   },
   "profile": {
     "title": "Mi perfil",
@@ -48,7 +56,9 @@
     "photoHint": "La foto se recorta, se reduce y se guarda como una imagen pequeña",
     "imageError": "No se ha podido usar esa imagen. Prueba con otra",
     "save": "Guardar cambios",
-    "saved": "Cambios guardados"
+    "saved": "Cambios guardados",
+    "removeTitle": "¿Quitar la foto?",
+    "removeMessage": "Se quitará de tu perfil al guardar los cambios."
   },
   "market": {
     "title": "Mercado",
@@ -83,7 +93,6 @@
     "noMatches": "Ningún instrumento cumple los filtros.",
     "clear": "Quitar filtros",
     "empty": "Todavía no hay instrumentos.",
-    "back": "Volver al mercado",
     "lastClose": "Último cierre",
     "lastDate": "Fecha del último cierre",
     "index": "Índice",
@@ -129,7 +138,10 @@
     "START_DATE_WITHOUT_PRICES": "No hay precios guardados desde esa fecha. Elige una más reciente.",
     "ALERT_NOT_FOUND": "La alerta ya no existe",
     "ALERT_LIMIT_REACHED": "Has llegado al máximo de 20 alertas. Borra alguna.",
-    "NOTIFICATION_NOT_FOUND": "Esa notificación ya no existe."
+    "NOTIFICATION_NOT_FOUND": "Esa notificación ya no existe.",
+    "SIMULATION_NOT_FOUND": "La simulación ya no existe",
+    "SIMULATION_NAME_ALREADY_USED": "Ya tienes una simulación con ese nombre",
+    "SIMULATION_LIMIT_REACHED": "Has llegado al máximo de 10 simulaciones guardadas. Borra alguna."
   },
   "trade": {
     "title": "Operar",
@@ -153,7 +165,6 @@
     "errorDecimals": "Como máximo {{max}} decimales"
   },
   "detail": {
-    "back": "Volver a mis carteras",
     "shares": "{{shares}} participaciones",
     "history": "Historial",
     "noHistory": "Todavía no hay operaciones.",
@@ -201,7 +212,6 @@
   },
   "simulation": {
     "title": "Simulación",
-    "configure": "Configurar simulación",
     "run": "Simular",
     "empty": "Compara qué habría pasado aportando periódicamente con dos repartos distintos, usando los precios guardados.",
     "strategy": "Reparto {{name}}",
@@ -229,7 +239,20 @@
     "WEEKLY": "Semanal",
     "MONTHLY": "Mensual",
     "QUARTERLY": "Trimestral",
-    "ANNUAL": "Anual"
+    "ANNUAL": "Anual",
+    "configure": "Configurar simulación",
+    "new": "Nueva simulación",
+    "edit": "Modificar",
+    "save": "Guardar simulación",
+    "saveSubmit": "Guardar",
+    "name": "Nombre",
+    "today": "hoy",
+    "delete": {
+      "label": "Eliminar la simulación {{name}}",
+      "title": "¿Eliminar «{{name}}»?",
+      "message": "Se borrará la simulación guardada. No se puede deshacer.",
+      "confirm": "Eliminar simulación"
+    }
   },
   "plans": {
     "title": "Planes periódicos",
@@ -239,7 +262,6 @@
     "startHint": "Si es pasada, se compra ya todo lo que tenga precio",
     "delete": "Eliminar",
     "confirm": "Eliminar plan",
-    "keep": "Conservar",
     "empty": "Sin planes. Las compras ya hechas se conservan al eliminar uno.",
     "errorAmount": "Entre 1 y 10.000.000, con 2 decimales",
     "unconfirmed": "No se ha podido confirmar. Revisa la lista antes de repetir.",
@@ -254,7 +276,9 @@
     "dailyHint": "Compra en cada sesión de bolsa",
     "nextSession": "Siguiente sesión",
     "amount": "Importe",
-    "nextPurchase": "Próxima compra"
+    "nextPurchase": "Próxima compra",
+    "deleteTitle": "¿Eliminar este plan?",
+    "deleteMessage": "Se eliminará el plan de {{name}}. Las compras ya hechas se conservan."
   },
   "alerts": {
     "title": "Alertas de precio",
@@ -269,10 +293,11 @@
     "pending": "Pendiente",
     "triggered": "Saltó el {{date}} con un cierre de {{price}}",
     "delete": "Borrar",
-    "keep": "Conservar",
-    "confirm": "Sí, borrar",
+    "confirm": "Borrar alerta",
     "empty": "No tienes alertas.",
-    "unconfirmed": "No se ha podido confirmar. Revisa la lista antes de repetir."
+    "unconfirmed": "No se ha podido confirmar. Revisa la lista antes de repetir.",
+    "deleteTitle": "¿Borrar esta alerta?",
+    "deleteMessage": "Dejarás de recibir este aviso de {{name}}."
   },
   "notifications": {
     "title": "Notificaciones",
@@ -288,16 +313,23 @@
       "message": "Tu cuenta está lista. Crea una cartera para empezar."
     },
     "PRICE_ABOVE": {
-      "title": "{{ticker}} ha subido a tu objetivo",
+      "title": "{{name}} ha subido a tu objetivo",
       "message": "Cerró a {{price}} el {{date}} (objetivo: {{target}})."
     },
     "PRICE_BELOW": {
-      "title": "{{ticker}} ha bajado a tu objetivo",
+      "title": "{{name}} ha bajado a tu objetivo",
       "message": "Cerró a {{price}} el {{date}} (objetivo: {{target}})."
     },
     "PLAN_EXECUTED": {
-      "title": "Tu plan de {{ticker}} ha comprado",
+      "title": "Tu plan de {{name}} ha comprado",
       "message": "Compras: {{count}}, por {{amount}} sin comisiones. Última sesión: {{date}}."
-    }
+    },
+    "removeTitle": "¿Descartar esta notificación?",
+    "removeMessage": "No se podrá recuperar.",
+    "removeAllTitle": "¿Descartar todas las notificaciones?",
+    "removeAllMessage": "Se borrarán todas y no se podrán recuperar."
+  },
+  "confirm": {
+    "cancel": "Cancelar"
   }
 }

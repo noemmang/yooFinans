@@ -1,34 +1,25 @@
 <ng-container *transloco="let t">
-  <h1>{{ t('portfolios.title') }}</h1>
+  <h1 class="app-sr-only">{{ t('portfolios.title') }}</h1>
 
   @if (portfolios.isLoading()) {
     <mat-progress-bar mode="indeterminate" />
   }
 
-  @if (loadErrorCode(); as code) {
+  @if (errorCode(); as code) {
     <p class="error" role="alert">{{ t('errors.' + code) }}</p>
-  } @else if (portfolios.value(); as list) {
-    @if (list.length === 0) {
-      <p>{{ t('portfolios.empty') }}</p>
-    } @else {
-      <div class="portfolios">
-        @for (portfolio of list; track portfolio.id) {
-          <mat-card>
-            <mat-card-header>
-              <mat-card-title>{{ portfolio.name }}</mat-card-title>
-            </mat-card-header>
-            <mat-card-actions>
-              <a mat-button [routerLink]="['/portfolios', portfolio.id]">{{ t('portfolios.open') }}</a>
-            </mat-card-actions>
-          </mat-card>
-        }
-      </div>
-    }
   }
 
-  <button mat-fab type="button" class="add" [attr.aria-label]="t('portfolios.create.title')" (click)="open(createDialog)">
-    +
-  </button>
+  @if (portfolios.hasValue()) {
+    <div class="cards">
+      @for (portfolio of portfolios.value(); track portfolio.id) {
+        <app-portfolio-card [portfolio]="portfolio" (remove)="delete(portfolio)" />
+      }
+      <button type="button" class="tile add-tile" (click)="open(createDialog)">
+        <span aria-hidden="true">+</span>
+        <span>{{ t('portfolios.create.title') }}</span>
+      </button>
+    </div>
+  }
 
   <ng-template #createDialog>
     <app-create-portfolio-form (created)="portfolios.reload()" />

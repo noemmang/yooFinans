@@ -1,11 +1,6 @@
-h1 {
-  margin: 0 0 8px;
-  font: var(--mat-sys-headline-small);
-}
-
 // Deja sitio para que el botón flotante no tape la última fila
 mat-card {
-  margin: 16px 0 88px;
+  margin: 0;
 }
 
 ul {
@@ -14,14 +9,22 @@ ul {
   list-style: none;
 }
 
-// En móvil los botones bajan si no caben junto al texto
+// Texto a la izquierda y botón de borrar a la derecha
 li {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding: 8px 0;
+}
+
+.hint {
+  margin: 12px 0 88px;
+}
+
+li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .label {

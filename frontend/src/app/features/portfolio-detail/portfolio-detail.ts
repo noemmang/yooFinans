@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AnalyticsApi } from '../../core/api/analytics-api';
 import { errorCodeOf } from '../../core/api/api-error';
@@ -28,7 +28,6 @@ import { TransactionHistory } from './transaction-history';
     MatDialogModule,
     MatProgressBarModule,
     PortfolioDashboard,
-    RouterLink,
     TradeForm,
     TransactionHistory,
     TranslocoDirective,

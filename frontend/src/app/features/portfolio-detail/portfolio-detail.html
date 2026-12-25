@@ -1,6 +1,4 @@
 <ng-container *transloco="let t">
-  <a routerLink="/portfolios">{{ t('detail.back') }}</a>
-
   @if (portfolio.isLoading()) {
     <mat-progress-bar mode="indeterminate" />
   }
@@ -8,16 +6,15 @@
   @if (errorCode(); as code) {
     <p class="error" role="alert">{{ t('errors.' + code) }}</p>
   } @else if (portfolio.hasValue() && instruments.hasValue() && holdings.hasValue() && summary.hasValue() && evolution.hasValue()) {
-    <header>
-      <h1>{{ portfolio.value().name }}</h1>
-      <div class="actions">
+    <h1 class="app-sr-only">{{ portfolio.value().name }}</h1>
+
+    <app-portfolio-dashboard [summary]="summary.value()" [evolution]="evolution.value()">
+      <div actions class="actions">
         <button mat-flat-button type="button" (click)="open(tradeDialog)">{{ t('trade.title') }}</button>
         <button mat-button type="button" (click)="open(historyDialog)">{{ t('detail.history') }}</button>
         <button mat-button type="button" (click)="open(feesDialog)">{{ t('fees.title') }}</button>
       </div>
-    </header>
-
-    <app-portfolio-dashboard [summary]="summary.value()" [evolution]="evolution.value()" />
+    </app-portfolio-dashboard>
 
     <app-investment-plans
       [portfolioId]="id"

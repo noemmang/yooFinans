@@ -1,0 +1,60 @@
+.label {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-medium);
+}
+
+.tile > .label:first-of-type {
+  margin-top: 12px;
+}
+
+.value {
+  font: var(--mat-sys-headline-small);
+  white-space: nowrap;
+}
+
+.gain {
+  color: var(--app-gain);
+}
+
+.loss {
+  color: var(--app-loss);
+}
+
+// Barra de reparto: un tramo por instrumento
+.mix {
+  display: flex;
+  flex: none;
+  height: 8px;
+  margin-top: auto;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-highest);
+}
+
+ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font: var(--mat-sys-body-small);
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}

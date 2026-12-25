@@ -1,6 +1,5 @@
 <ng-container *transloco="let t">
-  <h1>{{ t('alerts.title') }}</h1>
-  <p class="label">{{ t('alerts.hint') }}</p>
+  <h1 class="app-sr-only">{{ t('alerts.title') }}</h1>
 
   @if (alerts.isLoading()) {
     <mat-progress-bar mode="indeterminate" />
@@ -17,7 +16,7 @@
           @for (alert of alerts.value(); track alert.id) {
             <li>
               <div>
-                <strong>{{ tickers().get(alert.instrumentId) }}</strong>
+                <strong>{{ names().get(alert.instrumentId) }}</strong>
                 {{ t('alerts.' + alert.direction) }}
                 {{ alert.targetPrice | currency: 'EUR' : 'symbol' : '1.2-6' : language.current() }}
                 @if (alert.triggeredDate) {
@@ -33,14 +32,7 @@
                   <div class="label">{{ t('alerts.pending') }}</div>
                 }
               </div>
-              @if (confirming() === alert.id) {
-                <span>
-                  <button mat-button type="button" (click)="confirming.set(null)">{{ t('alerts.keep') }}</button>
-                  <button mat-flat-button type="button" (click)="delete(alert.id)">{{ t('alerts.confirm') }}</button>
-                </span>
-              } @else {
-                <button mat-button type="button" (click)="confirming.set(alert.id)">{{ t('alerts.delete') }}</button>
-              }
+              <button mat-icon-button type="button" [attr.aria-label]="t('alerts.delete')" (click)="delete(alert)">✕</button>
             </li>
           } @empty {
             <li>{{ t('alerts.empty') }}</li>
@@ -49,6 +41,8 @@
       </mat-card-content>
     </mat-card>
   }
+
+  <p class="label hint">{{ t('alerts.hint') }}</p>
 
   @if (instruments.hasValue()) {
     <button mat-fab type="button" class="add" [attr.aria-label]="t('alerts.new')" (click)="open(alertDialog)">+</button>

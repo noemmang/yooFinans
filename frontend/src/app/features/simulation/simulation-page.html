@@ -1,15 +1,59 @@
 <ng-container *transloco="let t">
-  <header>
-    <h1>{{ t('simulation.title') }}</h1>
-    <button
-      mat-flat-button
-      type="button"
-      [disabled]="!instruments.hasValue() || results.isLoading()"
-      (click)="configure()"
-    >
-      {{ t('simulation.configure') }}
-    </button>
-  </header>
+  <h1 class="app-sr-only">{{ t('simulation.title') }}</h1>
+
+  @if (saved.hasValue()) {
+    <div class="cards">
+      @for (card of cards(); track card.simulation.id) {
+        <article class="tile" [class.selected]="selectedId() === card.simulation.id">
+          <button
+            type="button"
+            class="open"
+            [disabled]="!instruments.hasValue()"
+            [attr.aria-pressed]="selectedId() === card.simulation.id"
+            (click)="show(card.simulation)"
+          >
+            {{ card.simulation.name }}
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            class="remove"
+            [attr.aria-label]="t('simulation.delete.label', { name: card.simulation.name })"
+            (click)="delete(card.simulation)"
+          >
+            ✕
+          </button>
+          <strong class="amount">
+            {{ card.simulation.amount | currency: 'EUR' : 'symbol' : '1.2-2' : language.current() }}
+          </strong>
+          <span>{{ t('simulation.' + card.simulation.frequency) }}</span>
+          <span>
+            {{ card.simulation.from | date: 'mediumDate' : undefined : language.current() }} -
+            {{
+              card.simulation.to
+                ? (card.simulation.to | date: 'mediumDate' : undefined : language.current())
+                : t('simulation.today')
+            }}
+          </span>
+          <dl>
+            @for (mix of card.mixes; track mix.name) {
+              <div>
+                <dt>{{ mix.name }}</dt>
+                <dd [title]="mix.text">{{ mix.text }}</dd>
+              </div>
+            }
+          </dl>
+        </article>
+      }
+      <button type="button" class="tile add-tile" [disabled]="!instruments.hasValue()" (click)="configure()">
+        <span aria-hidden="true">+</span>
+        <span>{{ t('simulation.new') }}</span>
+      </button>
+    </div>
+    @if (!saved.value().length && !columns().length) {
+      <p class="note">{{ t('simulation.empty') }}</p>
+    }
+  }
 
   @if (instruments.isLoading() || results.isLoading()) {
     <mat-progress-bar mode="indeterminate" />
@@ -17,7 +61,16 @@
 
   @if (errorCode(); as code) {
     <p class="error" role="alert">{{ t('errors.' + code) }}</p>
-  } @else if (columns().length) {
+  }
+
+  @if (columns().length) {
+    <div class="result-actions" #results>
+      <button mat-button type="button" (click)="configure()">{{ t('simulation.edit') }}</button>
+      @if (selectedId() === null) {
+        <button mat-flat-button type="button" (click)="save()">{{ t('simulation.save') }}</button>
+      }
+    </div>
+
     @if (differentPeriods()) {
       <p role="status">{{ t('simulation.differentPeriods') }}</p>
     }
@@ -102,7 +155,5 @@
         <p class="note">{{ t('simulation.legend') }}</p>
       </mat-card-content>
     </mat-card>
-  } @else if (!results.isLoading()) {
-    <p>{{ t('simulation.empty') }}</p>
   }
 </ng-container>

@@ -1,10 +1,9 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective } from 'ngx-echarts';
@@ -20,11 +19,9 @@ import { themeColor } from '../../core/theme/theme-color';
     CurrencyPipe,
     DatePipe,
     DecimalPipe,
-    MatButtonModule,
     MatCardModule,
     MatProgressBarModule,
     NgxEchartsDirective,
-    RouterLink,
     TranslocoDirective,
   ],
   templateUrl: './instrument-detail.html',

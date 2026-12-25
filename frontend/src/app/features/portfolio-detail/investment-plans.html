@@ -12,8 +12,11 @@
           @for (plan of plans.value(); track plan.id) {
             <li>
               <div class="title">
-                <strong>{{ byId().get(plan.instrumentId)?.ticker }}</strong>
-                <span>{{ byId().get(plan.instrumentId)?.name }}</span>
+                <div>
+                  <strong>{{ byId().get(plan.instrumentId)?.name }}</strong>
+                  <span>{{ byId().get(plan.instrumentId)?.ticker }}</span>
+                </div>
+                <button mat-icon-button type="button" [attr.aria-label]="t('plans.delete')" (click)="delete(plan)">✕</button>
               </div>
               <dl>
                 <div>
@@ -35,14 +38,6 @@
                   </dd>
                 </div>
               </dl>
-              @if (confirming() === plan.id) {
-                <span>
-                  <button mat-button type="button" (click)="confirming.set(null)">{{ t('plans.keep') }}</button>
-                  <button mat-flat-button type="button" (click)="delete(plan.id)">{{ t('plans.confirm') }}</button>
-                </span>
-              } @else {
-                <button mat-button type="button" (click)="confirming.set(plan.id)">{{ t('plans.delete') }}</button>
-              }
             </li>
           } @empty {
             <li>{{ t('plans.empty') }}</li>

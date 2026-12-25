@@ -9,11 +9,6 @@ ul {
 }
 
 li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
   padding: 12px 0;
 }
 
@@ -21,19 +16,32 @@ li + li {
   border-top: 1px solid var(--mat-sys-outline-variant);
 }
 
-// Siglas y nombre del instrumento en su propia línea
+// Nombre del instrumento con sus siglas debajo y el botón de borrar en la esquina
 .title {
   display: flex;
-  flex-basis: 100%;
-  flex-wrap: wrap;
-  gap: 0 8px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  span {
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-label-medium);
+  }
 }
 
+// Columnas iguales en todos los planes, como en el historial
 dl {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 32px;
-  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 0;
 }
 
 dt {

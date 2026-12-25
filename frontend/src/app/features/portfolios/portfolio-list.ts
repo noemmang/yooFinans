@@ -1,41 +1,59 @@
-import { Component, TemplateRef, computed, inject } from '@angular/core';
+import { Component, TemplateRef, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { errorCodeOf } from '../../core/api/api-error';
+import { Portfolio } from '../../core/api/api.models';
+import { NotificationsApi } from '../../core/api/notifications-api';
 import { PortfoliosApi } from '../../core/api/portfolios-api';
+import { confirmDelete } from '../../shared/confirm-dialog/confirm-dialog';
 import { CreatePortfolioForm } from './create-portfolio-form';
+import { PortfolioCard } from './portfolio-card';
 
-// Pantalla de carteras: lista con su importe de partida y un botón flotante para crear otra
+// Pantalla de carteras: una tarjeta por cartera y otra con «+» para crear; borrar pide confirmación
 @Component({
   selector: 'app-portfolio-list',
-  imports: [
-    CreatePortfolioForm,
-    MatButtonModule,
-    MatCardModule,
-    MatDialogModule,
-    MatProgressBarModule,
-    RouterLink,
-    TranslocoDirective,
-  ],
+  imports: [CreatePortfolioForm, MatDialogModule, MatProgressBarModule, PortfolioCard, TranslocoDirective],
   templateUrl: './portfolio-list.html',
-  styleUrl: './portfolio-list.scss',
+  styleUrls: ['../../shared/card-grid.scss', './portfolio-list.scss'],
 })
 export class PortfolioList {
   private readonly api = inject(PortfoliosApi);
   private readonly dialog = inject(MatDialog);
+  private readonly notifications = inject(NotificationsApi);
 
-  // El idioma activo decide el formato de los importes (1.234,56 € o €1,234.56)
   protected readonly portfolios = rxResource({ stream: () => this.api.list() });
+  private readonly deleteError = signal<string | null>(null);
 
-  // Código de error al cargar la lista (o null); el texto lo pone Transloco
-  protected readonly loadErrorCode = computed(() => (this.portfolios.error() ? errorCodeOf(this.portfolios.error()) : null));
+  // Código de error al cargar o borrar (o null); el texto lo pone Transloco
+  protected readonly errorCode = computed(() =>
+    this.portfolios.error() ? errorCodeOf(this.portfolios.error()) : this.deleteError(),
+  );
 
   protected open(content: TemplateRef<unknown>): void {
     this.dialog.open(content, { width: '720px', maxWidth: '94vw', maxHeight: '96vh' });
+  }
+
+  protected delete(portfolio: Portfolio): void {
+    confirmDelete(this.dialog, {
+      title: 'portfolios.delete.title',
+      message: 'portfolios.delete.message',
+      confirm: 'portfolios.delete.confirm',
+      params: { name: portfolio.name },
+    }).subscribe(() => {
+      this.deleteError.set(null);
+      this.api.delete(portfolio.id).subscribe({
+        next: () => {
+          this.portfolios.reload();
+          // Sus avisos se borran con ella
+          this.notifications.refreshUnread();
+        },
+        error: (error: unknown) => {
+          this.deleteError.set(errorCodeOf(error));
+          this.portfolios.reload();
+        },
+      });
+    });
   }
 }

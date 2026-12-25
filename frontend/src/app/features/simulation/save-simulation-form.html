@@ -1,0 +1,26 @@
+<ng-container *transloco="let t">
+  <h2 mat-dialog-title>{{ t('simulation.save') }}</h2>
+  <mat-dialog-content>
+    <form id="saveSimulationForm" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <mat-form-field class="wide">
+        <mat-label>{{ t('simulation.name') }}</mat-label>
+        <input matInput formControlName="name" autocomplete="off" />
+        @if (form.controls.name.hasError('maxlength')) {
+          <mat-error>{{ t('validation.maxLength', { max: 50 }) }}</mat-error>
+        } @else {
+          <mat-error>{{ t('validation.required') }}</mat-error>
+        }
+      </mat-form-field>
+      @if (errorCode(); as code) {
+        <p class="error" role="alert">{{ t('errors.' + code) }}</p>
+      }
+      @if (saving()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+    </form>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close [disabled]="saving()">{{ t('dialog.close') }}</button>
+    <button mat-flat-button type="submit" form="saveSimulationForm" [disabled]="saving()">{{ t('simulation.saveSubmit') }}</button>
+  </mat-dialog-actions>
+</ng-container>

@@ -53,7 +53,7 @@
       <ng-container formArrayName="weights">
         @for (row of form.controls.weights.controls; track row; let i = $index) {
           <fieldset class="wide weights" [formGroupName]="i">
-            <legend>{{ data.instruments[i].ticker }} - {{ data.instruments[i].name }}</legend>
+            <legend>{{ data.instruments[i].name }} ({{ data.instruments[i].ticker }})</legend>
             @for (side of ['a', 'b']; track side) {
               <mat-form-field>
                 <mat-label

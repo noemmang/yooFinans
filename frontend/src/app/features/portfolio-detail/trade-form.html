@@ -32,7 +32,7 @@
           <mat-label>{{ t('trade.instrument') }}</mat-label>
           <mat-select formControlName="instrumentId">
             @for (instrument of options(); track instrument.id) {
-              <mat-option [value]="instrument.id">{{ instrument.ticker }} - {{ instrument.name }}</mat-option>
+              <mat-option [value]="instrument.id">{{ instrument.name }} ({{ instrument.ticker }})</mat-option>
             }
           </mat-select>
           @if (lastPrice(); as last) {

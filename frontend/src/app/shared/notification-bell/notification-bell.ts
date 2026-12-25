@@ -2,12 +2,15 @@ import { formatCurrency, formatDate } from '@angular/common';
 import { Component, ElementRef, inject, signal } from '@angular/core';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { InstrumentsApi } from '../../core/api/instruments-api';
 import { AppNotification } from '../../core/api/api.models';
 import { NotificationsApi } from '../../core/api/notifications-api';
 import { LanguageService } from '../../core/i18n/language.service';
+import { confirmDelete } from '../confirm-dialog/confirm-dialog';
 
 // Campana de la barra superior: insignia con los avisos sin leer y panel lateral con la lista
 @Component({
@@ -17,7 +20,7 @@ import { LanguageService } from '../../core/i18n/language.service';
   styleUrl: './notification-bell.scss',
   host: {
     '(document:click)': 'closeIfOutside($event)',
-    '(document:keydown.escape)': 'open.set(false)',
+    '(document:keydown.escape)': 'closeOnEscape()',
   },
 })
 export class NotificationBell {
@@ -26,12 +29,23 @@ export class NotificationBell {
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly open = signal(false);
+  private readonly instrumentsApi = inject(InstrumentsApi);
+  private readonly dialog = inject(MatDialog);
+  // El aviso solo guarda las siglas: el nombre sale del catálogo
+  private readonly names = signal(new Map<string, string>());
 
   // Al abrir se recarga, porque el sondeo solo trae el número
   protected toggle(): void {
     this.open.update((open) => !open);
     if (this.open()) {
       this.notifications.load();
+      if (!this.names().size) {
+        // Si falla se muestran las siglas
+        this.instrumentsApi.list().subscribe({
+          next: (list) => this.names.set(new Map(list.map((i) => [i.ticker, i.name]))),
+          error: () => undefined,
+        });
+      }
     }
   }
 
@@ -49,7 +63,7 @@ export class NotificationBell {
     const lang = this.language.current();
     const money = (value: number | null) => (value === null ? '' : formatCurrency(value, lang, '€', 'EUR', '1.2-6'));
     return {
-      ticker: n.ticker ?? '',
+      name: this.names().get(n.ticker ?? '') ?? n.ticker ?? '',
       price: money(n.price),
       target: money(n.targetPrice),
       amount: money(n.amount),
@@ -80,7 +94,33 @@ export class NotificationBell {
 
   // Se mira la ruta del evento porque el botón pulsado puede haber desaparecido ya del panel
   protected closeIfOutside(event: Event): void {
-    if (this.open() && !event.composedPath().includes(this.host.nativeElement)) {
+    const path = event.composedPath();
+    // Los clics en la ventana de confirmación no cierran el panel
+    const inOverlay = path.some((el) => el instanceof Element && el.matches('.cdk-overlay-container, .cdk-overlay-popover'));
+    if (this.open() && !inOverlay && !path.includes(this.host.nativeElement)) {
+      this.open.set(false);
+    }
+  }
+
+  protected remove(n: AppNotification): void {
+    confirmDelete(this.dialog, {
+      title: 'notifications.removeTitle',
+      message: 'notifications.removeMessage',
+      confirm: 'notifications.remove',
+    }).subscribe(() => this.notifications.remove(n.id));
+  }
+
+  protected removeAll(): void {
+    confirmDelete(this.dialog, {
+      title: 'notifications.removeAllTitle',
+      message: 'notifications.removeAllMessage',
+      confirm: 'notifications.removeAll',
+    }).subscribe(() => this.notifications.removeAll());
+  }
+
+  // Con la confirmación abierta, Escape solo la cierra a ella
+  protected closeOnEscape(): void {
+    if (!this.dialog.openDialogs.length) {
       this.open.set(false);
     }
   }

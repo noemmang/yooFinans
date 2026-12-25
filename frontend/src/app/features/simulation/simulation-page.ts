@@ -1,5 +1,5 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -10,14 +10,17 @@ import type { EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective } from 'ngx-echarts';
 import { forkJoin } from 'rxjs';
 import { errorCodeOf } from '../../core/api/api-error';
+import { SavedSimulation } from '../../core/api/api.models';
 import { InstrumentsApi } from '../../core/api/instruments-api';
 import { SimulationsApi } from '../../core/api/simulations-api';
 import { LanguageService } from '../../core/i18n/language.service';
 import { themeColor } from '../../core/theme/theme-color';
+import { confirmDelete } from '../../shared/confirm-dialog/confirm-dialog';
+import { SaveSimulationForm } from './save-simulation-form';
 import { SimulationForm, SimulationFormData } from './simulation-form';
-import { SimulationSetup, toRequests } from './simulation-request';
+import { SimulationSetup, toRequests, toSetup } from './simulation-request';
 
-// Pantalla de simulación: configura uno o dos repartos y compara lo que devuelve el backend
+// Pantalla de simulación: guardadas en tarjetas, alta con «+» y comparación de lo que devuelve el backend
 @Component({
   selector: 'app-simulation-page',
   imports: [
@@ -31,7 +34,7 @@ import { SimulationSetup, toRequests } from './simulation-request';
     TranslocoDirective,
   ],
   templateUrl: './simulation-page.html',
-  styleUrl: './simulation-page.scss',
+  styleUrls: ['../../shared/card-grid.scss', './simulation-page.scss'],
 })
 export class SimulationPage {
   private readonly api = inject(SimulationsApi);
@@ -43,6 +46,41 @@ export class SimulationPage {
   protected readonly instruments = rxResource({ stream: () => this.instrumentsApi.list() });
   private readonly setup = signal<SimulationSetup | undefined>(undefined);
 
+  protected readonly saved = rxResource({ stream: () => this.api.saved() });
+  // Id de la guardada que se está viendo; null si lo que se ve está sin guardar
+  protected readonly selectedId = signal<number | null>(null);
+  private readonly actionError = signal<string | null>(null);
+  private readonly resultsStart = viewChild<ElementRef<HTMLElement>>('results');
+
+  // Cada guardada con sus repartos en texto
+  protected readonly cards = computed(() => {
+    if (!this.saved.hasValue()) {
+      return [];
+    }
+    const names = this.names();
+    return this.saved.value().map((simulation) => ({
+      simulation,
+      mixes: (['a', 'b'] as const)
+        .map((side) => ({
+          name: side.toUpperCase(),
+          text: simulation.weights
+            .filter((w) => w[side])
+            .map((w) => `${w[side]} % ${names.get(w.instrumentId) ?? ''}`)
+            .join(' + '),
+        }))
+        .filter((mix) => mix.text),
+    }));
+  });
+
+  private readonly names = computed(
+    () => new Map(this.instruments.hasValue() ? this.instruments.value().map((i) => [i.id, i.name]) : []),
+  );
+
+  // Al llegar un resultado, lleva la vista hasta él
+  constructor() {
+    effect(() => this.resultsStart()?.nativeElement.scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
+  }
+
   // Una llamada por reparto; se muestran cuando han llegado todas
   protected readonly results = rxResource({
     params: () => this.setup(),
@@ -51,8 +89,8 @@ export class SimulationPage {
   });
 
   protected readonly errorCode = computed(() => {
-    const error = this.instruments.error() ?? this.results.error();
-    return error ? errorCodeOf(error) : null;
+    const error = this.instruments.error() ?? this.saved.error() ?? this.results.error();
+    return error ? errorCodeOf(error) : this.actionError();
   });
 
   // Cada reparto con su nombre (A o B), su composición en texto y su resultado
@@ -61,12 +99,12 @@ export class SimulationPage {
     if (!setup || !this.results.hasValue() || !this.instruments.hasValue()) {
       return [];
     }
-    const tickers = new Map(this.instruments.value().map((i) => [i.id, i.ticker]));
+    const names = this.names();
     const requests = toRequests(setup);
     return this.results.value().map((result, i) => ({
       name: i === 0 ? 'A' : 'B',
       mix: requests[i].allocations
-        .map((a) => `${tickers.get(a.instrumentId)} ${a.percent} %`)
+        .map((a) => `${a.percent} % ${names.get(a.instrumentId)}`)
         .join(' + '),
       result,
     }));
@@ -151,8 +189,52 @@ export class SimulationPage {
       .afterClosed()
       .subscribe((setup?: SimulationSetup | '') => {
         if (setup) {
+          this.selectedId.set(null);
           this.setup.set(setup);
         }
       });
+  }
+
+  protected show(simulation: SavedSimulation): void {
+    this.actionError.set(null);
+    this.selectedId.set(simulation.id);
+    this.setup.set(toSetup(simulation));
+  }
+
+  protected save(): void {
+    this.dialog
+      .open(SaveSimulationForm, { data: this.setup(), width: '440px', maxWidth: '94vw' })
+      .afterClosed()
+      .subscribe((saved?: SavedSimulation | '') => {
+        if (saved) {
+          this.selectedId.set(saved.id);
+          this.saved.reload();
+        }
+      });
+  }
+
+  protected delete(simulation: SavedSimulation): void {
+    confirmDelete(this.dialog, {
+      title: 'simulation.delete.title',
+      message: 'simulation.delete.message',
+      confirm: 'simulation.delete.confirm',
+      params: { name: simulation.name },
+    }).subscribe(() => {
+      this.actionError.set(null);
+      this.api.delete(simulation.id).subscribe({
+        next: () => {
+          // Si se estaba viendo, se quitan sus resultados
+          if (this.selectedId() === simulation.id) {
+            this.selectedId.set(null);
+            this.setup.set(undefined);
+          }
+          this.saved.reload();
+        },
+        error: (error: unknown) => {
+          this.actionError.set(errorCodeOf(error));
+          this.saved.reload();
+        },
+      });
+    });
   }
 }

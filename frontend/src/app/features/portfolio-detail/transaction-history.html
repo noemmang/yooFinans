@@ -15,7 +15,7 @@
         <mat-select [value]="instrumentId()" (selectionChange)="filterByInstrument($event.value)">
           <mat-option [value]="0">{{ t('detail.all') }}</mat-option>
           @for (instrument of instruments(); track instrument.id) {
-            <mat-option [value]="instrument.id">{{ instrument.ticker }}</mat-option>
+            <mat-option [value]="instrument.id">{{ instrument.name }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
@@ -31,7 +31,7 @@
         @for (tx of history.value().items; track tx.id) {
           <li>
             <div class="row">
-              <strong>{{ t(tx.type === 'BUY' ? 'trade.buy' : 'trade.sell') }} {{ tickers().get(tx.instrumentId) }}</strong>
+              <strong>{{ t(tx.type === 'BUY' ? 'trade.buy' : 'trade.sell') }} {{ names().get(tx.instrumentId) }}</strong>
               <span>{{ tx.executionDate | date: 'mediumDate' : undefined : language.current() }}</span>
             </div>
             <dl>
