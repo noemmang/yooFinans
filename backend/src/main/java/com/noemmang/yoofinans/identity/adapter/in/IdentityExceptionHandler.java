@@ -8,6 +8,7 @@ import com.noemmang.yoofinans.identity.domain.InvalidUsernameException;
 import com.noemmang.yoofinans.identity.domain.PasswordTooLongException;
 import com.noemmang.yoofinans.identity.domain.UserNotFoundException;
 import com.noemmang.yoofinans.identity.domain.UsernameAlreadyUsedException;
+import com.noemmang.yoofinans.identity.domain.WrongPasswordException;
 import com.noemmang.yoofinans.shared.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +23,12 @@ public class IdentityExceptionHandler {
     @ExceptionHandler(EmailAlreadyRegisteredException.class)
     public ResponseEntity<ErrorResponse> handleEmailAlreadyRegistered() {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse("EMAIL_ALREADY_REGISTERED"));
+    }
+
+    // Contraseña actual incorrecta: 400 y no 401, para que el frontend no lo tome por sesión caducada
+    @ExceptionHandler(WrongPasswordException.class)
+    public ResponseEntity<ErrorResponse> handleWrongPassword() {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse("WRONG_PASSWORD"));
     }
 
     // Credenciales incorrectas: 401 con código INVALID_CREDENTIALS

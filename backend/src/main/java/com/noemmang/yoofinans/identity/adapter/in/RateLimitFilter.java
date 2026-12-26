@@ -49,7 +49,7 @@ class RateLimitFilter extends OncePerRequestFilter {
         }
         return switch (request.getServletPath()) {
             case "/api/auth/register" -> registrations;
-            case "/api/auth/login" -> logins;
+            case "/api/auth/login", "/api/users/me/password", "/api/users/me/delete" -> logins;
             default -> null;
         };
     }

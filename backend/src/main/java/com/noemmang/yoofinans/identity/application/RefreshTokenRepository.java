@@ -18,4 +18,7 @@ public interface RefreshTokenRepository {
 
     // Revoca todos los tokens activos de un usuario
     void revokeAllActiveByUserId(Long userId, Instant revokedAt);
+
+    // Borra todos los tokens de un usuario
+    void deleteAllByUserId(Long userId);
 }

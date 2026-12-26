@@ -22,4 +22,9 @@ interface SpringDataRefreshTokenJpa extends JpaRepository<RefreshTokenEntity, Lo
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update RefreshTokenEntity t set t.revokedAt = :revokedAt where t.userId = :userId and t.revokedAt is null")
     int revokeAllActiveByUserId(@Param("userId") Long userId, @Param("revokedAt") Instant revokedAt);
+
+    // Borra todos los tokens de un usuario
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from RefreshTokenEntity t where t.userId = :userId")
+    void deleteAllOfUser(@Param("userId") Long userId);
 }

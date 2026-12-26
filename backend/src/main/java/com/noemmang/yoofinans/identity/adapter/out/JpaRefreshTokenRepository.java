@@ -35,4 +35,9 @@ class JpaRefreshTokenRepository implements RefreshTokenRepository {
     public void revokeAllActiveByUserId(Long userId, Instant revokedAt) {
         jpa.revokeAllActiveByUserId(userId, revokedAt);
     }
+
+    @Override
+    public void deleteAllByUserId(Long userId) {
+        jpa.deleteAllOfUser(userId);
+    }
 }

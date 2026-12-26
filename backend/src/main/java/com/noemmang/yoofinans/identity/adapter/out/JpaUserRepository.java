@@ -32,6 +32,16 @@ class JpaUserRepository implements UserRepository {
         return jpa.findById(id).map(UserEntity::toDomain);
     }
 
+    @Override
+    public void updatePasswordHash(Long userId, String passwordHash) {
+        jpa.updatePasswordHash(userId, passwordHash);
+    }
+
+    @Override
+    public void deleteById(Long userId) {
+        jpa.deleteUser(userId);
+    }
+
     // Guarda y fuerza el INSERT; si dos registros idénticos coinciden a la vez, la unicidad de la base de datos lo detecta aquí
     @Override
     public User save(User user) {

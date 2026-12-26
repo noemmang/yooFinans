@@ -17,4 +17,10 @@ public interface UserRepository {
 
     // Guarda un usuario nuevo y lo devuelve con id y fecha; lanza EmailAlreadyRegisteredException si el correo ya existe
     User save(User user);
+
+    // Sustituye el hash de la contraseña
+    void updatePasswordHash(Long userId, String passwordHash);
+
+    // Borra el usuario y, en cascada, sus datos
+    void deleteById(Long userId);
 }
