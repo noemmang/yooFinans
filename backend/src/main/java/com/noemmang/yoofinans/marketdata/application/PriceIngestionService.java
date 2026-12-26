@@ -55,7 +55,7 @@ public class PriceIngestionService {
 
     // Descarga la serie de un instrumento: guarda las fechas nuevas y, si la fuente ha cambiado un cierre ya guardado, lo guarda como vigente conservando el anterior
     private void ingest(Instrument instrument) {
-        PriceProvider priceProvider = providerFor(instrument.getExchangeMic());
+        PriceProvider priceProvider = providerFor(instrument);
         List<DailyClose> closes = priceProvider.fetchDailyCloses(instrument.getTicker(), instrument.getExchangeMic())
                 .stream().sorted(Comparator.comparing(DailyClose::date)).toList();
         Map<LocalDate, BigDecimal> stored = marketPriceRepository.findClosesByInstrumentId(instrument.getId());
@@ -86,9 +86,13 @@ public class PriceIngestionService {
                 newPrices.size(), corrections.size());
     }
 
-    // Elige la primera fuente que cubre la bolsa del instrumento; sin ninguna, falla solo ese instrumento
-    private PriceProvider providerFor(String exchangeMic) {
-        return priceProviders.stream().filter(provider -> provider.supports(exchangeMic)).findFirst()
+    // La fuente fijada en el instrumento manda; sin ella, la primera que cubre su bolsa. Sin ninguna, falla solo ese instrumento
+    private PriceProvider providerFor(Instrument instrument) {
+        String source = instrument.getPriceSource();
+        String exchangeMic = instrument.getExchangeMic();
+        return priceProviders.stream()
+                .filter(provider -> source == null ? provider.supports(exchangeMic) : provider.sourceName().equals(source))
+                .findFirst()
                 .orElseThrow(() -> new IllegalStateException("Sin fuente de precios para la bolsa " + exchangeMic));
     }
 

@@ -56,6 +56,10 @@ public class Instrument {
     @Column(name = "issuer", nullable = false, length = 100)
     private String issuer;
 
+    // Fuente de precios fijada para este instrumento; sin valor, se elige por la bolsa
+    @Column(name = "price_source", length = 20)
+    private String priceSource;
+
     // Fecha de alta: la rellena Hibernate al insertar y no cambia nunca
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -87,5 +91,6 @@ public class Instrument {
     public String getExchangeMic() { return exchangeMic; }
     public String getCurrency() { return currency; }
     public String getIssuer() { return issuer; }
+    public String getPriceSource() { return priceSource; }
     public Instant getCreatedAt() { return createdAt; }
 }

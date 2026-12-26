@@ -73,6 +73,19 @@ class PriceIngestionServiceTest {
     }
 
     @Test
+    void theSourceFixedInTheInstrumentWinsOverTheExchange() {
+        PriceProvider fixed = mock(PriceProvider.class);
+        when(fixed.sourceName()).thenReturn("EODHD");
+        when(instrument.getPriceSource()).thenReturn("EODHD");
+        service = new PriceIngestionService(instrumentRepository, List.of(priceProvider, fixed), marketPriceRepository);
+
+        service.ingestAll();
+
+        verify(fixed).fetchDailyCloses("SXR8", "XETR");
+        verify(priceProvider, never()).fetchDailyCloses("SXR8", "XETR");
+    }
+
+    @Test
     void savesOnlyDatesNotStoredYet() {
         LocalDate stored = LocalDate.of(2026, 12, 1);
         LocalDate fresh = LocalDate.of(2026, 12, 2);

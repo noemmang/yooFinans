@@ -13,13 +13,15 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
-// Adaptador de EODHD: valor liquidativo diario de fondos europeos por ISIN (plan gratuito: 20 llamadas al día y 1 año)
+// Adaptador de EODHD: fondos europeos por ISIN y ETF de Xetra por ticker (plan gratuito: 20 llamadas al día y 1 año)
 @Component
 @Profile("ingestion")
 class EodhdPriceProvider implements PriceProvider {
 
     // Código MIC que significa "sin mercado": así están en el catálogo los fondos no cotizados
     private static final String NO_MARKET = "XXXX";
+
+    private static final String XETRA_MARKET = "XETR";
 
     private final RestClient restClient;
     private final String apiKey;
@@ -45,9 +47,10 @@ class EodhdPriceProvider implements PriceProvider {
         return "EODHD";
     }
 
-    // Recibe el ISIN como ticker y devuelve el último año de valores liquidativos; sin datos, lanza excepción
+    // Devuelve el último año de cierres (en un fondo, el ticker es su ISIN); sin datos, lanza excepción
     @Override
     public List<DailyClose> fetchDailyCloses(String ticker, String exchangeMic) {
+        String suffix = XETRA_MARKET.equals(exchangeMic) ? ".XETRA" : ".EUFUND";
         Bar[] bars;
         try {
             bars = restClient.get()
@@ -55,7 +58,7 @@ class EodhdPriceProvider implements PriceProvider {
                             .queryParam("fmt", "json")
                             .queryParam("from", LocalDate.now().minusYears(1))
                             .queryParam("api_token", apiKey)
-                            .build(ticker + ".EUFUND"))
+                            .build(ticker + suffix))
                     .retrieve()
                     .body(Bar[].class);
         } catch (RestClientException e) {

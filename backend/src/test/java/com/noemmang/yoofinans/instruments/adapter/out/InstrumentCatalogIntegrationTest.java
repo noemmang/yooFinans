@@ -14,7 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
 
-// Catálogo contra PostgreSQL real: datos de las migraciones V2 y V20 y restricciones de unicidad y formato de ISIN
+// Catálogo contra PostgreSQL real: datos de las migraciones V2, V20 y V21 y restricciones de unicidad y formato de ISIN
 @IntegrationTest
 @Transactional
 class InstrumentCatalogIntegrationTest {
@@ -22,10 +22,10 @@ class InstrumentCatalogIntegrationTest {
     @Autowired SpringDataInstrumentRepository repository;
 
     @Test
-    void initialCatalogHasTwoEtfsInXetraAndTwoUnlistedFunds() {
+    void initialCatalogHasSixEtfsInXetraAndTwoUnlistedFunds() {
         List<Instrument> instruments = repository.findAll();
 
-        assertEquals(Set.of("SXR8", "EUNL", "IE00B03HCZ61", "IE0032126645"),
+        assertEquals(Set.of("SXR8", "EUNL", "VAGF", "CEMD", "CEMK", "IS3N", "IE00B03HCZ61", "IE0032126645"),
                 instruments.stream().map(Instrument::getTicker).collect(Collectors.toSet()));
         for (Instrument instrument : instruments) {
             boolean fund = instrument.getInstrumentType() == InstrumentType.FUND;
