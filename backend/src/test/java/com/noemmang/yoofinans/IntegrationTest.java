@@ -12,7 +12,9 @@ import org.springframework.context.annotation.Import;
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-        "POSTGRES_PASSWORD=unused-in-tests", "JWT_SECRET=test-only-secret-with-more-than-32-characters" })
+        "POSTGRES_PASSWORD=unused-in-tests", "JWT_SECRET=test-only-secret-with-more-than-32-characters",
+        // Todos los tests comparten IP: sin límites altos el registro se bloquearía
+        "yoofinans.security.register-limit=100000", "yoofinans.security.login-limit=100000" })
 @Import(TestcontainersConfiguration.class)
 public @interface IntegrationTest {
 }

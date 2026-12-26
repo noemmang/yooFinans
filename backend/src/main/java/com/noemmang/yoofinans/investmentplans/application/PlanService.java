@@ -4,6 +4,7 @@ import com.noemmang.yoofinans.instruments.application.InstrumentRepository;
 import com.noemmang.yoofinans.instruments.domain.InstrumentNotFoundException;
 import com.noemmang.yoofinans.investmentplans.domain.Frequency;
 import com.noemmang.yoofinans.investmentplans.domain.InvestmentPlan;
+import com.noemmang.yoofinans.investmentplans.domain.PlanLimitReachedException;
 import com.noemmang.yoofinans.investmentplans.domain.PlanNotFoundException;
 import com.noemmang.yoofinans.investmentplans.domain.StartDateWithoutPricesException;
 import com.noemmang.yoofinans.marketdata.application.MarketPriceRepository;
@@ -25,6 +26,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional
 public class PlanService {
+
+    // Cada plan genera compras sin intervención: el límite evita llenar la base con el registro abierto
+    public static final int MAX_PLANS_PER_PORTFOLIO = 10;
 
     private static final LocalDate FIRST_DATE = LocalDate.of(1900, 1, 1);
     private static final LocalDate LAST_DATE = LocalDate.of(9999, 12, 31);
@@ -48,7 +52,7 @@ public class PlanService {
     }
 
     // Crea el plan y hace en el momento las compras que ya tengan precio (si empieza en el pasado)
-    // Lanza PortfolioNotFound, InstrumentNotFound, NoPriceAvailable, CurrencyMismatch o StartDateWithoutPrices
+    // Lanza PortfolioNotFound, InstrumentNotFound, NoPriceAvailable, CurrencyMismatch, StartDateWithoutPrices o PlanLimitReached
     public InvestmentPlan create(Long userId, Long portfolioId, Long instrumentId, BigDecimal amount,
                                  Frequency frequency, LocalDate startDate) {
         Portfolio portfolio = portfolioService.getForUpdate(userId, portfolioId);
@@ -61,6 +65,9 @@ public class PlanService {
         }
         if (marketPriceRepository.findByInstrumentIdBetween(instrumentId, FIRST_DATE, startDate).isEmpty()) {
             throw new StartDateWithoutPricesException();
+        }
+        if (planRepository.findAllByPortfolioId(portfolioId).size() >= MAX_PLANS_PER_PORTFOLIO) {
+            throw new PlanLimitReachedException();
         }
         InvestmentPlan plan = planRepository.save(
                 new InvestmentPlan(null, portfolioId, instrumentId, amount, frequency, startDate, 0));

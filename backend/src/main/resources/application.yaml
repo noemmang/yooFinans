@@ -33,3 +33,8 @@ yoofinans:
     access-token-minutes: 15
     # Duración del refresh token
     refresh-token-days: 14
+    # Origen del frontend autorizado por CORS
+    allowed-origin: ${ALLOWED_ORIGIN:http://localhost:4200}
+    # Registros por IP y hora, e intentos de login por IP cada 15 minutos
+    register-limit: 5
+    login-limit: 20

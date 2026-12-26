@@ -1,5 +1,6 @@
 package com.noemmang.yoofinans.investmentplans.adapter.in;
 
+import com.noemmang.yoofinans.investmentplans.domain.PlanLimitReachedException;
 import com.noemmang.yoofinans.investmentplans.domain.PlanNotFoundException;
 import com.noemmang.yoofinans.investmentplans.domain.StartDateWithoutPricesException;
 import com.noemmang.yoofinans.shared.ErrorResponse;
@@ -15,6 +16,11 @@ public class PlanExceptionHandler {
     @ExceptionHandler(PlanNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound() {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse("PLAN_NOT_FOUND"));
+    }
+
+    @ExceptionHandler(PlanLimitReachedException.class)
+    public ResponseEntity<ErrorResponse> handleLimitReached() {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse("PLAN_LIMIT_REACHED"));
     }
 
     @ExceptionHandler(StartDateWithoutPricesException.class)
