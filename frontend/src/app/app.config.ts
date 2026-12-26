@@ -17,6 +17,7 @@ import * as echarts from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
 import { provideEchartsCore } from 'ngx-echarts';
 import { routes } from './app.routes';
+import { apiBaseUrlInterceptor } from './core/api/api-base-url.interceptor';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { AuthService } from './core/auth/auth.service';
 import { TranslocoHttpLoader } from './transloco-loader';
@@ -31,7 +32,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([authInterceptor, apiBaseUrlInterceptor])),
     // Antes de pintar la primera pantalla intenta recuperar la sesión con el refresh token guardado
     provideAppInitializer(() => inject(AuthService).restoreSession()),
     provideEchartsCore({ echarts }),

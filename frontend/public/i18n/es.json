@@ -108,6 +108,8 @@
     "maxLength": "Máximo {{max}} caracteres"
   },
   "errors": {
+    "TOO_MANY_REQUESTS": "Demasiados intentos. Espera un rato y vuelve a probar",
+    "PLAN_LIMIT_REACHED": "Esta cartera ya tiene el máximo de 10 planes",
     "HISTORY_HAS_GAPS": "Al histórico de precios le faltan días en ese periodo.",
     "INVALID_SIMULATION": "La simulación no es válida: revisa que el reparto sume 100 %.",
     "INSTRUMENT_NOT_FOUND": "El instrumento no existe",

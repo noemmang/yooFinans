@@ -312,3 +312,20 @@ html .mat-calendar-body-disabled > .mat-calendar-body-cell-content:not(.mat-cale
   color: var(--mat-sys-on-surface);
   opacity: 0.25;
 }
+
+// Indicador de arranque que Angular sustituye al pintar la primera pantalla
+.boot-spinner {
+  width: 40px;
+  height: 40px;
+  margin: 40vh auto 0;
+  border: 4px solid var(--mat-sys-surface-container);
+  border-top-color: var(--mat-sys-primary);
+  border-radius: 50%;
+  animation: boot-spin 0.8s linear infinite;
+}
+
+@keyframes boot-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

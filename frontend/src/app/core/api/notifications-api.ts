@@ -29,7 +29,8 @@ export class NotificationsApi {
   start(): void {
     this.stop();
     this.refreshUnread();
-    this.timer = setInterval(() => this.refreshUnread(), POLL_MS);
+    // Con la pestaña oculta no se sondea: cada petición mantendría la API despierta y consumiendo
+    this.timer = setInterval(() => document.hidden || this.refreshUnread(), POLL_MS);
   }
 
   // Al cerrar sesión: para el sondeo y olvida todo

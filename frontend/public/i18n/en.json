@@ -108,6 +108,8 @@
     "maxLength": "At most {{max}} characters"
   },
   "errors": {
+    "TOO_MANY_REQUESTS": "Too many attempts. Wait a while and try again",
+    "PLAN_LIMIT_REACHED": "This portfolio already has the maximum of 10 plans",
     "HISTORY_HAS_GAPS": "The price history has missing days in that period.",
     "INVALID_SIMULATION": "Invalid simulation: check that the allocation adds up to 100%.",
     "INSTRUMENT_NOT_FOUND": "The instrument does not exist",
