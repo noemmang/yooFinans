@@ -49,4 +49,12 @@ class HoldingTest {
     void removeRejectsMoreSharesThanHeld() {
         assertThrows(InsufficientSharesException.class, () -> holding("5.000000").remove(new BigDecimal("5.000001")));
     }
+
+    @Test
+    void takesAPercentageRoundingDownAndAllOfItAtOneHundred() {
+        Holding holding = Holding.open(1L, 2L, new BigDecimal("1.000001"));
+
+        assertEquals(new BigDecimal("0.500000"), holding.portion(new BigDecimal("50")));
+        assertEquals(new BigDecimal("1.000001"), holding.portion(new BigDecimal("100")));
+    }
 }

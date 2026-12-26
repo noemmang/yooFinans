@@ -1,6 +1,7 @@
 package com.noemmang.yoofinans.trading.domain;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 // Posición de una cartera en un instrumento: cuántas participaciones tiene; id es null hasta que se guarda
 public record Holding(Long id, Long portfolioId, Long instrumentId, BigDecimal shares) {
@@ -21,6 +22,11 @@ public record Holding(Long id, Long portfolioId, Long instrumentId, BigDecimal s
             throw new InsufficientSharesException();
         }
         return new Holding(id, portfolioId, instrumentId, shares.subtract(fewerShares));
+    }
+
+    // Participaciones que corresponden a un porcentaje de la posición, a 6 decimales hacia abajo (100 es todo)
+    public BigDecimal portion(BigDecimal percent) {
+        return shares.multiply(percent).divide(new BigDecimal("100"), 6, RoundingMode.DOWN);
     }
 
     // Indica si ya no quedan participaciones (la fila se borra en lugar de guardarse a cero)

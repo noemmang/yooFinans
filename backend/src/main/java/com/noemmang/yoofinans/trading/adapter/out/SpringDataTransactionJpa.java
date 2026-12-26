@@ -22,7 +22,8 @@ interface SpringDataTransactionJpa extends JpaRepository<TransactionEntity, Long
     Page<TransactionEntity> findPage(@Param("portfolioId") Long portfolioId, @Param("types") Collection<TransactionType> types,
                                      @Param("instrumentId") long instrumentId, Pageable pageable);
 
-    // Fecha de ejecución más reciente de una cartera; null si no tiene operaciones
-    @Query("select max(t.executionDate) from TransactionEntity t where t.portfolioId = :portfolioId")
-    LocalDate findLastExecutionDate(@Param("portfolioId") Long portfolioId);
+    // Fecha de ejecución más reciente de un instrumento en la cartera; null si no tiene operaciones
+    @Query("select max(t.executionDate) from TransactionEntity t where t.portfolioId = :portfolioId and t.instrumentId = :instrumentId")
+    LocalDate findLastExecutionDate(@Param("portfolioId") Long portfolioId,
+                                    @Param("instrumentId") Long instrumentId);
 }

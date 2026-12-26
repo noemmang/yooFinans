@@ -41,8 +41,11 @@ public class TradingController {
     @ResponseStatus(HttpStatus.CREATED)
     public TransactionResponse sell(@AuthenticationPrincipal Jwt jwt, @PathVariable Long portfolioId,
                                     @Valid @RequestBody SellRequest request) {
-        return TransactionResponse.from(tradingService.sell(userId(jwt), portfolioId, request.instrumentId(),
-                request.shares(), request.tradeDate()));
+        Long userId = userId(jwt);
+        return TransactionResponse.from(request.percent() == null
+                ? tradingService.sell(userId, portfolioId, request.instrumentId(), request.shares(), request.tradeDate())
+                : tradingService.sellPercent(userId, portfolioId, request.instrumentId(), request.percent(),
+                        request.tradeDate()));
     }
 
     // GET .../transactions?page=&type=&instrumentId=: página de 10 operaciones, de la más reciente a la más antigua

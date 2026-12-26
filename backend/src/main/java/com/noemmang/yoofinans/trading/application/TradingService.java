@@ -1,5 +1,6 @@
 package com.noemmang.yoofinans.trading.application;
 
+import com.noemmang.yoofinans.trading.domain.AmountTooSmallException;
 import com.noemmang.yoofinans.instruments.application.InstrumentRepository;
 import com.noemmang.yoofinans.instruments.domain.InstrumentNotFoundException;
 import com.noemmang.yoofinans.marketdata.application.MarketPriceRepository;
@@ -49,11 +50,10 @@ public class TradingService {
     }
 
     // Compra por importe al cierre de la fecha indicada (o de la última sesión si tradeDate es null); cuenta como dinero aportado (importe más comisión), sin límite de saldo
-    // Lanza PortfolioNotFound, InstrumentNotFound, NoPriceAvailable, PriceNotReliable, CurrencyMismatch, TradeDateBeforeLastTrade o AmountTooSmall
+    // Lanza PortfolioNotFound, InstrumentNotFound, NoPriceAvailable, PriceNotReliable, CurrencyMismatch o AmountTooSmall
     public Transaction buy(Long userId, Long portfolioId, Long instrumentId, BigDecimal amount, LocalDate tradeDate) {
         Portfolio portfolio = portfolioService.getForUpdate(userId, portfolioId);
         MarketPrice price = executionPrice(portfolio, instrumentId, tradeDate);
-        ensureNotBeforeLastTrade(portfolioId, price.priceDate());
         return recordBuy(portfolio, instrumentId, price, amount);
     }
 
@@ -76,7 +76,7 @@ public class TradingService {
     public Transaction sell(Long userId, Long portfolioId, Long instrumentId, BigDecimal shares, LocalDate tradeDate) {
         Portfolio portfolio = portfolioService.getForUpdate(userId, portfolioId);
         MarketPrice price = executionPrice(portfolio, instrumentId, tradeDate);
-        ensureNotBeforeLastTrade(portfolioId, price.priceDate());
+        ensureNotBeforeLastTrade(portfolioId, instrumentId, price.priceDate());
 
         Holding holding = holdingRepository.findByPortfolioIdAndInstrumentId(portfolioId, instrumentId)
                 .orElseThrow(InsufficientSharesException::new);
@@ -90,6 +90,19 @@ public class TradingService {
             holdingRepository.save(remaining);
         }
         return transactionRepository.save(transaction);
+    }
+
+    // Venta de un porcentaje de la posición; las participaciones se calculan con la cartera ya bloqueada
+    // Lanza lo mismo que sell, y AmountTooSmall si el porcentaje no llega a ninguna participación
+    public Transaction sellPercent(Long userId, Long portfolioId, Long instrumentId, BigDecimal percent, LocalDate tradeDate) {
+        portfolioService.getForUpdate(userId, portfolioId);
+        BigDecimal shares = holdingRepository.findByPortfolioIdAndInstrumentId(portfolioId, instrumentId)
+                .orElseThrow(InsufficientSharesException::new)
+                .portion(percent);
+        if (shares.signum() == 0) {
+            throw new AmountTooSmallException();
+        }
+        return sell(userId, portfolioId, instrumentId, shares, tradeDate);
     }
 
     // Página del historial de una cartera del usuario, de lo más reciente a lo más antiguo; type e instrumentId null no filtran
@@ -124,9 +137,9 @@ public class TradingService {
         return price;
     }
 
-    // El historial de una cartera solo avanza: no se admite una fecha anterior a la de su última operación
-    private void ensureNotBeforeLastTrade(Long portfolioId, LocalDate executionDate) {
-        Optional<LocalDate> last = transactionRepository.findLastExecutionDate(portfolioId);
+    // Una venta no puede ser anterior a la última operación de ese instrumento: vendería participaciones que aún no tenía
+    private void ensureNotBeforeLastTrade(Long portfolioId, Long instrumentId, LocalDate executionDate) {
+        Optional<LocalDate> last = transactionRepository.findLastExecutionDate(portfolioId, instrumentId);
         if (last.isPresent() && executionDate.isBefore(last.get())) {
             throw new TradeDateBeforeLastTradeException();
         }

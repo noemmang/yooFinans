@@ -45,7 +45,7 @@ class JpaTransactionRepository implements TransactionRepository {
     }
 
     @Override
-    public Optional<LocalDate> findLastExecutionDate(Long portfolioId) {
-        return Optional.ofNullable(jpa.findLastExecutionDate(portfolioId));
+    public Optional<LocalDate> findLastExecutionDate(Long portfolioId, Long instrumentId) {
+        return Optional.ofNullable(jpa.findLastExecutionDate(portfolioId, instrumentId));
     }
 }

@@ -19,6 +19,6 @@ public interface TransactionRepository {
     // Página del historial en el mismo orden; type e instrumentId filtran y null significa todos
     TransactionPage findPage(Long portfolioId, TransactionType type, Long instrumentId, int page, int size);
 
-    // Fecha de ejecución de la última operación de la cartera, o vacío si no tiene ninguna
-    Optional<LocalDate> findLastExecutionDate(Long portfolioId);
+    // Fecha de ejecución de la última operación de un instrumento en la cartera, o vacío si no tiene ninguna
+    Optional<LocalDate> findLastExecutionDate(Long portfolioId, Long instrumentId);
 }
