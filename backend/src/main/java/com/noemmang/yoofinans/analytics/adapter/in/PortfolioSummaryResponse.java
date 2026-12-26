@@ -10,7 +10,7 @@ import java.util.List;
 public record PortfolioSummaryResponse(String currency, BigDecimal invested, BigDecimal withdrawn, BigDecimal marketValue,
                                        BigDecimal costBasis, BigDecimal unrealizedGain, BigDecimal realizedGain,
                                        BigDecimal totalGain, BigDecimal returnPercent, BigDecimal feesPaid,
-                                       List<Position> positions) {
+                                       List<Position> positions, BigDecimal gainSharePercent) {
 
     // Una posición valorada al último cierre guardado
     public record Position(Long instrumentId, String ticker, String name, BigDecimal shares, BigDecimal price,
@@ -29,6 +29,6 @@ public record PortfolioSummaryResponse(String currency, BigDecimal invested, Big
     static PortfolioSummaryResponse from(PortfolioSummary s) {
         return new PortfolioSummaryResponse(s.currency(), s.invested(), s.withdrawn(), s.marketValue(), s.costBasis(),
                 s.unrealizedGain(), s.realizedGain(), s.totalGain(), s.returnPercent(), s.feesPaid(),
-                s.positions().stream().map(Position::from).toList());
+                s.positions().stream().map(Position::from).toList(), s.gainSharePercent());
     }
 }

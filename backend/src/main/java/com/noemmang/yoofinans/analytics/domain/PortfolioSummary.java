@@ -8,5 +8,5 @@ import java.util.List;
 public record PortfolioSummary(String currency, BigDecimal invested, BigDecimal withdrawn, BigDecimal marketValue,
                                BigDecimal costBasis, BigDecimal unrealizedGain, BigDecimal realizedGain,
                                BigDecimal totalGain, BigDecimal returnPercent, BigDecimal feesPaid,
-                               List<PositionSummary> positions) {
+                               List<PositionSummary> positions, BigDecimal gainSharePercent) {
 }

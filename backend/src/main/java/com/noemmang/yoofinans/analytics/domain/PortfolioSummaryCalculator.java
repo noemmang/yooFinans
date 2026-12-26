@@ -82,7 +82,9 @@ public final class PortfolioSummaryCalculator {
                 .toList();
         BigDecimal gain = marketValue.add(withdrawn).subtract(invested);
         return new PortfolioSummary(portfolio.currency(), invested, withdrawn, marketValue, costBasis,
-                marketValue.subtract(costBasis), realized, gain, percent(gain, invested), fees, positions);
+                marketValue.subtract(costBasis), realized, gain, percent(gain, invested), fees, positions,
+                // Peso de la ganancia sobre aportado más ganancia; una pérdida, negativa, sobre lo aportado
+                percent(gain, gain.signum() > 0 ? invested.add(gain) : invested));
     }
 
     // Retira participaciones de las compras más antiguas y devuelve su coste; al partir una compra, lo no vendido conserva el resto exacto
