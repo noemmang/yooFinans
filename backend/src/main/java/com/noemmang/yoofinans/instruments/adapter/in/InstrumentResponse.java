@@ -3,6 +3,7 @@ package com.noemmang.yoofinans.instruments.adapter.in;
 import com.noemmang.yoofinans.instruments.domain.Instrument;
 import com.noemmang.yoofinans.instruments.domain.InstrumentType;
 import java.time.Instant;
+import java.time.LocalTime;
 
 // Representación JSON de un instrumento; desacopla la API de la entidad
 public record InstrumentResponse(
@@ -15,7 +16,8 @@ public record InstrumentResponse(
         String exchangeMic,
         String currency,
         String issuer,
-        Instant createdAt) {
+        Instant createdAt,
+        LocalTime orderCutoff) {
 
     // Convierte la entidad en su respuesta de API
     public static InstrumentResponse from(Instrument instrument) {
@@ -29,6 +31,7 @@ public record InstrumentResponse(
                 instrument.getExchangeMic(),
                 instrument.getCurrency(),
                 instrument.getIssuer(),
-                instrument.getCreatedAt());
+                instrument.getCreatedAt(),
+                instrument.getOrderCutoff());
     }
 }

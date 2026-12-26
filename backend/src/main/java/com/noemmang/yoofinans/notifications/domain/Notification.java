@@ -27,4 +27,17 @@ public record Notification(Long id, Long userId, NotificationType type, String t
         return new Notification(null, userId, NotificationType.PLAN_EXECUTED, ticker, portfolioId, lastDate, null,
                 null, amount, purchases, false, null);
     }
+
+    // Aviso de una orden de fondo ejecutada; amount es el importe sin comisión
+    public static Notification orderExecuted(Long userId, Long portfolioId, boolean buy, String ticker,
+                                             LocalDate date, BigDecimal price, BigDecimal amount) {
+        return new Notification(null, userId, buy ? NotificationType.ORDER_BOUGHT : NotificationType.ORDER_SOLD,
+                ticker, portfolioId, date, price, null, amount, null, false, null);
+    }
+
+    // Aviso de una orden rechazada; date es su fecha de valoración
+    public static Notification orderRejected(Long userId, Long portfolioId, String ticker, LocalDate date) {
+        return new Notification(null, userId, NotificationType.ORDER_REJECTED, ticker, portfolioId, date, null, null,
+                null, null, false, null);
+    }
 }

@@ -2,13 +2,17 @@ package com.noemmang.yoofinans.trading.application;
 
 import com.noemmang.yoofinans.trading.domain.AmountTooSmallException;
 import com.noemmang.yoofinans.instruments.application.InstrumentRepository;
+import com.noemmang.yoofinans.instruments.domain.Instrument;
 import com.noemmang.yoofinans.instruments.domain.InstrumentNotFoundException;
+import com.noemmang.yoofinans.instruments.domain.InstrumentType;
 import com.noemmang.yoofinans.marketdata.application.MarketPriceRepository;
 import com.noemmang.yoofinans.marketdata.domain.MarketPrice;
 import com.noemmang.yoofinans.marketdata.domain.ValidationStatus;
 import com.noemmang.yoofinans.portfolio.application.PortfolioService;
 import com.noemmang.yoofinans.portfolio.domain.Portfolio;
 import com.noemmang.yoofinans.trading.domain.CurrencyMismatchException;
+import com.noemmang.yoofinans.trading.domain.FundOrder;
+import com.noemmang.yoofinans.trading.domain.FundRequiresOrderException;
 import com.noemmang.yoofinans.trading.domain.Holding;
 import com.noemmang.yoofinans.trading.domain.InsufficientSharesException;
 import com.noemmang.yoofinans.trading.domain.NoPriceAvailableException;
@@ -38,15 +42,17 @@ public class TradingService {
     private final MarketPriceRepository marketPriceRepository;
     private final TransactionRepository transactionRepository;
     private final HoldingRepository holdingRepository;
+    private final FundOrderRepository fundOrderRepository;
 
     public TradingService(PortfolioService portfolioService, InstrumentRepository instrumentRepository,
                           MarketPriceRepository marketPriceRepository, TransactionRepository transactionRepository,
-                          HoldingRepository holdingRepository) {
+                          HoldingRepository holdingRepository, FundOrderRepository fundOrderRepository) {
         this.portfolioService = portfolioService;
         this.instrumentRepository = instrumentRepository;
         this.marketPriceRepository = marketPriceRepository;
         this.transactionRepository = transactionRepository;
         this.holdingRepository = holdingRepository;
+        this.fundOrderRepository = fundOrderRepository;
     }
 
     // Compra por importe al cierre de la fecha indicada (o de la última sesión si tradeDate es null); cuenta como dinero aportado (importe más comisión), sin límite de saldo
@@ -60,49 +66,68 @@ public class TradingService {
     // Guarda una compra a un precio ya elegido; quien llama tiene bloqueada la cartera y ha comprobado el precio
     // No exige orden de fechas (los planes compran en el pasado): añadir compras nunca deja una venta sin participaciones
     public Transaction recordBuy(Portfolio portfolio, Long instrumentId, MarketPrice price, BigDecimal amount) {
-        Long portfolioId = portfolio.id();
-        Transaction transaction = Transaction.buy(portfolioId, instrumentId, price.priceDate(), price.closePrice(),
-                price.source(), price.currency(), amount, portfolio.fees());
+        return record(Transaction.buy(portfolio.id(), instrumentId, price.priceDate(), price.closePrice(),
+                price.source(), price.currency(), amount, portfolio.fees()));
+    }
 
-        Holding holding = holdingRepository.findByPortfolioIdAndInstrumentId(portfolioId, instrumentId)
-                .map(existing -> existing.add(transaction.shares()))
-                .orElseGet(() -> Holding.open(portfolioId, instrumentId, transaction.shares()));
-        holdingRepository.save(holding);
+    // Guarda una operación ya calculada y actualiza la posición; quien llama tiene bloqueada la cartera
+    public Transaction record(Transaction transaction) {
+        Long portfolioId = transaction.portfolioId();
+        Long instrumentId = transaction.instrumentId();
+        Optional<Holding> holding = holdingRepository.findByPortfolioIdAndInstrumentId(portfolioId, instrumentId);
+        if (transaction.type() == TransactionType.BUY) {
+            holdingRepository.save(holding.map(existing -> existing.add(transaction.shares()))
+                    .orElseGet(() -> Holding.open(portfolioId, instrumentId, transaction.shares())));
+        } else {
+            Holding current = holding.orElseThrow(InsufficientSharesException::new);
+            Holding remaining = current.remove(transaction.shares());
+            if (remaining.isEmpty()) {
+                holdingRepository.delete(current.id());
+            } else {
+                holdingRepository.save(remaining);
+            }
+        }
         return transactionRepository.save(transaction);
     }
 
     // Venta de participaciones (todas o parte) al cierre de la fecha indicada (o de la última sesión si es null); cuenta como dinero retirado el importe menos la comisión
-    // Lanza PortfolioNotFound, InstrumentNotFound, NoPriceAvailable, PriceNotReliable, CurrencyMismatch, TradeDateBeforeLastTrade, InsufficientShares, AmountTooSmall o CommissionExceedsProceeds
+    // Lanza PortfolioNotFound, InstrumentNotFound, NoPriceAvailable, PriceNotReliable, CurrencyMismatch, TradeDateBeforeLastTrade, InsufficientShares, AmountTooSmall, CommissionExceedsProceeds o FundRequiresOrder
     public Transaction sell(Long userId, Long portfolioId, Long instrumentId, BigDecimal shares, LocalDate tradeDate) {
         Portfolio portfolio = portfolioService.getForUpdate(userId, portfolioId);
         MarketPrice price = executionPrice(portfolio, instrumentId, tradeDate);
         ensureNotBeforeLastTrade(portfolioId, instrumentId, price.priceDate());
-
-        Holding holding = holdingRepository.findByPortfolioIdAndInstrumentId(portfolioId, instrumentId)
-                .orElseThrow(InsufficientSharesException::new);
-        Holding remaining = holding.remove(shares);
-        Transaction transaction = Transaction.sell(portfolioId, instrumentId, price.priceDate(), price.closePrice(),
-                price.source(), price.currency(), shares, portfolio.fees());
-
-        if (remaining.isEmpty()) {
-            holdingRepository.delete(holding.id());
-        } else {
-            holdingRepository.save(remaining);
+        if (shares.compareTo(available(portfolioId, instrumentId).shares()) > 0) {
+            throw new InsufficientSharesException();
         }
-        return transactionRepository.save(transaction);
+        return record(Transaction.sell(portfolioId, instrumentId, price.priceDate(), price.closePrice(),
+                price.source(), price.currency(), shares, portfolio.fees()));
     }
 
-    // Venta de un porcentaje de la posición; las participaciones se calculan con la cartera ya bloqueada
+    // Venta de un porcentaje de lo disponible; las participaciones se calculan con la cartera ya bloqueada
     // Lanza lo mismo que sell, y AmountTooSmall si el porcentaje no llega a ninguna participación
     public Transaction sellPercent(Long userId, Long portfolioId, Long instrumentId, BigDecimal percent, LocalDate tradeDate) {
         portfolioService.getForUpdate(userId, portfolioId);
-        BigDecimal shares = holdingRepository.findByPortfolioIdAndInstrumentId(portfolioId, instrumentId)
-                .orElseThrow(InsufficientSharesException::new)
-                .portion(percent);
+        BigDecimal shares = available(portfolioId, instrumentId).portion(percent);
         if (shares.signum() == 0) {
             throw new AmountTooSmallException();
         }
         return sell(userId, portfolioId, instrumentId, shares, tradeDate);
+    }
+
+    // Participaciones que hay en la posición; cero si no existe
+    @Transactional(readOnly = true)
+    public BigDecimal heldShares(Long portfolioId, Long instrumentId) {
+        return holdingRepository.findByPortfolioIdAndInstrumentId(portfolioId, instrumentId)
+                .map(Holding::shares).orElse(BigDecimal.ZERO);
+    }
+
+    // Posición descontando lo reservado por ventas pendientes; lanza InsufficientShares si no hay posición
+    public Holding available(Long portfolioId, Long instrumentId) {
+        Holding holding = holdingRepository.findByPortfolioIdAndInstrumentId(portfolioId, instrumentId)
+                .orElseThrow(InsufficientSharesException::new);
+        BigDecimal reserved = fundOrderRepository.findPendingSells(portfolioId, instrumentId).stream()
+                .map(FundOrder::shares).reduce(BigDecimal.ZERO, BigDecimal::add);
+        return new Holding(holding.id(), portfolioId, instrumentId, holding.shares().subtract(reserved));
     }
 
     // Página del historial de una cartera del usuario, de lo más reciente a lo más antiguo; type e instrumentId null no filtran
@@ -123,7 +148,12 @@ public class TradingService {
 
     // Precio de ejecución: el cierre vigente de la fecha pedida o, sin fecha, el de la última sesión guardada; nunca se inventa ni se rellena un hueco
     private MarketPrice executionPrice(Portfolio portfolio, Long instrumentId, LocalDate tradeDate) {
-        instrumentRepository.findById(instrumentId).orElseThrow(() -> new InstrumentNotFoundException(instrumentId));
+        Instrument instrument = instrumentRepository.findById(instrumentId)
+                .orElseThrow(() -> new InstrumentNotFoundException(instrumentId));
+        // Sin fecha, un fondo aún no tiene precio conocido: hay que dar una orden
+        if (tradeDate == null && instrument.getInstrumentType() == InstrumentType.FUND) {
+            throw new FundRequiresOrderException();
+        }
         Optional<MarketPrice> found = tradeDate == null
                 ? marketPriceRepository.findLatestByInstrumentId(instrumentId)
                 : marketPriceRepository.findByInstrumentIdAndPriceDate(instrumentId, tradeDate);

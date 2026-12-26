@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.time.LocalTime;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -56,6 +57,10 @@ public class Instrument {
     @Column(name = "issuer", nullable = false, length = 100)
     private String issuer;
 
+    // Hora límite de las órdenes, en hora de Irlanda; solo la tienen los fondos
+    @Column(name = "order_cutoff")
+    private LocalTime orderCutoff;
+
     // Fuente de precios fijada para este instrumento; sin valor, se elige por la bolsa
     @Column(name = "price_source", length = 20)
     private String priceSource;
@@ -91,6 +96,7 @@ public class Instrument {
     public String getExchangeMic() { return exchangeMic; }
     public String getCurrency() { return currency; }
     public String getIssuer() { return issuer; }
+    public LocalTime getOrderCutoff() { return orderCutoff; }
     public String getPriceSource() { return priceSource; }
     public Instant getCreatedAt() { return createdAt; }
 }

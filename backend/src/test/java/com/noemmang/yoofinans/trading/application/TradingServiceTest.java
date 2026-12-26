@@ -61,13 +61,14 @@ class TradingServiceTest {
     @Mock MarketPriceRepository marketPriceRepository;
     @Mock TransactionRepository transactionRepository;
     @Mock HoldingRepository holdingRepository;
+    @Mock FundOrderRepository fundOrderRepository;
 
     private TradingService service;
 
     @BeforeEach
     void setUp() {
         service = new TradingService(portfolioService, instrumentRepository, marketPriceRepository,
-                transactionRepository, holdingRepository);
+                transactionRepository, holdingRepository, fundOrderRepository);
         Portfolio portfolio = new Portfolio(PORTFOLIO_ID, USER_ID, "Mi cartera", "EUR", FEES, Instant.now());
         Instrument instrument = new Instrument("iShares Core S&P 500", "IE00B5BMR087", "SXR8", InstrumentType.ETF,
                 "S&P 500", "XETR", "EUR", "iShares");
@@ -277,5 +278,26 @@ class TradingServiceTest {
         when(holdingRepository.findAllByPortfolioId(PORTFOLIO_ID)).thenReturn(List.of(held("3.000000")));
 
         assertEquals(List.of(held("3.000000")), service.listHoldings(USER_ID, PORTFOLIO_ID));
+    }
+
+    @Test
+    void doesNotSellSharesReservedByAPendingOrder() {
+        when(holdingRepository.findByPortfolioIdAndInstrumentId(PORTFOLIO_ID, INSTRUMENT_ID)).thenReturn(Optional.of(
+                new Holding(1L, PORTFOLIO_ID, INSTRUMENT_ID, new BigDecimal("5.000000"))));
+        when(fundOrderRepository.findPendingSells(PORTFOLIO_ID, INSTRUMENT_ID)).thenReturn(List.of(
+                com.noemmang.yoofinans.trading.domain.FundOrder.sell(PORTFOLIO_ID, INSTRUMENT_ID,
+                        new BigDecimal("4.000000"), FEES, Instant.now(), java.time.LocalTime.of(11, 0))));
+
+        assertThrows(InsufficientSharesException.class,
+                () -> service.sell(USER_ID, PORTFOLIO_ID, INSTRUMENT_ID, new BigDecimal("2"), null));
+    }
+
+    @Test
+    void requiresAnOrderForAFundWithoutDate() {
+        when(instrumentRepository.findById(INSTRUMENT_ID)).thenReturn(Optional.of(new Instrument("Fondo",
+                "IE00B03HCZ61", "IE00B03HCZ61", InstrumentType.FUND, "MSCI World", "XXXX", "EUR", "Vanguard")));
+
+        assertThrows(com.noemmang.yoofinans.trading.domain.FundRequiresOrderException.class,
+                () -> service.buy(USER_ID, PORTFOLIO_ID, INSTRUMENT_ID, new BigDecimal("100"), null));
     }
 }

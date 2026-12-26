@@ -4,6 +4,10 @@ import com.noemmang.yoofinans.shared.ErrorResponse;
 import com.noemmang.yoofinans.trading.domain.AmountTooSmallException;
 import com.noemmang.yoofinans.trading.domain.CommissionExceedsProceedsException;
 import com.noemmang.yoofinans.trading.domain.CurrencyMismatchException;
+import com.noemmang.yoofinans.trading.domain.FundOrderNotFoundException;
+import com.noemmang.yoofinans.trading.domain.FundRequiresOrderException;
+import com.noemmang.yoofinans.trading.domain.InstrumentNotAFundException;
+import com.noemmang.yoofinans.trading.domain.OrderNotCancellableException;
 import com.noemmang.yoofinans.trading.domain.InsufficientSharesException;
 import com.noemmang.yoofinans.trading.domain.NoPriceAvailableException;
 import com.noemmang.yoofinans.trading.domain.PriceNotReliableException;
@@ -57,6 +61,27 @@ public class TradingExceptionHandler {
     @ExceptionHandler(CommissionExceedsProceedsException.class)
     public ResponseEntity<ErrorResponse> handleCommissionExceedsProceeds() {
         return error(HttpStatus.CONFLICT, "COMMISSION_EXCEEDS_PROCEEDS");
+    }
+
+    // Fondo operado sin fecha: hay que usar las órdenes
+    @ExceptionHandler(FundRequiresOrderException.class)
+    public ResponseEntity<ErrorResponse> handleFundRequiresOrder() {
+        return error(HttpStatus.CONFLICT, "FUND_REQUIRES_ORDER");
+    }
+
+    @ExceptionHandler(InstrumentNotAFundException.class)
+    public ResponseEntity<ErrorResponse> handleNotAFund() {
+        return error(HttpStatus.CONFLICT, "INSTRUMENT_NOT_A_FUND");
+    }
+
+    @ExceptionHandler(FundOrderNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleOrderNotFound() {
+        return error(HttpStatus.NOT_FOUND, "ORDER_NOT_FOUND");
+    }
+
+    @ExceptionHandler(OrderNotCancellableException.class)
+    public ResponseEntity<ErrorResponse> handleNotCancellable() {
+        return error(HttpStatus.CONFLICT, "ORDER_NOT_CANCELLABLE");
     }
 
     private static ResponseEntity<ErrorResponse> error(HttpStatus status, String code) {
