@@ -12,6 +12,7 @@ import { InstrumentsApi } from '../../core/api/instruments-api';
 import { PortfoliosApi } from '../../core/api/portfolios-api';
 import { TradingApi } from '../../core/api/trading-api';
 import { FeesForm } from './fees-form';
+import { FundOrders } from './fund-orders';
 import { InvestmentPlans } from './investment-plans';
 import { PortfolioDashboard } from './portfolio-dashboard';
 import { TaxSummary } from './tax-summary';
@@ -23,6 +24,7 @@ import { TransactionHistory } from './transaction-history';
   selector: 'app-portfolio-detail',
   imports: [
     FeesForm,
+    FundOrders,
     InvestmentPlans,
     MatButtonModule,
     MatCardModule,

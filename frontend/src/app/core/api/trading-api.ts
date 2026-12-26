@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { BuyRequest, Holding, SellRequest, Transaction, TransactionPage, TransactionQuery } from './api.models';
+import { BuyRequest, FundOrder, Holding, SellRequest, Transaction, TransactionPage, TransactionQuery } from './api.models';
 
 // Cliente HTTP de compras, ventas, historial y posiciones de una cartera
 @Injectable({ providedIn: 'root' })
@@ -29,5 +29,22 @@ export class TradingApi {
   // Posiciones actuales
   holdings(portfolioId: number): Observable<Holding[]> {
     return this.http.get<Holding[]>(`/api/portfolios/${portfolioId}/holdings`);
+  }
+
+  // Órdenes de fondos: la compra y la venta sin fecha quedan pendientes
+  buyOrder(portfolioId: number, request: BuyRequest): Observable<FundOrder> {
+    return this.http.post<FundOrder>(`/api/portfolios/${portfolioId}/orders/buy`, request);
+  }
+
+  sellOrder(portfolioId: number, request: SellRequest): Observable<FundOrder> {
+    return this.http.post<FundOrder>(`/api/portfolios/${portfolioId}/orders/sell`, request);
+  }
+
+  orders(portfolioId: number): Observable<FundOrder[]> {
+    return this.http.get<FundOrder[]>(`/api/portfolios/${portfolioId}/orders`);
+  }
+
+  removeOrder(portfolioId: number, orderId: number): Observable<void> {
+    return this.http.delete<void>(`/api/portfolios/${portfolioId}/orders/${orderId}`);
   }
 }

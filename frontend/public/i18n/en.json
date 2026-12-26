@@ -141,7 +141,11 @@
     "NOTIFICATION_NOT_FOUND": "That notification no longer exists.",
     "SIMULATION_NOT_FOUND": "That simulation no longer exists",
     "SIMULATION_NAME_ALREADY_USED": "You already have a simulation with that name",
-    "SIMULATION_LIMIT_REACHED": "You reached the limit of 10 saved simulations. Delete one."
+    "SIMULATION_LIMIT_REACHED": "You reached the limit of 10 saved simulations. Delete one.",
+    "FUND_REQUIRES_ORDER": "This fund is traded with a pending order. Reload the page.",
+    "INSTRUMENT_NOT_A_FUND": "Only funds accept orders.",
+    "ORDER_NOT_FOUND": "The order no longer exists or has already been executed.",
+    "ORDER_NOT_CANCELLABLE": "The cut-off time has passed: the order can no longer be cancelled."
   },
   "trade": {
     "title": "Trade",
@@ -167,7 +171,10 @@
     "sellBy": "Sell by",
     "percent": "Percentage",
     "errorPercent": "Between 0.01 and 100, with up to 2 decimals",
-    "pickFirst": "Choose an instrument first"
+    "pickFirst": "Choose an instrument first",
+    "ordered": "Order placed. It will use the net asset value of {{date}} once published.",
+    "dateHintFund": "Empty: pending order",
+    "orderInfo": "Before {{time}} (Irish time) you get today’s net asset value; after that, the next day’s."
   },
   "detail": {
     "shares": "{{shares}} shares",
@@ -339,7 +346,19 @@
     "removeTitle": "Dismiss this notification?",
     "removeMessage": "It cannot be recovered.",
     "removeAllTitle": "Dismiss all notifications?",
-    "removeAllMessage": "All of them will be deleted and cannot be recovered."
+    "removeAllMessage": "All of them will be deleted and cannot be recovered.",
+    "ORDER_BOUGHT": {
+      "title": "{{name}} purchase executed",
+      "message": "{{amount}} at a net asset value of {{price}} on {{date}}."
+    },
+    "ORDER_SOLD": {
+      "title": "{{name}} sale executed",
+      "message": "{{amount}} at a net asset value of {{price}} on {{date}}."
+    },
+    "ORDER_REJECTED": {
+      "title": "{{name}} order rejected",
+      "message": "It could not be executed with the value of {{date}}. See the reason in the portfolio."
+    }
   },
   "confirm": {
     "cancel": "Cancel"
@@ -372,5 +391,20 @@
     "min": "The earliest date is {{date}}",
     "max": "The latest date is {{date}}",
     "closed": "There is no price for that day"
+  },
+  "orders": {
+    "title": "Fund orders",
+    "valuationDate": "Net asset value of",
+    "status": "Status",
+    "statuses": {
+      "PENDING": "Pending",
+      "REJECTED": "Rejected"
+    },
+    "cancel": "Cancel order",
+    "dismiss": "Dismiss",
+    "cancelTitle": "Cancel this order?",
+    "cancelMessage": "The order for {{name}} will not be executed.",
+    "dismissTitle": "Dismiss this order?",
+    "dismissMessage": "The rejected order for {{name}} will be removed."
   }
 }

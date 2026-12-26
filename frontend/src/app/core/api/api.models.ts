@@ -10,6 +10,8 @@ export interface Instrument {
   currency: string;
   issuer: string;
   createdAt: string;
+  // Solo en fondos: hora límite de las órdenes (hora de Irlanda), como HH:mm:ss
+  orderCutoff?: string | null;
 }
 
 // Fila de GET /api/instruments/market; las variaciones son porcentajes y los datos que falten llegan a null
@@ -250,7 +252,7 @@ export interface SimulationResult {
 // Notificación de la campana; los datos que no apliquen al tipo llegan a null
 export interface AppNotification {
   id: number;
-  type: 'WELCOME' | 'PRICE_ABOVE' | 'PRICE_BELOW' | 'PLAN_EXECUTED';
+  type: 'WELCOME' | 'PRICE_ABOVE' | 'PRICE_BELOW' | 'PLAN_EXECUTED' | 'ORDER_BOUGHT' | 'ORDER_SOLD' | 'ORDER_REJECTED';
   ticker: string | null;
   portfolioId: number | null;
   eventDate: string | null;
@@ -303,4 +305,18 @@ export interface TaxReport {
   currency: string;
   pendingDeferredLoss: number;
   years: TaxYear[];
+}
+
+// Orden de un fondo pendiente de valor liquidativo, o rechazada
+export interface FundOrder {
+  id: number;
+  instrumentId: number;
+  type: 'BUY' | 'SELL';
+  amount: number | null;
+  shares: number | null;
+  requestedAt: string;
+  valuationDate: string;
+  status: 'PENDING' | 'EXECUTED' | 'REJECTED';
+  rejectionReason: string | null;
+  cancellable: boolean;
 }

@@ -1,0 +1,60 @@
+<ng-container *transloco="let t">
+  @if (errorCode() || (orders.hasValue() && orders.value().length)) {
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>{{ t('orders.title') }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        @if (errorCode(); as code) {
+          <p class="error" role="alert">{{ t('errors.' + code) }}</p>
+        }
+        @if (orders.hasValue()) {
+          <ul>
+            @for (order of orders.value(); track order.id) {
+              <li>
+                <div class="title">
+                  <div>
+                    <strong>{{ byId().get(order.instrumentId)?.name }}</strong>
+                    <span>{{ t(order.type === 'BUY' ? 'trade.buy' : 'trade.sell') }}</span>
+                  </div>
+                  @if (order.cancellable || order.status === 'REJECTED') {
+                    <button
+                      mat-icon-button
+                      type="button"
+                      [attr.aria-label]="t(order.status === 'PENDING' ? 'orders.cancel' : 'orders.dismiss')"
+                      (click)="remove(order)"
+                    >
+                      <app-icon />
+                    </button>
+                  }
+                </div>
+                <dl>
+                  <div>
+                    @if (order.amount !== null) {
+                      <dt>{{ t('plans.amount') }}</dt>
+                      <dd>{{ order.amount | currency: currency() : 'symbol' : '1.2-2' : language.current() }}</dd>
+                    } @else {
+                      <dt>{{ t('trade.shares') }}</dt>
+                      <dd>{{ order.shares | number: '1.0-6' : language.current() }}</dd>
+                    }
+                  </div>
+                  <div>
+                    <dt>{{ t('orders.valuationDate') }}</dt>
+                    <dd>{{ order.valuationDate | date: 'mediumDate' : undefined : language.current() }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ t('orders.status') }}</dt>
+                    <dd>{{ t('orders.statuses.' + order.status) }}</dd>
+                  </div>
+                </dl>
+                @if (order.rejectionReason; as reason) {
+                  <p class="error">{{ t('errors.' + reason) }}</p>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+</ng-container>

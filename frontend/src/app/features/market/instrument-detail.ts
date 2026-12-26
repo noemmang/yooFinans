@@ -11,11 +11,13 @@ import { errorCodeOf } from '../../core/api/api-error';
 import { InstrumentsApi } from '../../core/api/instruments-api';
 import { LanguageService } from '../../core/i18n/language.service';
 import { themeColor } from '../../core/theme/theme-color';
+import { InstrumentAbout } from './instrument-about';
 
 // Detalle de un instrumento: sus datos, variaciones y gráfico de cierres diarios
 @Component({
   selector: 'app-instrument-detail',
   imports: [
+    InstrumentAbout,
     CurrencyPipe,
     DatePipe,
     DecimalPipe,

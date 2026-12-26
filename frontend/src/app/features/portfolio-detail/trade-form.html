@@ -24,6 +24,12 @@
       </p>
     }
 
+    @if (ordered(); as order) {
+      <p role="status">
+        {{ t('trade.ordered', { date: (order.valuationDate | date: 'mediumDate' : undefined : language.current()) }) }}
+      </p>
+    }
+
     @if (mode() === 'SELL' && options().length === 0) {
       <p>{{ t('trade.nothingToSell') }}</p>
     } @else {
@@ -114,11 +120,15 @@
         <app-date-field
           [control]="form.controls.tradeDate"
           [label]="t('trade.date')"
-          [hint]="t(picked() ? 'trade.dateHint' : 'trade.pickFirst')"
+          [hint]="t(!picked() ? 'trade.pickFirst' : fund() ? 'trade.dateHintFund' : 'trade.dateHint')"
           [min]="days()?.[0]"
           [max]="days()?.at(-1)"
           [days]="daySet()"
         />
+
+        @if (isOrder()) {
+          <p>{{ t('trade.orderInfo', { time: fund()?.orderCutoff?.slice(0, 5) ?? '11:00' }) }}</p>
+        }
 
         @if (errorCode(); as code) {
           <p class="error" role="alert">{{ t(code === 'UNKNOWN' ? 'trade.unconfirmed' : 'errors.' + code) }}</p>

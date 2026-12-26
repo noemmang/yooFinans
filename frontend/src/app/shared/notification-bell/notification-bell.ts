@@ -132,6 +132,9 @@ export class NotificationBell {
       case 'PRICE_BELOW':
         return '/alerts';
       case 'PLAN_EXECUTED':
+      case 'ORDER_BOUGHT':
+      case 'ORDER_SOLD':
+      case 'ORDER_REJECTED':
         return `/portfolios/${notification.portfolioId}`;
       default:
         return '/portfolios';

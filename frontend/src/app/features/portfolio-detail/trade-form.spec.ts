@@ -58,4 +58,11 @@ describe('TradeForm', () => {
     await new Promise((resolve) => setTimeout(resolve));
     expect(component['days']()).toEqual(['2025-12-30', '2026-12-23']);
   });
+
+  it('places an order when a fund is bought without a date', () => {
+    const { component, http } = setup();
+    Object.defineProperty(component, 'isOrder', { value: () => true });
+    component['submit']();
+    http.expectOne('/api/portfolios/3/orders/buy');
+  });
 });

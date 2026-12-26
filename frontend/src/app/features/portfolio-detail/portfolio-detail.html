@@ -17,6 +17,13 @@
       </div>
     </app-portfolio-dashboard>
 
+    <app-fund-orders
+      [portfolioId]="id"
+      [currency]="portfolio.value().currency"
+      [instruments]="instruments.value()"
+      [version]="version()"
+    />
+
     <app-investment-plans
       [portfolioId]="id"
       [currency]="portfolio.value().currency"

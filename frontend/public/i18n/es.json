@@ -141,7 +141,11 @@
     "NOTIFICATION_NOT_FOUND": "Esa notificación ya no existe.",
     "SIMULATION_NOT_FOUND": "La simulación ya no existe",
     "SIMULATION_NAME_ALREADY_USED": "Ya tienes una simulación con ese nombre",
-    "SIMULATION_LIMIT_REACHED": "Has llegado al máximo de 10 simulaciones guardadas. Borra alguna."
+    "SIMULATION_LIMIT_REACHED": "Has llegado al máximo de 10 simulaciones guardadas. Borra alguna.",
+    "FUND_REQUIRES_ORDER": "Este fondo se opera con una orden pendiente. Vuelve a cargar la página.",
+    "INSTRUMENT_NOT_A_FUND": "Solo los fondos admiten órdenes.",
+    "ORDER_NOT_FOUND": "La orden ya no existe o ya se ha ejecutado.",
+    "ORDER_NOT_CANCELLABLE": "Ha pasado la hora límite: la orden ya no se puede anular."
   },
   "trade": {
     "title": "Operar",
@@ -167,7 +171,10 @@
     "sellBy": "Forma de venta",
     "percent": "Porcentaje",
     "errorPercent": "Entre 0,01 y 100, con 2 decimales como máximo",
-    "pickFirst": "Elige primero un instrumento"
+    "pickFirst": "Elige primero un instrumento",
+    "ordered": "Orden enviada. Se ejecutará con el valor liquidativo del {{date}}, cuando se publique.",
+    "dateHintFund": "Vacía: orden pendiente",
+    "orderInfo": "Antes de las {{time}} (hora de Irlanda) vale el valor liquidativo de hoy; después, el del siguiente día."
   },
   "detail": {
     "shares": "{{shares}} participaciones",
@@ -339,7 +346,19 @@
     "removeTitle": "¿Descartar esta notificación?",
     "removeMessage": "No se podrá recuperar.",
     "removeAllTitle": "¿Descartar todas las notificaciones?",
-    "removeAllMessage": "Se borrarán todas y no se podrán recuperar."
+    "removeAllMessage": "Se borrarán todas y no se podrán recuperar.",
+    "ORDER_BOUGHT": {
+      "title": "Compra de {{name}} ejecutada",
+      "message": "{{amount}} al valor liquidativo de {{price}} del {{date}}."
+    },
+    "ORDER_SOLD": {
+      "title": "Venta de {{name}} ejecutada",
+      "message": "{{amount}} al valor liquidativo de {{price}} del {{date}}."
+    },
+    "ORDER_REJECTED": {
+      "title": "Orden de {{name}} rechazada",
+      "message": "No se ha podido ejecutar con el valor del {{date}}. Mira el motivo en la cartera."
+    }
   },
   "confirm": {
     "cancel": "Cancelar"
@@ -372,5 +391,20 @@
     "min": "La fecha mínima es {{date}}",
     "max": "La fecha máxima es {{date}}",
     "closed": "Ese día no tiene precio"
+  },
+  "orders": {
+    "title": "Órdenes de fondos",
+    "valuationDate": "Valor liquidativo del",
+    "status": "Estado",
+    "statuses": {
+      "PENDING": "Pendiente",
+      "REJECTED": "Rechazada"
+    },
+    "cancel": "Anular orden",
+    "dismiss": "Descartar",
+    "cancelTitle": "¿Anular esta orden?",
+    "cancelMessage": "La orden de {{name}} no se ejecutará.",
+    "dismissTitle": "¿Descartar esta orden?",
+    "dismissMessage": "Se quitará la orden rechazada de {{name}}."
   }
 }

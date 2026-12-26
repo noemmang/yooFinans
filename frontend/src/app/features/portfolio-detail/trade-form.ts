@@ -10,8 +10,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { Observable } from 'rxjs';
 import { errorCodeOf } from '../../core/api/api-error';
-import { Holding, Instrument, Transaction } from '../../core/api/api.models';
+import { FundOrder, Holding, Instrument, Transaction } from '../../core/api/api.models';
 import { InstrumentsApi } from '../../core/api/instruments-api';
 import { TradingApi } from '../../core/api/trading-api';
 import { LanguageService } from '../../core/i18n/language.service';
@@ -56,6 +57,7 @@ export class TradeForm {
   protected readonly saving = signal(false);
   protected readonly done = signal<Transaction | null>(null);
   protected readonly errorCode = signal<string | null>(null);
+  protected readonly ordered = signal<FundOrder | null>(null);
 
   // Mismos límites que la API; el campo que no toca según el modo está desactivado y no se valida
   protected readonly form = new FormGroup({
@@ -81,6 +83,12 @@ export class TradeForm {
   });
 
   private readonly selectedId = toSignal(this.form.controls.instrumentId.valueChanges, { initialValue: null });
+
+  private readonly date = toSignal(this.form.controls.tradeDate.valueChanges, { initialValue: '' });
+
+  // Hora límite si el instrumento elegido es un fondo; sin fecha, la operación es una orden pendiente
+  protected readonly fund = computed(() => this.instruments().find((i) => i.id === this.selectedId() && i.instrumentType === 'FUND'));
+  protected readonly isOrder = computed(() => !!this.fund() && !this.date());
 
   // Al vender solo se ofrecen los instrumentos con posición
   protected readonly options = computed(() =>
@@ -139,6 +147,7 @@ export class TradeForm {
   protected setMode(mode: 'BUY' | 'SELL'): void {
     this.mode.set(mode);
     this.done.set(null);
+    this.ordered.set(null);
     this.errorCode.set(null);
     this.formDirective()?.resetForm({ instrumentId: null, tradeDate: '' });
     const { amount, shares, percent } = this.form.controls;
@@ -166,20 +175,28 @@ export class TradeForm {
     this.saving.set(true);
     this.lockDialog(true);
     this.done.set(null);
+    this.ordered.set(null);
     this.errorCode.set(null);
     const date = tradeDate ? { tradeDate } : {};
-    const request$ =
-      this.mode() === 'BUY'
-        ? this.api.buy(this.portfolioId(), { instrumentId, amount: amount!, ...date })
-        : this.api.sell(this.portfolioId(), {
-            instrumentId,
-            ...(this.sellBy() === 'shares' ? { shares: shares! } : { percent: percent! }),
-            ...date,
-          });
+    const portfolio = this.portfolioId();
+    const order = this.isOrder();
+    let request$: Observable<Transaction | FundOrder>;
+    if (this.mode() === 'BUY') {
+      const body = { instrumentId, amount: amount!, ...date };
+      request$ = order ? this.api.buyOrder(portfolio, body) : this.api.buy(portfolio, body);
+    } else {
+      const quantity = this.sellBy() === 'shares' ? { shares: shares! } : { percent: percent! };
+      const body = { instrumentId, ...quantity, ...date };
+      request$ = order ? this.api.sellOrder(portfolio, body) : this.api.sell(portfolio, body);
+    }
     request$.subscribe({
-      next: (transaction) => {
+      next: (result) => {
         this.formDirective()?.resetForm({ instrumentId: this.mode() === 'BUY' ? instrumentId : null, tradeDate: '' });
-        this.done.set(transaction);
+        if ('valuationDate' in result) {
+          this.ordered.set(result);
+        } else {
+          this.done.set(result);
+        }
         this.saving.set(false);
         this.lockDialog(false);
         this.traded.emit();
