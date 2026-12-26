@@ -107,7 +107,20 @@
     "minLength": "At least {{min}} characters",
     "maxLength": "At most {{max}} characters"
   },
+  "account": {
+    "changePassword": "Change password",
+    "current": "Current password",
+    "new": "New password",
+    "repeat": "Repeat the new password",
+    "mismatch": "The new passwords do not match",
+    "passwordInvalid": "Check the password",
+    "passwordChanged": "Password changed. Other sessions will close within 15 minutes.",
+    "delete": "Delete account",
+    "deleteTitle": "Delete your account?",
+    "deleteMessage": "Your account, portfolios, simulations, alerts and notifications will be deleted. This cannot be undone."
+  },
   "errors": {
+    "WRONG_PASSWORD": "The current password is not correct",
     "TOO_MANY_REQUESTS": "Too many attempts. Wait a while and try again",
     "PLAN_LIMIT_REACHED": "This portfolio already has the maximum of 10 plans",
     "HISTORY_HAS_GAPS": "The price history has missing days in that period.",

@@ -12,6 +12,8 @@ import { AuthService } from '../../core/auth/auth.service';
 import { confirmDelete } from '../../shared/confirm-dialog/confirm-dialog';
 import { resizeToAvatar } from '../../core/profile/avatar-image';
 import { UserAvatar } from '../../shared/user-avatar/user-avatar';
+import { ChangePasswordForm } from './change-password-form';
+import { DeleteAccountForm } from './delete-account-form';
 
 // Pantalla de perfil: nombre de usuario y foto (se reduce en el navegador y se guarda como texto en la base de datos)
 @Component({
@@ -77,6 +79,14 @@ export class ProfilePage {
     } catch {
       this.imageError.set(true);
     }
+  }
+
+  protected openChangePassword(): void {
+    this.dialog.open(ChangePasswordForm, { width: '480px', maxWidth: '94vw', maxHeight: '96vh' });
+  }
+
+  protected openDeleteAccount(): void {
+    this.dialog.open(DeleteAccountForm, { width: '480px', maxWidth: '94vw', maxHeight: '96vh' });
   }
 
   // Deja la foto pendiente de quitar

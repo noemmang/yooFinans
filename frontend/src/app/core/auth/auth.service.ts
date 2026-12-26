@@ -75,6 +75,19 @@ export class AuthService {
     );
   }
 
+  // Cambia la contraseña; la API cierra las demás sesiones y devuelve tokens nuevos para esta
+  changePassword(currentPassword: string, newPassword: string): Observable<void> {
+    return this.http.post<TokenResponse>('/api/users/me/password', { currentPassword, newPassword }).pipe(
+      tap((tokens) => this.saveTokens(tokens)),
+      map(() => undefined),
+    );
+  }
+
+  // Borra la cuenta y, solo si la API lo confirma, la sesión local
+  deleteAccount(password: string): Observable<void> {
+    return this.http.post<void>('/api/users/me/delete', { password }).pipe(tap(() => this.clearSession()));
+  }
+
   // Indica si hay un refresh token guardado (el interceptor solo intenta renovar si lo hay)
   hasRefreshToken(): boolean {
     return this.readRefreshToken() !== null;

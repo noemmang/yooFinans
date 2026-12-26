@@ -50,4 +50,13 @@
       </form>
     </mat-card-content>
   </mat-card>
+
+  <mat-card class="account">
+    <mat-card-content>
+      <div class="photo-actions">
+        <button mat-flat-button type="button" (click)="openChangePassword()">{{ t('account.changePassword') }}</button>
+        <button mat-button type="button" (click)="openDeleteAccount()">{{ t('account.delete') }}</button>
+      </div>
+    </mat-card-content>
+  </mat-card>
 </ng-container>

@@ -1,0 +1,25 @@
+<ng-container *transloco="let t">
+  <h2 mat-dialog-title>{{ t('account.delete') }}</h2>
+  <mat-dialog-content>
+    <p>{{ t('account.deleteMessage') }}</p>
+    <form id="deleteForm" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <mat-form-field>
+        <mat-label>{{ t('auth.password') }}</mat-label>
+        <input matInput type="password" formControlName="password" autocomplete="current-password" />
+        @if (form.controls.password.invalid) {
+          <mat-error>{{ t('account.passwordInvalid') }}</mat-error>
+        }
+      </mat-form-field>
+      @if (errorCode(); as code) {
+        <p class="error" role="alert">{{ t('errors.' + code) }}</p>
+      }
+      @if (saving()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+    </form>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close [disabled]="saving()">{{ t('dialog.close') }}</button>
+    <button mat-flat-button type="submit" form="deleteForm" [disabled]="saving()">{{ t('account.delete') }}</button>
+  </mat-dialog-actions>
+</ng-container>

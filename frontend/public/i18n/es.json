@@ -107,7 +107,20 @@
     "minLength": "Mínimo {{min}} caracteres",
     "maxLength": "Máximo {{max}} caracteres"
   },
+  "account": {
+    "changePassword": "Cambiar contraseña",
+    "current": "Contraseña actual",
+    "new": "Contraseña nueva",
+    "repeat": "Repite la contraseña nueva",
+    "mismatch": "Las contraseñas nuevas no coinciden",
+    "passwordInvalid": "Revisa la contraseña",
+    "passwordChanged": "Contraseña cambiada. Las demás sesiones se cerrarán en 15 minutos como máximo.",
+    "delete": "Eliminar cuenta",
+    "deleteTitle": "¿Eliminar tu cuenta?",
+    "deleteMessage": "Se borrarán tu cuenta, carteras, simulaciones, alertas y notificaciones. No se puede deshacer."
+  },
   "errors": {
+    "WRONG_PASSWORD": "La contraseña actual no es correcta",
     "TOO_MANY_REQUESTS": "Demasiados intentos. Espera un rato y vuelve a probar",
     "PLAN_LIMIT_REACHED": "Esta cartera ya tiene el máximo de 10 planes",
     "HISTORY_HAS_GAPS": "Al histórico de precios le faltan días en ese periodo.",
