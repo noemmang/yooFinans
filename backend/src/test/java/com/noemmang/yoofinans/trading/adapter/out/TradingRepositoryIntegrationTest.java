@@ -134,12 +134,12 @@ class TradingRepositoryIntegrationTest {
 
     @Test
     void findsTheDateOfTheLastTransaction() {
-        assertTrue(transactionRepository.findLastExecutionDate(portfolioId).isEmpty());
+        assertTrue(transactionRepository.findLastExecutionDate(portfolioId, instrumentId).isEmpty());
 
         transactionRepository.save(buyOn(DAY_2, "100"));
         transactionRepository.save(buyOn(DAY_3, "100"));
 
-        assertEquals(DAY_3, transactionRepository.findLastExecutionDate(portfolioId).orElseThrow());
+        assertEquals(DAY_3, transactionRepository.findLastExecutionDate(portfolioId, instrumentId).orElseThrow());
     }
 
     @Test

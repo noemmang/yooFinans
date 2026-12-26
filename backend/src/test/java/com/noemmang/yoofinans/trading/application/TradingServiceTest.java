@@ -75,7 +75,7 @@ class TradingServiceTest {
         when(portfolioService.getFor(USER_ID, PORTFOLIO_ID)).thenReturn(portfolio);
         when(instrumentRepository.findById(INSTRUMENT_ID)).thenReturn(Optional.of(instrument));
         when(marketPriceRepository.findLatestByInstrumentId(INSTRUMENT_ID)).thenReturn(Optional.of(price(DAY, "100.000000")));
-        when(transactionRepository.findLastExecutionDate(PORTFOLIO_ID)).thenReturn(Optional.empty());
+        when(transactionRepository.findLastExecutionDate(PORTFOLIO_ID, INSTRUMENT_ID)).thenReturn(Optional.empty());
         when(transactionRepository.save(any(Transaction.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(holdingRepository.findByPortfolioIdAndInstrumentId(PORTFOLIO_ID, INSTRUMENT_ID)).thenReturn(Optional.empty());
     }
@@ -180,16 +180,18 @@ class TradingServiceTest {
     }
 
     @Test
-    void rejectsADateBeforeTheLastTradeOfThePortfolio() {
-        when(transactionRepository.findLastExecutionDate(PORTFOLIO_ID)).thenReturn(Optional.of(DAY.plusDays(1)));
+    void rejectsASaleBeforeTheLastTradeOfTheInstrument() {
+        when(transactionRepository.findLastExecutionDate(PORTFOLIO_ID, INSTRUMENT_ID))
+                .thenReturn(Optional.of(DAY.plusDays(1)));
 
-        assertThrows(TradeDateBeforeLastTradeException.class, () -> buy("100"));
+        assertThrows(TradeDateBeforeLastTradeException.class, () -> sell("1"));
         verify(transactionRepository, never()).save(any());
     }
 
     @Test
-    void allowsTheSameDateAsTheLastTrade() {
-        when(transactionRepository.findLastExecutionDate(PORTFOLIO_ID)).thenReturn(Optional.of(DAY));
+    void allowsBuyingBeforeTheLastTrade() {
+        when(transactionRepository.findLastExecutionDate(PORTFOLIO_ID, INSTRUMENT_ID))
+                .thenReturn(Optional.of(DAY.plusDays(1)));
 
         assertEquals(DAY, buy("100").executionDate());
     }

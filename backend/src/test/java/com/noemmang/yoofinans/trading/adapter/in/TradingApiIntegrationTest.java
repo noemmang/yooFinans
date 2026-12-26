@@ -208,13 +208,13 @@ class TradingApiIntegrationTest {
     }
 
     @Test
-    void rejectsADateBeforeTheLastTradeOfThePortfolio() throws Exception {
+    void allowsOlderPurchasesButNotOlderSales() throws Exception {
         String token = api.registerAndLogin();
         String portfolioId = createPortfolio(token);
         buy(token, portfolioId, "100", DAY_3);
 
-        assertCode(buy(token, portfolioId, "100", DAY_1), 409, "TRADE_DATE_BEFORE_LAST_TRADE");
-        assertEquals(201, buy(token, portfolioId, "100", DAY_3).statusCode());
+        assertEquals(201, buy(token, portfolioId, "100", DAY_1).statusCode());
+        assertCode(sell(token, portfolioId, "0.1", DAY_1), 409, "TRADE_DATE_BEFORE_LAST_TRADE");
     }
 
     @Test
