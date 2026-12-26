@@ -1,6 +1,8 @@
 package com.noemmang.yoofinans.trading.adapter.in;
 
 import com.noemmang.yoofinans.trading.application.TradingService;
+import com.noemmang.yoofinans.trading.domain.FundRequiresOrderException;
+import com.noemmang.yoofinans.trading.domain.Transfer;
 import com.noemmang.yoofinans.trading.domain.TransactionType;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -62,6 +64,20 @@ public class TradingController {
     @GetMapping("/holdings")
     public List<HoldingResponse> holdings(@AuthenticationPrincipal Jwt jwt, @PathVariable Long portfolioId) {
         return tradingService.listHoldings(userId(jwt), portfolioId).stream().map(HoldingResponse::from).toList();
+    }
+
+    // Traspaso con fecha entre fondos; devuelve la salida y la entrada
+    @PostMapping("/transactions/transfer")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<TransactionResponse> transfer(@AuthenticationPrincipal Jwt jwt, @PathVariable Long portfolioId,
+                                              @Valid @RequestBody TransferRequest request) {
+        // Sin fecha el valor liquidativo aún no se conoce: hay que dar una orden
+        if (request.tradeDate() == null) {
+            throw new FundRequiresOrderException();
+        }
+        Transfer transfer = tradingService.transfer(userId(jwt), portfolioId, request.fromInstrumentId(),
+                request.toInstrumentId(), request.shares(), request.percent(), request.tradeDate());
+        return List.of(TransactionResponse.from(transfer.out()), TransactionResponse.from(transfer.in()));
     }
 
     // Id del usuario autenticado: está en el sub del JWT

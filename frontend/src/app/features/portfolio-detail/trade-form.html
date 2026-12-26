@@ -9,6 +9,7 @@
     >
       <mat-button-toggle value="BUY">{{ t('trade.buy') }}</mat-button-toggle>
       <mat-button-toggle value="SELL">{{ t('trade.sell') }}</mat-button-toggle>
+      <mat-button-toggle value="TRANSFER">{{ t('trade.transfer') }}</mat-button-toggle>
     </mat-button-toggle-group>
 
     @if (done(); as tx) {
@@ -30,13 +31,25 @@
       </p>
     }
 
-    @if (mode() === 'SELL' && options().length === 0) {
-      <p>{{ t('trade.nothingToSell') }}</p>
+    @if (transferred(); as legs) {
+      <p role="status">
+        {{
+          t('trade.transferred', {
+            shares: (legs[1].shares | number: '1.0-6' : language.current()),
+            amount: (legs[1].grossAmount | currency: legs[1].currency : 'symbol' : '1.2-2' : language.current()),
+            date: (legs[1].executionDate | date: 'mediumDate' : undefined : language.current()),
+          })
+        }}
+      </p>
+    }
+
+    @if (mode() !== 'BUY' && options().length === 0) {
+      <p>{{ t(mode() === 'SELL' ? 'trade.nothingToSell' : 'trade.nothingToTransfer') }}</p>
     } @else {
       <form id="tradeForm" [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <mat-form-field class="wide">
-          <mat-label>{{ t('trade.instrument') }}</mat-label>
-          <mat-select formControlName="instrumentId">
+          <mat-label>{{ t(mode() === 'TRANSFER' ? 'trade.origin' : 'trade.instrument') }}</mat-label>
+          <mat-select formControlName="instrumentId" (selectionChange)="originChanged($event.value)">
             @for (instrument of options(); track instrument.id) {
               <mat-option [value]="instrument.id">{{ instrument.name }} ({{ instrument.ticker }})</mat-option>
             }
@@ -53,6 +66,19 @@
           }
           <mat-error>{{ t('validation.required') }}</mat-error>
         </mat-form-field>
+
+        @if (mode() === 'TRANSFER') {
+          <mat-form-field class="wide">
+            <mat-label>{{ t('trade.destination') }}</mat-label>
+            <mat-select formControlName="toInstrumentId">
+              @for (instrument of targets(); track instrument.id) {
+                <mat-option [value]="instrument.id">{{ instrument.name }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>{{ t('trade.transferHint') }}</mat-hint>
+            <mat-error>{{ t('validation.required') }}</mat-error>
+          </mat-form-field>
+        }
 
         @if (mode() === 'BUY') {
           <mat-form-field>
@@ -127,7 +153,7 @@
         />
 
         @if (isOrder()) {
-          <p>{{ t('trade.orderInfo', { time: fund()?.orderCutoff?.slice(0, 5) ?? '11:00' }) }}</p>
+          <p>{{ t('trade.orderInfo', { time: cutoff() }) }}</p>
         }
 
         @if (errorCode(); as code) {
@@ -145,7 +171,7 @@
     }
     @if (mode() === 'BUY' || options().length) {
         <button mat-flat-button type="submit" form="tradeForm" [disabled]="saving()">
-          {{ t(mode() === 'BUY' ? 'trade.buy' : 'trade.sell') }}
+          {{ t(mode() === 'BUY' ? 'trade.buy' : mode() === 'SELL' ? 'trade.sell' : 'trade.transfer') }}
         </button>
       }
   </mat-dialog-actions>

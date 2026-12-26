@@ -15,6 +15,8 @@ import com.noemmang.yoofinans.trading.domain.AmountTooSmallException;
 import com.noemmang.yoofinans.trading.domain.CommissionExceedsProceedsException;
 import com.noemmang.yoofinans.trading.domain.CurrencyMismatchException;
 import com.noemmang.yoofinans.trading.domain.FundOrder;
+import com.noemmang.yoofinans.trading.domain.Transfer;
+import com.noemmang.yoofinans.trading.domain.Holding;
 import com.noemmang.yoofinans.trading.domain.FundOrderNotFoundException;
 import com.noemmang.yoofinans.trading.domain.FundOrderStatus;
 import com.noemmang.yoofinans.trading.domain.InstrumentNotAFundException;
@@ -25,6 +27,7 @@ import com.noemmang.yoofinans.trading.domain.Transaction;
 import com.noemmang.yoofinans.trading.domain.TransactionType;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -78,12 +81,33 @@ public class FundOrderService {
                 Instant.now(), cutoff(fund))), cutoff(fund));
     }
 
+    // Da una orden de traspaso por participaciones o por porcentaje de lo disponible (una de las dos es null)
+    public FundOrderView placeTransfer(Long userId, Long portfolioId, Long fromInstrumentId, Long toInstrumentId,
+                                       BigDecimal shares, BigDecimal percent) {
+        Portfolio portfolio = portfolioService.getForUpdate(userId, portfolioId);
+        tradingService.ensureTransferable(fromInstrumentId, toInstrumentId);
+        Instrument from = fund(portfolio, fromInstrumentId);
+        Instrument to = fund(portfolio, toInstrumentId);
+        Holding available = tradingService.available(portfolioId, fromInstrumentId);
+        BigDecimal quantity = percent == null ? shares : available.portion(percent);
+        if (quantity.signum() == 0) {
+            throw new AmountTooSmallException();
+        }
+        if (quantity.compareTo(available.shares()) > 0) {
+            throw new InsufficientSharesException();
+        }
+        // Con dos horas límite distintas vale la más temprana
+        LocalTime limit = cutoff(from).isBefore(cutoff(to)) ? cutoff(from) : cutoff(to);
+        return view(orderRepository.save(FundOrder.transfer(portfolioId, fromInstrumentId, toInstrumentId, quantity,
+                Instant.now(), limit)), limit);
+    }
+
     // Órdenes pendientes y rechazadas de una cartera del usuario
     @Transactional(readOnly = true)
     public List<FundOrderView> list(Long userId, Long portfolioId) {
         portfolioService.getFor(userId, portfolioId);
         return orderRepository.findOpenByPortfolioId(portfolioId).stream()
-                .map(order -> view(order, cutoff(instrument(order.instrumentId()))))
+                .map(order -> view(order, cutoff(order)))
                 .toList();
     }
 
@@ -95,7 +119,7 @@ public class FundOrderService {
                 .filter(found -> found.status() != FundOrderStatus.EXECUTED)
                 .orElseThrow(FundOrderNotFoundException::new);
         if (order.status() == FundOrderStatus.PENDING
-                && !order.cancellableAt(Instant.now(), cutoff(instrument(order.instrumentId())))) {
+                && !order.cancellableAt(Instant.now(), cutoff(order))) {
             throw new OrderNotCancellableException();
         }
         orderRepository.delete(orderId);
@@ -115,6 +139,10 @@ public class FundOrderService {
                 .filter(found -> found.status() == FundOrderStatus.PENDING)
                 .orElse(null);
         if (order == null) {
+            return;
+        }
+        if (order.type() == TransactionType.TRANSFER_OUT) {
+            executeTransfer(portfolio, order);
             return;
         }
         var limit = order.valuationDate().plusDays(FundOrder.MAX_WAIT_DAYS - 1);
@@ -154,6 +182,72 @@ public class FundOrderService {
         notificationService.publish(Notification.orderExecuted(portfolio.userId(), portfolio.id(),
                 order.type() == TransactionType.BUY, instrument(order.instrumentId()).getTicker(),
                 saved.executionDate(), saved.price(), saved.grossAmount()));
+    }
+
+    // Ejecuta un traspaso con la primera sesión desde la fecha de valoración en la que los dos fondos tienen valor
+    private void executeTransfer(Portfolio portfolio, FundOrder order) {
+        var limit = order.valuationDate().plusDays(FundOrder.MAX_WAIT_DAYS - 1);
+        List<MarketPrice> from = marketPriceRepository.findByInstrumentIdBetween(order.instrumentId(),
+                order.valuationDate(), limit);
+        List<MarketPrice> to = marketPriceRepository.findByInstrumentIdBetween(order.targetInstrumentId(),
+                order.valuationDate(), limit);
+        for (MarketPrice out : from) {
+            MarketPrice in = to.stream().filter(price -> price.priceDate().equals(out.priceDate()))
+                    .findFirst().orElse(null);
+            if (in == null) {
+                continue;
+            }
+            if (out.validationStatus() == ValidationStatus.SUSPECT
+                    || in.validationStatus() == ValidationStatus.SUSPECT) {
+                reject(portfolio, order, RejectionReason.PRICE_NOT_RELIABLE);
+                return;
+            }
+            settleTransfer(portfolio, order, out, in);
+            return;
+        }
+        // Sin sesión común: se rechaza cuando ya no puede llegar ninguna
+        boolean fromPassed = passed(order.instrumentId(), limit);
+        boolean toPassed = passed(order.targetInstrumentId(), limit);
+        if ((fromPassed && toPassed) || (from.isEmpty() && fromPassed) || (to.isEmpty() && toPassed)) {
+            reject(portfolio, order, RejectionReason.NO_PRICE_AVAILABLE);
+        }
+    }
+
+    private void settleTransfer(Portfolio portfolio, FundOrder order, MarketPrice out, MarketPrice in) {
+        if (tradingService.heldShares(order.portfolioId(), order.instrumentId()).compareTo(order.shares()) < 0) {
+            reject(portfolio, order, RejectionReason.INSUFFICIENT_SHARES);
+            return;
+        }
+        Transfer transfer;
+        try {
+            transfer = Transfer.of(order.portfolioId(), order.instrumentId(), order.targetInstrumentId(),
+                    out.priceDate(), out.closePrice(), out.source(), in.closePrice(), in.source(), out.currency(),
+                    order.shares());
+        } catch (AmountTooSmallException e) {
+            reject(portfolio, order, RejectionReason.AMOUNT_TOO_SMALL);
+            return;
+        }
+        Transfer saved = tradingService.recordTransfer(transfer);
+        orderRepository.save(order.executed(saved.out().id(), Instant.now()));
+        notificationService.publish(Notification.orderTransferred(portfolio.userId(), portfolio.id(),
+                instrument(order.targetInstrumentId()).getTicker(), out.priceDate(), saved.in().grossAmount()));
+    }
+
+    // Indica si el fondo ya tiene valores posteriores a esa fecha
+    private boolean passed(Long instrumentId, LocalDate date) {
+        return marketPriceRepository.findLatestByInstrumentId(instrumentId)
+                .map(latest -> latest.priceDate().isAfter(date))
+                .orElse(false);
+    }
+
+    // Hora límite de una orden guardada: la del fondo o, en un traspaso, la más temprana de los dos
+    private LocalTime cutoff(FundOrder order) {
+        LocalTime own = cutoff(instrument(order.instrumentId()));
+        if (order.targetInstrumentId() == null) {
+            return own;
+        }
+        LocalTime target = cutoff(instrument(order.targetInstrumentId()));
+        return own.isBefore(target) ? own : target;
     }
 
     private Transaction calculate(FundOrder order, MarketPrice price) {

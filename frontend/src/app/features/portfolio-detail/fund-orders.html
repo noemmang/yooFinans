@@ -15,7 +15,11 @@
                 <div class="title">
                   <div>
                     <strong>{{ byId().get(order.instrumentId)?.name }}</strong>
-                    <span>{{ t(order.type === 'BUY' ? 'trade.buy' : 'trade.sell') }}</span>
+                    @if (order.targetInstrumentId; as target) {
+                      <span>{{ t('orders.transferTo', { name: byId().get(target)?.name }) }}</span>
+                    } @else {
+                      <span>{{ t(order.type === 'BUY' ? 'trade.buy' : 'trade.sell') }}</span>
+                    }
                   </div>
                   @if (order.cancellable || order.status === 'REJECTED') {
                     <button

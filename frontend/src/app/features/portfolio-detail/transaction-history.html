@@ -8,6 +8,8 @@
           <mat-option value="">{{ t('detail.all') }}</mat-option>
           <mat-option value="BUY">{{ t('trade.buy') }}</mat-option>
           <mat-option value="SELL">{{ t('trade.sell') }}</mat-option>
+          <mat-option value="TRANSFER_OUT">{{ t('detail.types.TRANSFER_OUT') }}</mat-option>
+          <mat-option value="TRANSFER_IN">{{ t('detail.types.TRANSFER_IN') }}</mat-option>
         </mat-select>
       </mat-form-field>
       <mat-form-field subscriptSizing="dynamic">
@@ -31,7 +33,7 @@
         @for (tx of history.value().items; track tx.id) {
           <li>
             <div class="row">
-              <strong>{{ t(tx.type === 'BUY' ? 'trade.buy' : 'trade.sell') }} {{ names().get(tx.instrumentId) }}</strong>
+              <strong>{{ t('detail.types.' + tx.type) }} {{ names().get(tx.instrumentId) }}</strong>
               <span>{{ tx.executionDate | date: 'mediumDate' : undefined : language.current() }}</span>
             </div>
             <dl>

@@ -4,12 +4,14 @@ import com.noemmang.yoofinans.marketdata.domain.MarketPrice;
 import com.noemmang.yoofinans.marketdata.domain.ValidationStatus;
 import com.noemmang.yoofinans.portfolio.domain.Portfolio;
 import com.noemmang.yoofinans.trading.domain.Transaction;
-import com.noemmang.yoofinans.trading.domain.TransactionType;
+import com.noemmang.yoofinans.trading.domain.TransferredLots;
+import com.noemmang.yoofinans.trading.domain.TransferredLots.Portion;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayDeque;
+import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Deque;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,10 +22,6 @@ public final class PortfolioSummaryCalculator {
     private static final BigDecimal HUNDRED = new BigDecimal("100");
 
     private PortfolioSummaryCalculator() {
-    }
-
-    // Participaciones que quedan de una compra y su coste pendiente, comisión incluida
-    private record Lot(BigDecimal shares, BigDecimal cost) {
     }
 
     // Datos con los que se muestra un instrumento y su último cierre
@@ -38,31 +36,41 @@ public final class PortfolioSummaryCalculator {
         BigDecimal fees = money(BigDecimal.ZERO);
         BigDecimal invested = money(BigDecimal.ZERO);
         BigDecimal withdrawn = money(BigDecimal.ZERO);
-        Map<Long, Deque<Lot>> lots = new LinkedHashMap<>();
+        Map<Long, List<Portion>> lots = new LinkedHashMap<>();
+        // Compras que salen de un fondo por traspaso, a la espera de su entrada en el destino
+        Map<Long, List<Portion>> moved = new HashMap<>();
         for (Transaction tx : chronological) {
             fees = fees.add(tx.fee());
-            Deque<Lot> open = lots.computeIfAbsent(tx.instrumentId(), id -> new ArrayDeque<>());
-            if (tx.type() == TransactionType.BUY) {
-                BigDecimal paid = tx.grossAmount().add(tx.fee());
-                invested = invested.add(paid);
-                open.addLast(new Lot(tx.shares(), paid));
-            } else {
-                BigDecimal proceeds = tx.grossAmount().subtract(tx.fee());
-                withdrawn = withdrawn.add(proceeds);
-                realized = realized.add(proceeds.subtract(consume(open, tx.shares())));
+            List<Portion> open = lots.computeIfAbsent(tx.instrumentId(), id -> new ArrayList<>());
+            switch (tx.type()) {
+                case BUY -> {
+                    BigDecimal paid = tx.grossAmount().add(tx.fee());
+                    invested = invested.add(paid);
+                    add(open, List.of(portion(tx.executionDate(), tx.shares(), paid)));
+                }
+                case SELL -> {
+                    BigDecimal proceeds = tx.grossAmount().subtract(tx.fee());
+                    withdrawn = withdrawn.add(proceeds);
+                    BigDecimal cost = consume(open, tx.shares()).stream().map(Portion::cost)
+                            .reduce(money(BigDecimal.ZERO), BigDecimal::add);
+                    realized = realized.add(proceeds.subtract(cost));
+                }
+                // El traspaso no realiza ganancia: el coste viaja al fondo de destino
+                case TRANSFER_OUT -> moved.put(tx.id(), consume(open, tx.shares()));
+                case TRANSFER_IN ->
+                        add(open, TransferredLots.convert(moved.remove(tx.sourceTransactionId()), tx.shares()));
             }
         }
-
         BigDecimal marketValue = money(BigDecimal.ZERO);
         BigDecimal costBasis = money(BigDecimal.ZERO);
         List<PositionSummary> valued = new ArrayList<>();
-        for (Map.Entry<Long, Deque<Lot>> entry : lots.entrySet()) {
+        for (Map.Entry<Long, List<Portion>> entry : lots.entrySet()) {
             if (entry.getValue().isEmpty()) {
                 continue;
             }
             Quote quote = quotes.get(entry.getKey());
-            BigDecimal shares = entry.getValue().stream().map(Lot::shares).reduce(BigDecimal.ZERO, BigDecimal::add);
-            BigDecimal cost = entry.getValue().stream().map(Lot::cost).reduce(money(BigDecimal.ZERO), BigDecimal::add);
+            BigDecimal shares = entry.getValue().stream().map(Portion::shares).reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal cost = entry.getValue().stream().map(Portion::cost).reduce(money(BigDecimal.ZERO), BigDecimal::add);
             BigDecimal value = money(shares.multiply(quote.price().closePrice()));
             marketValue = marketValue.add(value);
             costBasis = costBasis.add(cost);
@@ -87,26 +95,36 @@ public final class PortfolioSummaryCalculator {
                 percent(gain, gain.signum() > 0 ? invested.add(gain) : invested));
     }
 
-    // Retira participaciones de las compras más antiguas y devuelve su coste; al partir una compra, lo no vendido conserva el resto exacto
-    private static BigDecimal consume(Deque<Lot> open, BigDecimal shares) {
+    private static Portion portion(LocalDate acquired, BigDecimal shares, BigDecimal cost) {
+        return new Portion(acquired, shares, cost, BigDecimal.ZERO, BigDecimal.ZERO);
+    }
+
+    // Añade compras y las deja ordenadas por fecha de adquisición, que es lo que manda en FIFO
+    private static void add(List<Portion> open, List<Portion> added) {
+        open.addAll(added);
+        open.sort(Comparator.comparing(Portion::acquired));
+    }
+
+    // Retira participaciones de las compras más antiguas; al partir una compra, lo no vendido conserva el resto exacto
+    private static List<Portion> consume(List<Portion> open, BigDecimal shares) {
         BigDecimal pending = shares;
-        BigDecimal cost = money(BigDecimal.ZERO);
+        List<Portion> taken = new ArrayList<>();
         while (pending.signum() > 0) {
-            Lot lot = open.pollFirst();
-            if (lot == null) {
+            if (open.isEmpty()) {
                 throw new IllegalStateException("The history sells more shares than it bought");
             }
+            Portion lot = open.removeFirst();
             if (lot.shares().compareTo(pending) <= 0) {
-                cost = cost.add(lot.cost());
+                taken.add(lot);
                 pending = pending.subtract(lot.shares());
             } else {
                 BigDecimal part = lot.cost().multiply(pending).divide(lot.shares(), 2, RoundingMode.HALF_UP);
-                open.addFirst(new Lot(lot.shares().subtract(pending), lot.cost().subtract(part)));
-                cost = cost.add(part);
+                open.addFirst(portion(lot.acquired(), lot.shares().subtract(pending), lot.cost().subtract(part)));
+                taken.add(portion(lot.acquired(), pending, part));
                 pending = BigDecimal.ZERO;
             }
         }
-        return cost;
+        return taken;
     }
 
     private static BigDecimal money(BigDecimal value) {

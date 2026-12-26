@@ -52,6 +52,15 @@ public class FundOrderController {
                 request.shares(), request.percent()));
     }
 
+    // Traspaso como orden pendiente; aquí la fecha no se admite
+    @PostMapping("/transfer")
+    @ResponseStatus(HttpStatus.CREATED)
+    public FundOrderResponse transfer(@AuthenticationPrincipal Jwt jwt, @PathVariable Long portfolioId,
+                                      @Valid @RequestBody TransferRequest request) {
+        return FundOrderResponse.from(service.placeTransfer(userId(jwt), portfolioId, request.fromInstrumentId(),
+                request.toInstrumentId(), request.shares(), request.percent()));
+    }
+
     @GetMapping
     public List<FundOrderResponse> list(@AuthenticationPrincipal Jwt jwt, @PathVariable Long portfolioId) {
         return service.list(userId(jwt), portfolioId).stream().map(FundOrderResponse::from).toList();

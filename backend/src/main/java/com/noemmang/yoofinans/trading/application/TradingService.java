@@ -14,6 +14,9 @@ import com.noemmang.yoofinans.trading.domain.CurrencyMismatchException;
 import com.noemmang.yoofinans.trading.domain.FundOrder;
 import com.noemmang.yoofinans.trading.domain.FundRequiresOrderException;
 import com.noemmang.yoofinans.trading.domain.Holding;
+import com.noemmang.yoofinans.trading.domain.Transfer;
+import com.noemmang.yoofinans.trading.domain.SameFundTransferException;
+import com.noemmang.yoofinans.trading.domain.InstrumentNotAFundException;
 import com.noemmang.yoofinans.trading.domain.InsufficientSharesException;
 import com.noemmang.yoofinans.trading.domain.NoPriceAvailableException;
 import com.noemmang.yoofinans.trading.domain.PriceNotReliableException;
@@ -75,7 +78,7 @@ public class TradingService {
         Long portfolioId = transaction.portfolioId();
         Long instrumentId = transaction.instrumentId();
         Optional<Holding> holding = holdingRepository.findByPortfolioIdAndInstrumentId(portfolioId, instrumentId);
-        if (transaction.type() == TransactionType.BUY) {
+        if (transaction.type().addsShares()) {
             holdingRepository.save(holding.map(existing -> existing.add(transaction.shares()))
                     .orElseGet(() -> Holding.open(portfolioId, instrumentId, transaction.shares())));
         } else {
@@ -112,6 +115,48 @@ public class TradingService {
             throw new AmountTooSmallException();
         }
         return sell(userId, portfolioId, instrumentId, shares, tradeDate);
+    }
+
+    // Traspaso con fecha entre dos fondos: mueve el importe sin vender, al valor de esa sesión y sin comisión
+    // Las participaciones salen de shares o, si percent no es null, de ese porcentaje de lo disponible
+    // Lanza lo mismo que sell, InstrumentNotAFund y SameFundTransfer; devuelve la salida y la entrada ya guardadas
+    public Transfer transfer(Long userId, Long portfolioId, Long fromInstrumentId, Long toInstrumentId,
+                             BigDecimal shares, BigDecimal percent, LocalDate tradeDate) {
+        Portfolio portfolio = portfolioService.getForUpdate(userId, portfolioId);
+        ensureTransferable(fromInstrumentId, toInstrumentId);
+        MarketPrice from = executionPrice(portfolio, fromInstrumentId, tradeDate);
+        MarketPrice to = executionPrice(portfolio, toInstrumentId, tradeDate);
+        ensureNotBeforeLastTrade(portfolioId, fromInstrumentId, from.priceDate());
+        Holding available = available(portfolioId, fromInstrumentId);
+        BigDecimal quantity = percent == null ? shares : available.portion(percent);
+        if (quantity.signum() == 0) {
+            throw new AmountTooSmallException();
+        }
+        if (quantity.compareTo(available.shares()) > 0) {
+            throw new InsufficientSharesException();
+        }
+        return recordTransfer(Transfer.of(portfolioId, fromInstrumentId, toInstrumentId, from.priceDate(),
+                from.closePrice(), from.source(), to.closePrice(), to.source(), from.currency(), quantity));
+    }
+
+    // Guarda primero la salida y después la entrada enlazada con ella; quien llama tiene bloqueada la cartera
+    public Transfer recordTransfer(Transfer transfer) {
+        Transaction out = record(transfer.out());
+        return new Transfer(out, record(transfer.in().linkedTo(out.id())));
+    }
+
+    // Solo se traspasa entre dos fondos distintos: un ETF tiene que venderse
+    public void ensureTransferable(Long fromInstrumentId, Long toInstrumentId) {
+        if (fromInstrumentId.equals(toInstrumentId)) {
+            throw new SameFundTransferException();
+        }
+        for (Long instrumentId : List.of(fromInstrumentId, toInstrumentId)) {
+            Instrument instrument = instrumentRepository.findById(instrumentId)
+                    .orElseThrow(() -> new InstrumentNotFoundException(instrumentId));
+            if (instrument.getInstrumentType() != InstrumentType.FUND) {
+                throw new InstrumentNotAFundException();
+            }
+        }
     }
 
     // Participaciones que hay en la posición; cero si no existe

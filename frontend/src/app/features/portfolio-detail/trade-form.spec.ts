@@ -65,4 +65,15 @@ describe('TradeForm', () => {
     component['submit']();
     http.expectOne('/api/portfolios/3/orders/buy');
   });
+
+  it('places a transfer order between two funds', () => {
+    const { component, http } = setup();
+    component['setMode']('TRANSFER');
+    component['setSellBy']('percent');
+    component['form'].patchValue({ instrumentId: 1, toInstrumentId: 2, percent: 100 });
+    Object.defineProperty(component, 'isOrder', { value: () => true });
+    component['submit']();
+    const req = http.expectOne('/api/portfolios/3/orders/transfer');
+    expect(req.request.body).toEqual({ fromInstrumentId: 1, toInstrumentId: 2, percent: 100 });
+  });
 });

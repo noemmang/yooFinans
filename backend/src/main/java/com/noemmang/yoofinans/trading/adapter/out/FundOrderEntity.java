@@ -32,7 +32,7 @@ public class FundOrderEntity {
     private Long instrumentId;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "order_type", nullable = false, length = 10)
+    @Column(name = "order_type", nullable = false, length = 20)
     private TransactionType type;
 
     @Column(name = "amount", precision = 19, scale = 2)
@@ -67,6 +67,9 @@ public class FundOrderEntity {
     @Column(name = "resolved_at")
     private Instant resolvedAt;
 
+    @Column(name = "target_instrument_id")
+    private Long targetInstrumentId;
+
     protected FundOrderEntity() {
     }
 
@@ -85,10 +88,11 @@ public class FundOrderEntity {
         this.rejectionReason = order.rejectionReason();
         this.transactionId = order.transactionId();
         this.resolvedAt = order.resolvedAt();
+        this.targetInstrumentId = order.targetInstrumentId();
     }
 
     FundOrder toDomain() {
         return new FundOrder(id, portfolioId, instrumentId, type, amount, shares, feeFixed, feePercent, requestedAt,
-                valuationDate, status, rejectionReason, transactionId, resolvedAt);
+                valuationDate, status, rejectionReason, transactionId, resolvedAt, targetInstrumentId);
     }
 }

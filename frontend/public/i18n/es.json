@@ -145,7 +145,8 @@
     "FUND_REQUIRES_ORDER": "Este fondo se opera con una orden pendiente. Vuelve a cargar la página.",
     "INSTRUMENT_NOT_A_FUND": "Solo los fondos admiten órdenes.",
     "ORDER_NOT_FOUND": "La orden ya no existe o ya se ha ejecutado.",
-    "ORDER_NOT_CANCELLABLE": "Ha pasado la hora límite: la orden ya no se puede anular."
+    "ORDER_NOT_CANCELLABLE": "Ha pasado la hora límite: la orden ya no se puede anular.",
+    "SAME_FUND_TRANSFER": "El fondo de origen y el de destino deben ser distintos."
   },
   "trade": {
     "title": "Operar",
@@ -174,7 +175,13 @@
     "pickFirst": "Elige primero un instrumento",
     "ordered": "Orden enviada. Se ejecutará con el valor liquidativo del {{date}}, cuando se publique.",
     "dateHintFund": "Vacía: orden pendiente",
-    "orderInfo": "Antes de las {{time}} (hora de Irlanda) vale el valor liquidativo de hoy; después, el del siguiente día."
+    "orderInfo": "Antes de las {{time}} (hora de Irlanda) vale el valor liquidativo de hoy; después, el del siguiente día.",
+    "transfer": "Traspasar",
+    "origin": "Fondo de origen",
+    "destination": "Fondo de destino",
+    "transferHint": "Sin comisión y sin tributar ahora",
+    "nothingToTransfer": "No tienes participaciones de fondos que traspasar.",
+    "transferred": "Traspaso hecho: {{amount}} convertidos en {{shares}} participaciones del destino, valor del {{date}}."
   },
   "detail": {
     "shares": "{{shares}} participaciones",
@@ -188,7 +195,13 @@
     "noMatches": "Ninguna operación cumple el filtro.",
     "previous": "Anterior",
     "next": "Siguiente",
-    "page": "Página {{page}} de {{total}}"
+    "page": "Página {{page}} de {{total}}",
+    "types": {
+      "BUY": "Comprar",
+      "SELL": "Vender",
+      "TRANSFER_OUT": "Traspaso (salida)",
+      "TRANSFER_IN": "Traspaso (entrada)"
+    }
   },
   "fees": {
     "title": "Comisiones",
@@ -358,6 +371,10 @@
     "ORDER_REJECTED": {
       "title": "Orden de {{name}} rechazada",
       "message": "No se ha podido ejecutar con el valor del {{date}}. Mira el motivo en la cartera."
+    },
+    "ORDER_TRANSFERRED": {
+      "title": "Traspaso a {{name}} ejecutado",
+      "message": "{{amount}} traspasados con el valor del {{date}}."
     }
   },
   "confirm": {
@@ -405,6 +422,7 @@
     "cancelTitle": "¿Anular esta orden?",
     "cancelMessage": "La orden de {{name}} no se ejecutará.",
     "dismissTitle": "¿Descartar esta orden?",
-    "dismissMessage": "Se quitará la orden rechazada de {{name}}."
+    "dismissMessage": "Se quitará la orden rechazada de {{name}}.",
+    "transferTo": "Traspaso a {{name}}"
   }
 }

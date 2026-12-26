@@ -41,7 +41,8 @@ class JpaFundOrderRepository implements FundOrderRepository {
 
     @Override
     public List<FundOrder> findPendingSells(Long portfolioId, Long instrumentId) {
-        return jpa.findByPortfolioIdAndInstrumentIdAndTypeAndStatus(portfolioId, instrumentId, TransactionType.SELL,
+        return jpa.findByPortfolioIdAndInstrumentIdAndTypeInAndStatus(portfolioId, instrumentId,
+                List.of(TransactionType.SELL, TransactionType.TRANSFER_OUT),
                 FundOrderStatus.PENDING).stream().map(FundOrderEntity::toDomain).toList();
     }
 

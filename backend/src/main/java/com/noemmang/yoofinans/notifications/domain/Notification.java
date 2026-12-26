@@ -35,6 +35,13 @@ public record Notification(Long id, Long userId, NotificationType type, String t
                 ticker, portfolioId, date, price, null, amount, null, false, null);
     }
 
+    // Aviso de un traspaso ejecutado; ticker es el del fondo de destino
+    public static Notification orderTransferred(Long userId, Long portfolioId, String ticker, LocalDate date,
+                                                BigDecimal amount) {
+        return new Notification(null, userId, NotificationType.ORDER_TRANSFERRED, ticker, portfolioId, date, null,
+                null, amount, null, false, null);
+    }
+
     // Aviso de una orden rechazada; date es su fecha de valoración
     public static Notification orderRejected(Long userId, Long portfolioId, String ticker, LocalDate date) {
         return new Notification(null, userId, NotificationType.ORDER_REJECTED, ticker, portfolioId, date, null, null,

@@ -13,7 +13,24 @@ import java.time.ZonedDateTime;
 public record FundOrder(Long id, Long portfolioId, Long instrumentId, TransactionType type, BigDecimal amount,
                         BigDecimal shares, BigDecimal feeFixed, BigDecimal feePercent, Instant requestedAt,
                         LocalDate valuationDate, FundOrderStatus status, RejectionReason rejectionReason,
-                        Long transactionId, Instant resolvedAt) {
+                        Long transactionId, Instant resolvedAt, Long targetInstrumentId) {
+
+    // Orden de compra o venta, sin fondo de destino
+    public FundOrder(Long id, Long portfolioId, Long instrumentId, TransactionType type, BigDecimal amount,
+                     BigDecimal shares, BigDecimal feeFixed, BigDecimal feePercent, Instant requestedAt,
+                     LocalDate valuationDate, FundOrderStatus status, RejectionReason rejectionReason,
+                     Long transactionId, Instant resolvedAt) {
+        this(id, portfolioId, instrumentId, type, amount, shares, feeFixed, feePercent, requestedAt, valuationDate,
+                status, rejectionReason, transactionId, resolvedAt, null);
+    }
+
+    // Orden de traspaso por participaciones del origen; no lleva comisión
+    public static FundOrder transfer(Long portfolioId, Long fromInstrumentId, Long toInstrumentId, BigDecimal shares,
+                                     Instant now, LocalTime cutoff) {
+        return new FundOrder(null, portfolioId, fromInstrumentId, TransactionType.TRANSFER_OUT, null, shares,
+                BigDecimal.ZERO, BigDecimal.ZERO, now, valuationDate(now, cutoff), FundOrderStatus.PENDING, null,
+                null, null, toInstrumentId);
+    }
 
     // Zona en la que los fondos irlandeses fijan su hora límite
     public static final ZoneId ZONE = ZoneId.of("Europe/Dublin");
@@ -59,11 +76,11 @@ public record FundOrder(Long id, Long portfolioId, Long instrumentId, Transactio
 
     public FundOrder executed(Long newTransactionId, Instant now) {
         return new FundOrder(id, portfolioId, instrumentId, type, amount, shares, feeFixed, feePercent, requestedAt,
-                valuationDate, FundOrderStatus.EXECUTED, null, newTransactionId, now);
+                valuationDate, FundOrderStatus.EXECUTED, null, newTransactionId, now, targetInstrumentId);
     }
 
     public FundOrder rejected(RejectionReason reason, Instant now) {
         return new FundOrder(id, portfolioId, instrumentId, type, amount, shares, feeFixed, feePercent, requestedAt,
-                valuationDate, FundOrderStatus.REJECTED, reason, null, now);
+                valuationDate, FundOrderStatus.REJECTED, reason, null, now, targetInstrumentId);
     }
 }

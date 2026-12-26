@@ -2,12 +2,14 @@ package com.noemmang.yoofinans.tax.domain;
 
 import com.noemmang.yoofinans.instruments.domain.InstrumentType;
 import com.noemmang.yoofinans.trading.domain.Transaction;
-import com.noemmang.yoofinans.trading.domain.TransactionType;
+import com.noemmang.yoofinans.trading.domain.TransferredLots;
+import com.noemmang.yoofinans.trading.domain.TransferredLots.Portion;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
@@ -26,43 +28,59 @@ public final class TaxCalculator {
     public record Security(String isin, InstrumentType type, String ticker, String name) {
     }
 
-    // Lo que queda de una compra; blockedShares son las que llevan asociada una pérdida aplazada
+    // Lo que queda de una compra o de una entrada por traspaso
+    // acquired manda en FIFO, entered (cuándo entró en ese fondo) en la recompra y position es su orden en el historial
     private static final class Lot {
-        private final LocalDate date;
+        private final LocalDate acquired;
+        private final LocalDate entered;
+        private final int position;
+        private final BigDecimal initialShares;
+        private final BigDecimal initialCost;
         private BigDecimal shares;
         private BigDecimal cost;
-        private BigDecimal blockedShares = BigDecimal.ZERO;
-        private BigDecimal deferred = money(BigDecimal.ZERO);
+        private BigDecimal blockedShares;
+        private BigDecimal deferred;
 
-        private Lot(LocalDate date, BigDecimal shares, BigDecimal cost) {
-            this.date = date;
-            this.shares = shares;
-            this.cost = cost;
+        private Lot(LocalDate acquired, LocalDate entered, int position, BigDecimal shares, BigDecimal cost) {
+            this.acquired = acquired;
+            this.entered = entered;
+            this.position = position;
+            this.initialShares = shares;
+            this.initialCost = cost;
+            reset();
         }
-    }
 
-    // Coste de lo vendido y pérdida aplazada que se recupera al venderlo
-    private record Consumed(BigDecimal cost, BigDecimal recovered) {
+        private void reset() {
+            shares = initialShares;
+            cost = initialCost;
+            blockedShares = BigDecimal.ZERO;
+            deferred = money(BigDecimal.ZERO);
+        }
     }
 
     // Recibe la divisa, el historial de la más antigua a la más reciente, los instrumentos y la fecha de hoy
     // Devuelve la estimación por ejercicio; lanza IllegalStateException si se vende más de lo comprado
     public static TaxReport estimate(String currency, List<Transaction> chronological,
                                      Map<Long, Security> securities, LocalDate today) {
-        // Todas las compras se cargan antes porque una posterior a la venta también puede aplazar su pérdida
+        // Todas las compras se crean antes porque una posterior a la venta también puede aplazar su pérdida
         Map<String, List<Lot>> lots = new HashMap<>();
-        for (Transaction tx : chronological) {
-            if (tx.type() == TransactionType.BUY) {
-                lots.computeIfAbsent(securities.get(tx.instrumentId()).isin(), isin -> new ArrayList<>())
-                        .add(new Lot(tx.executionDate(), tx.shares(), tx.grossAmount().add(tx.fee())));
-            }
-        }
+        Map<Integer, List<Lot>> created = buildLots(chronological, securities, lots);
+        lots.values().stream().flatMap(List::stream).forEach(Lot::reset);
         Map<Integer, List<TaxReport.Sale>> sales = new TreeMap<>();
-        for (Transaction tx : chronological) {
-            if (tx.type() == TransactionType.SELL) {
-                Security security = securities.get(tx.instrumentId());
-                sales.computeIfAbsent(tx.executionDate().getYear(), year -> new ArrayList<>())
-                        .add(sale(tx, security, lots.getOrDefault(security.isin(), List.of()), today));
+        Map<Long, List<Portion>> moved = new HashMap<>();
+        for (int position = 0; position < chronological.size(); position++) {
+            Transaction tx = chronological.get(position);
+            Security security = securities.get(tx.instrumentId());
+            List<Lot> open = lots.getOrDefault(security.isin(), List.of());
+            switch (tx.type()) {
+                case BUY -> {
+                }
+                case SELL -> sales.computeIfAbsent(tx.executionDate().getYear(), year -> new ArrayList<>())
+                        .add(sale(tx, security, open, position, today));
+                // Un traspaso no es una venta a efectos fiscales: coste, fecha y pérdida aplazada pasan al destino
+                case TRANSFER_OUT -> moved.put(tx.id(), consume(open, tx.shares(), position));
+                case TRANSFER_IN -> receive(created.get(position),
+                        TransferredLots.convert(moved.remove(tx.sourceTransactionId()), tx.shares()));
             }
         }
         BigDecimal stillDeferred = lots.values().stream().flatMap(List::stream).map(lot -> lot.deferred)
@@ -70,50 +88,92 @@ public final class TaxCalculator {
         return new TaxReport(currency, stillDeferred, years(sales, today));
     }
 
+    // Primera pasada, solo FIFO: crea las compras de cada ISIN, incluidas las que llegan por traspaso
+    private static Map<Integer, List<Lot>> buildLots(List<Transaction> chronological, Map<Long, Security> securities,
+                                                     Map<String, List<Lot>> lots) {
+        Map<Integer, List<Lot>> created = new HashMap<>();
+        Map<Long, List<Portion>> moved = new HashMap<>();
+        for (int position = 0; position < chronological.size(); position++) {
+            Transaction tx = chronological.get(position);
+            List<Lot> open = lots.computeIfAbsent(securities.get(tx.instrumentId()).isin(), isin -> new ArrayList<>());
+            List<Lot> added = new ArrayList<>();
+            switch (tx.type()) {
+                case BUY -> added.add(new Lot(tx.executionDate(), tx.executionDate(), position, tx.shares(),
+                        tx.grossAmount().add(tx.fee())));
+                case SELL -> consume(open, tx.shares(), position);
+                case TRANSFER_OUT -> moved.put(tx.id(), consume(open, tx.shares(), position));
+                case TRANSFER_IN -> {
+                    for (Portion portion : TransferredLots.convert(moved.remove(tx.sourceTransactionId()),
+                            tx.shares())) {
+                        added.add(new Lot(portion.acquired(), tx.executionDate(), position, portion.shares(),
+                                portion.cost()));
+                    }
+                }
+            }
+            open.addAll(added);
+            open.sort(Comparator.comparing((Lot lot) -> lot.acquired).thenComparingInt(lot -> lot.position));
+            created.put(position, added);
+        }
+        return created;
+    }
+
+    // Suma a las compras del destino la pérdida aplazada que traían del origen
+    private static void receive(List<Lot> targets, List<Portion> portions) {
+        for (int i = 0; i < targets.size(); i++) {
+            Lot lot = targets.get(i);
+            lot.blockedShares = lot.blockedShares.add(portions.get(i).blockedShares()).min(lot.shares);
+            lot.deferred = lot.deferred.add(portions.get(i).deferred());
+        }
+    }
+
     // Calcula el resultado de una venta y aplaza la pérdida en proporción a las participaciones recompradas
-    private static TaxReport.Sale sale(Transaction tx, Security security, List<Lot> lots, LocalDate today) {
+    private static TaxReport.Sale sale(Transaction tx, Security security, List<Lot> lots, int position,
+                                       LocalDate today) {
         BigDecimal proceeds = tx.grossAmount().subtract(tx.fee());
-        Consumed consumed = consume(lots, tx.shares());
-        BigDecimal result = proceeds.subtract(consumed.cost());
+        BigDecimal cost = money(BigDecimal.ZERO);
+        BigDecimal recovered = money(BigDecimal.ZERO);
+        for (Portion portion : consume(lots, tx.shares(), position)) {
+            cost = cost.add(portion.cost());
+            recovered = recovered.add(portion.deferred());
+        }
+        BigDecimal result = proceeds.subtract(cost);
         // Dos meses para valores cotizados (ETF) y un año para el resto
         int months = security.type() == InstrumentType.ETF ? 2 : 12;
         BigDecimal deferred = money(BigDecimal.ZERO);
-        BigDecimal computable = result.subtract(consumed.recovered());
+        BigDecimal computable = result.subtract(recovered);
         if (result.signum() < 0) {
-            BigDecimal loss = result.negate().add(consumed.recovered());
+            BigDecimal loss = result.negate().add(recovered);
             deferred = defer(lots, tx.executionDate(), months, tx.shares(), loss);
             computable = deferred.subtract(loss);
         }
         boolean provisional = result.signum() < 0 && !tx.executionDate().plusMonths(months).isBefore(today);
         return new TaxReport.Sale(tx.executionDate(), tx.instrumentId(), security.ticker(), security.name(),
-                tx.shares(), proceeds, consumed.cost(), result, deferred, consumed.recovered(), computable,
-                provisional);
+                tx.shares(), proceeds, cost, result, deferred, recovered, computable, provisional);
     }
 
-    // Retira participaciones de las compras más antiguas (FIFO) con su coste y la pérdida que tuvieran asociada
-    private static Consumed consume(List<Lot> lots, BigDecimal shares) {
+    // Retira participaciones de las compras más antiguas ya hechas (FIFO) con su coste y su pérdida aplazada
+    private static List<Portion> consume(List<Lot> lots, BigDecimal shares, int position) {
         BigDecimal pending = shares;
-        BigDecimal cost = money(BigDecimal.ZERO);
-        BigDecimal recovered = money(BigDecimal.ZERO);
+        List<Portion> portions = new ArrayList<>();
         for (Lot lot : lots) {
             BigDecimal taken = pending.min(lot.shares);
-            if (taken.signum() == 0) {
+            if (lot.position > position || taken.signum() == 0) {
                 continue;
             }
             BigDecimal part = share(lot.cost, taken, lot.shares);
-            cost = cost.add(part);
             lot.cost = lot.cost.subtract(part);
             lot.shares = lot.shares.subtract(taken);
             BigDecimal blocked = taken.min(lot.blockedShares);
+            BigDecimal released = money(BigDecimal.ZERO);
             if (blocked.signum() > 0) {
-                BigDecimal released = share(lot.deferred, blocked, lot.blockedShares);
-                recovered = recovered.add(released);
+                released = share(lot.deferred, blocked, lot.blockedShares);
                 lot.deferred = lot.deferred.subtract(released);
                 lot.blockedShares = lot.blockedShares.subtract(blocked);
             }
+            portions.add(new Portion(lot.acquired, taken, part, blocked, released));
             pending = pending.subtract(taken);
             if (pending.signum() == 0) {
-                return new Consumed(cost, recovered);
+                return portions;
             }
         }
         throw new IllegalStateException("The history sells more shares than it bought");
@@ -126,7 +186,7 @@ public final class TaxCalculator {
         BigDecimal pendingShares = sold;
         BigDecimal pendingLoss = loss;
         for (Lot lot : lots) {
-            if (lot.date.isBefore(from) || lot.date.isAfter(to)) {
+            if (lot.entered.isBefore(from) || lot.entered.isAfter(to)) {
                 continue;
             }
             BigDecimal taken = pendingShares.min(lot.shares.subtract(lot.blockedShares));

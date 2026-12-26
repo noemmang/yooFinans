@@ -134,6 +134,7 @@ export class NotificationBell {
       case 'PLAN_EXECUTED':
       case 'ORDER_BOUGHT':
       case 'ORDER_SOLD':
+      case 'ORDER_TRANSFERRED':
       case 'ORDER_REJECTED':
         return `/portfolios/${notification.portfolioId}`;
       default:

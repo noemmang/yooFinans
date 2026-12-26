@@ -11,6 +11,7 @@ import com.noemmang.yoofinans.trading.domain.OrderNotCancellableException;
 import com.noemmang.yoofinans.trading.domain.InsufficientSharesException;
 import com.noemmang.yoofinans.trading.domain.NoPriceAvailableException;
 import com.noemmang.yoofinans.trading.domain.PriceNotReliableException;
+import com.noemmang.yoofinans.trading.domain.SameFundTransferException;
 import com.noemmang.yoofinans.trading.domain.TradeDateBeforeLastTradeException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -72,6 +73,11 @@ public class TradingExceptionHandler {
     @ExceptionHandler(InstrumentNotAFundException.class)
     public ResponseEntity<ErrorResponse> handleNotAFund() {
         return error(HttpStatus.CONFLICT, "INSTRUMENT_NOT_A_FUND");
+    }
+
+    @ExceptionHandler(SameFundTransferException.class)
+    public ResponseEntity<ErrorResponse> handleSameFund() {
+        return error(HttpStatus.CONFLICT, "SAME_FUND_TRANSFER");
     }
 
     @ExceptionHandler(FundOrderNotFoundException.class)

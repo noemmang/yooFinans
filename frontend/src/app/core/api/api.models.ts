@@ -95,7 +95,7 @@ export interface CreatePortfolioRequest {
 export interface Transaction {
   id: number;
   instrumentId: number;
-  type: 'BUY' | 'SELL';
+  type: 'BUY' | 'SELL' | 'TRANSFER_OUT' | 'TRANSFER_IN';
   requestedAt: string;
   executionDate: string;
   price: number;
@@ -252,7 +252,7 @@ export interface SimulationResult {
 // Notificación de la campana; los datos que no apliquen al tipo llegan a null
 export interface AppNotification {
   id: number;
-  type: 'WELCOME' | 'PRICE_ABOVE' | 'PRICE_BELOW' | 'PLAN_EXECUTED' | 'ORDER_BOUGHT' | 'ORDER_SOLD' | 'ORDER_REJECTED';
+  type: 'WELCOME' | 'PRICE_ABOVE' | 'PRICE_BELOW' | 'PLAN_EXECUTED' | 'ORDER_BOUGHT' | 'ORDER_SOLD' | 'ORDER_REJECTED' | 'ORDER_TRANSFERRED';
   ticker: string | null;
   portfolioId: number | null;
   eventDate: string | null;
@@ -311,7 +311,9 @@ export interface TaxReport {
 export interface FundOrder {
   id: number;
   instrumentId: number;
-  type: 'BUY' | 'SELL';
+  type: 'BUY' | 'SELL' | 'TRANSFER_OUT';
+  // Solo en un traspaso: el fondo de destino
+  targetInstrumentId: number | null;
   amount: number | null;
   shares: number | null;
   requestedAt: string;
@@ -319,4 +321,13 @@ export interface FundOrder {
   status: 'PENDING' | 'EXECUTED' | 'REJECTED';
   rejectionReason: string | null;
   cancellable: boolean;
+}
+
+// Traspaso entre fondos: participaciones o porcentaje del origen; sin fecha queda como orden
+export interface TransferRequest {
+  fromInstrumentId: number;
+  toInstrumentId: number;
+  shares?: number;
+  percent?: number;
+  tradeDate?: string;
 }

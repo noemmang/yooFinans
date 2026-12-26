@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { BuyRequest, FundOrder, Holding, SellRequest, Transaction, TransactionPage, TransactionQuery } from './api.models';
+import { BuyRequest, FundOrder, Holding, SellRequest, Transaction, TransactionPage, TransactionQuery, TransferRequest } from './api.models';
 
 // Cliente HTTP de compras, ventas, historial y posiciones de una cartera
 @Injectable({ providedIn: 'root' })
@@ -16,6 +16,16 @@ export class TradingApi {
   // Venta por participaciones y devuelve la operación ejecutada
   sell(portfolioId: number, request: SellRequest): Observable<Transaction> {
     return this.http.post<Transaction>(`/api/portfolios/${portfolioId}/transactions/sell`, request);
+  }
+
+  // Traspaso con fecha entre fondos: devuelve la salida y la entrada
+  transfer(portfolioId: number, request: TransferRequest): Observable<Transaction[]> {
+    return this.http.post<Transaction[]>(`/api/portfolios/${portfolioId}/transactions/transfer`, request);
+  }
+
+  // Traspaso sin fecha: queda como orden pendiente
+  transferOrder(portfolioId: number, request: TransferRequest): Observable<FundOrder> {
+    return this.http.post<FundOrder>(`/api/portfolios/${portfolioId}/orders/transfer`, request);
   }
 
   // Página del historial, de la operación más reciente a la más antigua, con los filtros indicados

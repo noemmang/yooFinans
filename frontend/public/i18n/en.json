@@ -145,7 +145,8 @@
     "FUND_REQUIRES_ORDER": "This fund is traded with a pending order. Reload the page.",
     "INSTRUMENT_NOT_A_FUND": "Only funds accept orders.",
     "ORDER_NOT_FOUND": "The order no longer exists or has already been executed.",
-    "ORDER_NOT_CANCELLABLE": "The cut-off time has passed: the order can no longer be cancelled."
+    "ORDER_NOT_CANCELLABLE": "The cut-off time has passed: the order can no longer be cancelled.",
+    "SAME_FUND_TRANSFER": "The source and destination funds must be different."
   },
   "trade": {
     "title": "Trade",
@@ -174,7 +175,13 @@
     "pickFirst": "Choose an instrument first",
     "ordered": "Order placed. It will use the net asset value of {{date}} once published.",
     "dateHintFund": "Empty: pending order",
-    "orderInfo": "Before {{time}} (Irish time) you get today’s net asset value; after that, the next day’s."
+    "orderInfo": "Before {{time}} (Irish time) you get today’s net asset value; after that, the next day’s.",
+    "transfer": "Transfer",
+    "origin": "From fund",
+    "destination": "To fund",
+    "transferHint": "No fee and no tax for now",
+    "nothingToTransfer": "You have no fund shares to transfer.",
+    "transferred": "Transfer done: {{amount}} turned into {{shares}} shares of the destination fund, value of {{date}}."
   },
   "detail": {
     "shares": "{{shares}} shares",
@@ -188,7 +195,13 @@
     "noMatches": "No trades match the filter.",
     "previous": "Previous",
     "next": "Next",
-    "page": "Page {{page}} of {{total}}"
+    "page": "Page {{page}} of {{total}}",
+    "types": {
+      "BUY": "Buy",
+      "SELL": "Sell",
+      "TRANSFER_OUT": "Transfer (out)",
+      "TRANSFER_IN": "Transfer (in)"
+    }
   },
   "fees": {
     "title": "Fees",
@@ -358,6 +371,10 @@
     "ORDER_REJECTED": {
       "title": "{{name}} order rejected",
       "message": "It could not be executed with the value of {{date}}. See the reason in the portfolio."
+    },
+    "ORDER_TRANSFERRED": {
+      "title": "Transfer to {{name}} completed",
+      "message": "{{amount}} transferred at the value of {{date}}."
     }
   },
   "confirm": {
@@ -405,6 +422,7 @@
     "cancelTitle": "Cancel this order?",
     "cancelMessage": "The order for {{name}} will not be executed.",
     "dismissTitle": "Dismiss this order?",
-    "dismissMessage": "The rejected order for {{name}} will be removed."
+    "dismissMessage": "The rejected order for {{name}} will be removed.",
+    "transferTo": "Transfer to {{name}}"
   }
 }

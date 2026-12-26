@@ -2,6 +2,7 @@ package com.noemmang.yoofinans.trading.adapter.out;
 
 import com.noemmang.yoofinans.trading.domain.FundOrderStatus;
 import com.noemmang.yoofinans.trading.domain.TransactionType;
+import java.util.Collection;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -12,6 +13,7 @@ interface SpringDataFundOrderJpa extends JpaRepository<FundOrderEntity, Long> {
 
     List<FundOrderEntity> findByStatusOrderById(FundOrderStatus status);
 
-    List<FundOrderEntity> findByPortfolioIdAndInstrumentIdAndTypeAndStatus(Long portfolioId, Long instrumentId,
-                                                                          TransactionType type, FundOrderStatus status);
+    List<FundOrderEntity> findByPortfolioIdAndInstrumentIdAndTypeInAndStatus(Long portfolioId, Long instrumentId,
+                                                                          Collection<TransactionType> types,
+                                                                            FundOrderStatus status);
 }

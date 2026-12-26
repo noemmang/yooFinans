@@ -10,7 +10,21 @@ import java.time.LocalDate;
 // grossAmount es lo invertido (compra) o lo obtenido (venta) sin comisión; una compra aporta gross+fee y una venta retira gross-fee
 public record Transaction(Long id, Long portfolioId, Long instrumentId, TransactionType type, Instant requestedAt,
                           LocalDate executionDate, BigDecimal price, String priceSource, BigDecimal shares,
-                          BigDecimal grossAmount, BigDecimal fee, String currency) {
+                          BigDecimal grossAmount, BigDecimal fee, String currency, Long sourceTransactionId) {
+
+    // Operación sin origen: todas menos la entrada de un traspaso
+    public Transaction(Long id, Long portfolioId, Long instrumentId, TransactionType type, Instant requestedAt,
+                       LocalDate executionDate, BigDecimal price, String priceSource, BigDecimal shares,
+                       BigDecimal grossAmount, BigDecimal fee, String currency) {
+        this(id, portfolioId, instrumentId, type, requestedAt, executionDate, price, priceSource, shares, grossAmount,
+                fee, currency, null);
+    }
+
+    // La misma operación enlazada con la salida de su traspaso
+    public Transaction linkedTo(Long sourceId) {
+        return new Transaction(id, portfolioId, instrumentId, type, requestedAt, executionDate, price, priceSource,
+                shares, grossAmount, fee, currency, sourceId);
+    }
 
     public static final int SHARES_SCALE = 6;
     public static final int MONEY_SCALE = 2;

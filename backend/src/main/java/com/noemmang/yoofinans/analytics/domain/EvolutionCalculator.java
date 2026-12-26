@@ -40,13 +40,14 @@ public final class EvolutionCalculator {
             // Aplica las operaciones ejecutadas hasta esta sesión
             while (next < chronological.size() && !chronological.get(next).executionDate().isAfter(date)) {
                 Transaction tx = chronological.get(next++);
-                boolean buy = tx.type() == TransactionType.BUY;
-                if (buy) {
+                // Un traspaso mueve participaciones, pero no aporta ni retira dinero
+                if (tx.type() == TransactionType.BUY) {
                     invested = invested.add(tx.grossAmount().add(tx.fee()));
-                } else {
+                } else if (tx.type() == TransactionType.SELL) {
                     withdrawn = withdrawn.add(tx.grossAmount().subtract(tx.fee()));
                 }
-                shares.merge(tx.instrumentId(), buy ? tx.shares() : tx.shares().negate(), BigDecimal::add);
+                shares.merge(tx.instrumentId(), tx.type().addsShares() ? tx.shares() : tx.shares().negate(),
+                        BigDecimal::add);
             }
             BigDecimal value = value(shares, closes, date);
             if (value == null) {

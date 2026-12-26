@@ -33,7 +33,7 @@ public class TransactionEntity {
     private Long instrumentId;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "transaction_type", nullable = false, length = 10)
+    @Column(name = "transaction_type", nullable = false, length = 20)
     private TransactionType type;
 
     // Fecha y hora de solicitud: la rellena Hibernate al insertar y no cambia nunca
@@ -64,6 +64,10 @@ public class TransactionEntity {
     @Column(name = "currency", nullable = false, length = 3)
     private String currency;
 
+    // Solo en la entrada de un traspaso: la operación de salida
+    @Column(name = "source_transaction_id", updatable = false)
+    private Long sourceTransactionId;
+
     // Constructor sin argumentos que exige JPA
     protected TransactionEntity() {
     }
@@ -80,11 +84,12 @@ public class TransactionEntity {
         this.grossAmount = transaction.grossAmount();
         this.fee = transaction.fee();
         this.currency = transaction.currency();
+        this.sourceTransactionId = transaction.sourceTransactionId();
     }
 
     // Convierte la fila en una operación de dominio
     public Transaction toDomain() {
         return new Transaction(id, portfolioId, instrumentId, type, requestedAt, executionDate, price, priceSource,
-                shares, grossAmount, fee, currency);
+                shares, grossAmount, fee, currency, sourceTransactionId);
     }
 }
