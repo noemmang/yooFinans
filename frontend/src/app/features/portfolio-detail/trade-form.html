@@ -67,27 +67,58 @@
             }
           </mat-form-field>
         } @else {
-          <mat-form-field>
-            <mat-label>{{ t('trade.shares') }}</mat-label>
-            <input matInput type="number" step="0.000001" inputmode="decimal" formControlName="shares" />
-            @if (form.controls.shares.hasError('required')) {
-              <mat-error>{{ t('validation.required') }}</mat-error>
-            } @else if (form.controls.shares.hasError('decimals')) {
-              <mat-error>{{ t('trade.errorDecimals', { max: 6 }) }}</mat-error>
-            } @else {
-              <mat-error>{{ t('trade.errorMin', { min: (0.000001 | number: '1.6-6' : language.current()) }) }}</mat-error>
+          <div class="wide">
+            @if (held(); as position) {
+              <p>{{ t('trade.held', { shares: (position.shares | number: '1.0-6' : language.current()) }) }}</p>
             }
-          </mat-form-field>
-          @if (held()) {
-            <button mat-button type="button" (click)="sellAll()">{{ t('trade.all') }}</button>
+            <mat-button-toggle-group
+              [value]="sellBy()"
+              [disabled]="saving()"
+              [attr.aria-label]="t('trade.sellBy')"
+              (change)="setSellBy($event.value)"
+            >
+              <mat-button-toggle value="shares">{{ t('trade.shares') }}</mat-button-toggle>
+              <mat-button-toggle value="percent">{{ t('trade.percent') }}</mat-button-toggle>
+            </mat-button-toggle-group>
+          </div>
+          @if (sellBy() === 'shares') {
+            <mat-form-field>
+              <mat-label>{{ t('trade.shares') }}</mat-label>
+              <input matInput type="number" step="0.000001" inputmode="decimal" formControlName="shares" />
+              @if (form.controls.shares.hasError('required')) {
+                <mat-error>{{ t('validation.required') }}</mat-error>
+              } @else if (form.controls.shares.hasError('decimals')) {
+                <mat-error>{{ t('trade.errorDecimals', { max: 6 }) }}</mat-error>
+              } @else {
+                <mat-error>{{ t('trade.errorMin', { min: (0.000001 | number: '1.6-6' : language.current()) }) }}</mat-error>
+              }
+            </mat-form-field>
+            @if (held()) {
+              <button mat-button type="button" (click)="sellAll()">{{ t('trade.all') }}</button>
+            }
+          } @else {
+            <mat-form-field>
+              <mat-label>{{ t('trade.percent') }}</mat-label>
+              <input matInput type="number" step="1" inputmode="decimal" formControlName="percent" />
+              <span matTextSuffix>%</span>
+              <mat-error>{{ t('trade.errorPercent') }}</mat-error>
+            </mat-form-field>
+            <div>
+              @for (value of quickPercents; track value) {
+                <button mat-button type="button" (click)="form.controls.percent.setValue(value)">{{ value }} %</button>
+              }
+            </div>
           }
         }
 
-        <mat-form-field>
-          <mat-label>{{ t('trade.date') }}</mat-label>
-          <input matInput type="date" formControlName="tradeDate" />
-          <mat-hint>{{ t('trade.dateHint') }}</mat-hint>
-        </mat-form-field>
+        <app-date-field
+          [control]="form.controls.tradeDate"
+          [label]="t('trade.date')"
+          [hint]="t(picked() ? 'trade.dateHint' : 'trade.pickFirst')"
+          [min]="days()?.[0]"
+          [max]="days()?.at(-1)"
+          [days]="daySet()"
+        />
 
         @if (errorCode(); as code) {
           <p class="error" role="alert">{{ t(code === 'UNKNOWN' ? 'trade.unconfirmed' : 'errors.' + code) }}</p>

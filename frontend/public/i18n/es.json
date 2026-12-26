@@ -130,7 +130,7 @@
     "INSUFFICIENT_SHARES": "No tienes suficientes participaciones",
     "NO_PRICE_AVAILABLE": "No hay precio guardado para esa fecha",
     "PRICE_NOT_RELIABLE": "El precio de esa sesión está marcado como sospechoso y no se puede usar",
-    "TRADE_DATE_BEFORE_LAST_TRADE": "La fecha es anterior a la última operación de la cartera",
+    "TRADE_DATE_BEFORE_LAST_TRADE": "Para vender, la fecha no puede ser anterior a la última operación de ese instrumento",
     "CURRENCY_MISMATCH": "La divisa del precio no coincide con la de la cartera",
     "COMMISSION_EXCEEDS_PROCEEDS": "La comisión supera el importe de la venta",
     "AMOUNT_TOO_SMALL": "El importe es demasiado pequeño",
@@ -162,7 +162,12 @@
     "unconfirmed": "No se ha podido confirmar la operación. Revisa el historial antes de repetirla.",
     "errorRange": "Debe estar entre {{min}} y {{max}}",
     "errorMin": "El mínimo es {{min}}",
-    "errorDecimals": "Como máximo {{max}} decimales"
+    "errorDecimals": "Como máximo {{max}} decimales",
+    "held": "Tienes {{shares}} participaciones",
+    "sellBy": "Forma de venta",
+    "percent": "Porcentaje",
+    "errorPercent": "Entre 0,01 y 100, con 2 decimales como máximo",
+    "pickFirst": "Elige primero un instrumento"
   },
   "detail": {
     "shares": "{{shares}} participaciones",
@@ -205,7 +210,13 @@
     "compareBy": "Comparar por",
     "openCost": "Invertido",
     "returns": "Rentabilidad por instrumento",
-    "returnsHint": "Ganancia de lo que sigue en cartera sobre su coste, comisiones de compra incluidas."
+    "returnsHint": "Ganancia de lo que sigue en cartera sobre su coste, comisiones de compra incluidas.",
+    "split": "Invertido frente a ganancias",
+    "gains": "Ganancias",
+    "kept": "Aportado que se conserva",
+    "lost": "Pérdida",
+    "splitHint": "Sobre el total de lo aportado más las ganancias.",
+    "lossHint": "Sobre el total aportado."
   },
   "dialog": {
     "close": "Cerrar"
@@ -355,5 +366,11 @@
     "provisionalSale": "Una recompra todavía puede aplazar esta pérdida.",
     "empty": "Todavía no hay ventas. El impuesto solo se calcula al vender.",
     "disclaimer": "Estimación orientativa: trata esta cartera como tu único ahorro. No sustituye a la declaración ni a un asesor."
+  },
+  "date": {
+    "open": "Elegir en el calendario",
+    "min": "La fecha mínima es {{date}}",
+    "max": "La fecha máxima es {{date}}",
+    "closed": "Ese día no tiene precio"
   }
 }

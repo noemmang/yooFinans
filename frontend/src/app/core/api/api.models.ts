@@ -148,7 +148,8 @@ export interface BuyRequest {
 // Cuerpo de POST .../transactions/sell
 export interface SellRequest {
   instrumentId: number;
-  shares: number;
+  shares?: number;
+  percent?: number;
   tradeDate?: string;
 }
 
@@ -180,6 +181,7 @@ export interface PortfolioSummary {
   realizedGain: number;
   totalGain: number;
   returnPercent: number;
+  gainSharePercent: number;
   feesPaid: number;
   positions: PositionSummary[];
 }

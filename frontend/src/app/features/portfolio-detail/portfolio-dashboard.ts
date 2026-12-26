@@ -40,6 +40,20 @@ export class PortfolioDashboard {
     return `conic-gradient(${slices.join(', ')})`;
   });
 
+  // Reparto entre lo aportado y la ganancia (o la pérdida sobre lo aportado); el porcentaje llega del backend
+  protected readonly split = computed(() => {
+    const gain = this.summary().gainSharePercent;
+    const share = Math.min(Math.abs(gain), 100);
+    const rest = 100 - share;
+    const color = gain < 0 ? 'var(--app-loss)' : 'var(--app-gain)';
+    return {
+      loss: gain < 0,
+      share,
+      rest,
+      gradient: `conic-gradient(var(--app-series-1) 0 ${rest}%, ${color} ${rest}% 100%)`,
+    };
+  });
+
   // Color de cada posición; se repiten si hay más posiciones que colores
   protected color(index: number): string {
     return `var(--app-series-${(index % 6) + 1})`;

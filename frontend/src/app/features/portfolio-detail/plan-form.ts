@@ -1,4 +1,5 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -9,13 +10,16 @@ import { MatSelectModule } from '@angular/material/select';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { errorCodeOf } from '../../core/api/api-error';
 import { Instrument, InvestmentPlan } from '../../core/api/api.models';
+import { InstrumentsApi } from '../../core/api/instruments-api';
 import { PlansApi } from '../../core/api/plans-api';
+import { DateField } from '../../shared/date-field/date-field';
 import { maxDecimals } from './decimals';
 
 // Formulario de un plan periódico nuevo, con los mismos límites que la API
 @Component({
   selector: 'app-plan-form',
   imports: [
+    DateField,
     MatButtonModule,
     MatDialogModule,
     MatFormFieldModule,
@@ -50,6 +54,15 @@ export class PlanForm {
     frequency: new FormControl<InvestmentPlan['frequency']>('MONTHLY', { nonNullable: true }),
     startDate: new FormControl('', { nonNullable: true, validators: Validators.required }),
   });
+
+  private readonly instrumentsApi = inject(InstrumentsApi);
+  private readonly selectedId = toSignal(this.form.controls.instrumentId.valueChanges, { initialValue: null });
+  private readonly prices = rxResource({
+    params: () => this.selectedId() ?? undefined,
+    stream: ({ params }) => this.instrumentsApi.prices(params),
+  });
+  // Primera fecha con precio del instrumento elegido
+  protected readonly firstDate = computed(() => (this.prices.hasValue() ? this.prices.value()[0]?.date : undefined));
 
   // Mientras se envía no se admite otro envío ni se puede cerrar la ventana
   protected submit(): void {

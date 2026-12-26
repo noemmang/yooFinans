@@ -130,7 +130,7 @@
     "INSUFFICIENT_SHARES": "You do not have enough shares",
     "NO_PRICE_AVAILABLE": "There is no stored price for that date",
     "PRICE_NOT_RELIABLE": "The price for that session is flagged as suspect and cannot be used",
-    "TRADE_DATE_BEFORE_LAST_TRADE": "The date is earlier than the portfolio's last trade",
+    "TRADE_DATE_BEFORE_LAST_TRADE": "A sale cannot be dated before that instrument's last trade",
     "CURRENCY_MISMATCH": "The price currency does not match the portfolio currency",
     "COMMISSION_EXCEEDS_PROCEEDS": "The fee is higher than the sale amount",
     "AMOUNT_TOO_SMALL": "The amount is too small",
@@ -162,7 +162,12 @@
     "unconfirmed": "The trade could not be confirmed. Check the history before trying again.",
     "errorRange": "Must be between {{min}} and {{max}}",
     "errorMin": "The minimum is {{min}}",
-    "errorDecimals": "At most {{max}} decimals"
+    "errorDecimals": "At most {{max}} decimals",
+    "held": "You hold {{shares}} shares",
+    "sellBy": "Sell by",
+    "percent": "Percentage",
+    "errorPercent": "Between 0.01 and 100, with up to 2 decimals",
+    "pickFirst": "Choose an instrument first"
   },
   "detail": {
     "shares": "{{shares}} shares",
@@ -205,7 +210,13 @@
     "compareBy": "Compare by",
     "openCost": "Invested",
     "returns": "Return by instrument",
-    "returnsHint": "Gain on what you still hold over its cost, buy fees included."
+    "returnsHint": "Gain on what you still hold over its cost, buy fees included.",
+    "split": "Invested vs. gains",
+    "gains": "Gains",
+    "kept": "Invested amount kept",
+    "lost": "Loss",
+    "splitHint": "Share of the invested amount plus gains.",
+    "lossHint": "Share of the invested amount."
   },
   "dialog": {
     "close": "Close"
@@ -355,5 +366,11 @@
     "provisionalSale": "A repurchase can still defer this loss.",
     "empty": "No sales yet. Tax is only calculated when you sell.",
     "disclaimer": "Indicative estimate for Spain: it treats this portfolio as your only savings. It does not replace your tax return or an adviser."
+  },
+  "date": {
+    "open": "Pick from calendar",
+    "min": "The earliest date is {{date}}",
+    "max": "The latest date is {{date}}",
+    "closed": "There is no price for that day"
   }
 }

@@ -61,6 +61,36 @@
         </mat-card-content>
       </mat-card>
 
+      @if (s.invested > 0) {
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>{{ t('dashboard.split') }}</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="donut" [style.background]="split().gradient" aria-hidden="true">
+              <div>{{ s.returnPercent | number: '1.2-2' : language.current() }} %</div>
+            </div>
+            <ul>
+              <li class="row">
+                <span class="who">
+                  <span class="dot" [style.background]="'var(--app-series-1)'"></span>
+                  {{ t(split().loss ? 'dashboard.kept' : 'dashboard.invested') }}
+                </span>
+                <strong>{{ split().rest | number: '1.2-2' : language.current() }} %</strong>
+              </li>
+              <li class="row">
+                <span class="who">
+                  <span class="dot" [style.background]="split().loss ? 'var(--app-loss)' : 'var(--app-gain)'"></span>
+                  {{ t(split().loss ? 'dashboard.lost' : 'dashboard.gains') }}
+                </span>
+                <strong>{{ split().share | number: '1.2-2' : language.current() }} %</strong>
+              </li>
+            </ul>
+            <p class="label">{{ t(split().loss ? 'dashboard.lossHint' : 'dashboard.splitHint') }}</p>
+          </mat-card-content>
+        </mat-card>
+      }
+
       <mat-card>
         <mat-card-header class="split">
           <mat-card-title>{{ t('dashboard.distribution') }}</mat-card-title>
@@ -109,7 +139,7 @@
         </mat-card-content>
       </mat-card>
 
-      <mat-card>
+      <mat-card [class.wide]="s.invested > 0">
         <mat-card-header>
           <mat-card-title>{{ t('dashboard.returns') }}</mat-card-title>
         </mat-card-header>

@@ -46,4 +46,16 @@ describe('TradeForm', () => {
     expect(reloads).toBe(1);
     expect(component['errorCode']()).toBe('UNKNOWN');
   });
+
+  it('allows buying on any day with a reliable price since the first one', async () => {
+    const { component, http } = setup();
+    TestBed.tick();
+    http.expectOne('/api/instruments/1/prices').flush([
+      { date: '2025-12-30', validationStatus: 'VALID' },
+      { date: '2026-06-01', validationStatus: 'SUSPECT' },
+      { date: '2026-12-23', validationStatus: 'VALID' },
+    ]);
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(component['days']()).toEqual(['2025-12-30', '2026-12-23']);
+  });
 });

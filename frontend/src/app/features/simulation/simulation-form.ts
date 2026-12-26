@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -6,6 +7,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { forkJoin } from 'rxjs';
+import { InstrumentsApi } from '../../core/api/instruments-api';
+import { DateField } from '../../shared/date-field/date-field';
 import { ContributionFrequency, Instrument } from '../../core/api/api.models';
 import { maxDecimals } from '../portfolio-detail/decimals';
 import { SimulationSetup, validWeights } from './simulation-request';
@@ -19,6 +23,7 @@ export interface SimulationFormData {
 @Component({
   selector: 'app-simulation-form',
   imports: [
+    DateField,
     MatButtonModule,
     MatDialogModule,
     MatFormFieldModule,
@@ -61,6 +66,39 @@ export class SimulationForm {
       }),
     ),
   });
+
+  private readonly instrumentsApi = inject(InstrumentsApi);
+  private readonly history = rxResource({
+    stream: () => forkJoin(this.data.instruments.map((i) => this.instrumentsApi.prices(i.id))),
+  });
+  private readonly weights = toSignal(this.form.controls.weights.valueChanges);
+  protected readonly from = toSignal(this.form.controls.from.valueChanges, {
+    initialValue: this.form.controls.from.value,
+  });
+
+  // Desde que todos los instrumentos elegidos tienen precio hasta el último precio guardado
+  protected readonly bounds = computed(() => {
+    this.weights();
+    if (!this.history.hasValue()) return {};
+    const rows = this.form.controls.weights.getRawValue();
+    const used = this.history.value().filter((prices, i) => (rows[i].a || rows[i].b) && prices.length);
+    return {
+      min: used.map((p) => p[0].date).sort().at(-1),
+      max: used.map((p) => p[p.length - 1].date).sort().at(-1),
+    };
+  });
+
+  constructor() {
+    // La fecha propuesta se adelanta al primer dato si el usuario no la ha cambiado
+    effect(() => {
+      const { min } = this.bounds();
+      const from = this.form.controls.from;
+      if (min && from.pristine && from.value < min) from.setValue(min);
+    });
+  }
+
+  // El final no puede ser anterior al inicio ni al primer dato
+  protected readonly toMin = computed(() => [this.bounds().min ?? '', this.from()].sort().at(-1) || undefined);
 
   private number(value: number, min: number, max: number, decimals: number) {
     return new FormControl<number | null>(value, [

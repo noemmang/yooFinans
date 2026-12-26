@@ -15,6 +15,7 @@ import { Holding, Instrument, Transaction } from '../../core/api/api.models';
 import { InstrumentsApi } from '../../core/api/instruments-api';
 import { TradingApi } from '../../core/api/trading-api';
 import { LanguageService } from '../../core/i18n/language.service';
+import { DateField } from '../../shared/date-field/date-field';
 import { maxDecimals } from './decimals';
 
 // Formulario de compra (por importe) y venta (por participaciones); avisa con traded para recargar posiciones e historial
@@ -22,6 +23,7 @@ import { maxDecimals } from './decimals';
   selector: 'app-trade-form',
   imports: [
     CurrencyPipe,
+    DateField,
     DatePipe,
     DecimalPipe,
     MatButtonModule,
@@ -69,6 +71,12 @@ export class TradeForm {
       Validators.min(0.000001),
       maxDecimals(6),
     ]),
+    percent: new FormControl<number | null>({ value: null, disabled: true }, [
+      Validators.required,
+      Validators.min(0.01),
+      Validators.max(100),
+      maxDecimals(2),
+    ]),
     tradeDate: new FormControl('', { nonNullable: true }),
   });
 
@@ -91,15 +99,57 @@ export class TradeForm {
   // Último cierre guardado del instrumento elegido, solo informativo
   protected readonly lastPrice = computed(() => (this.prices.hasValue() ? this.prices.value().at(-1) : undefined));
 
+  // Forma de indicar cuánto se vende
+  protected readonly sellBy = signal<'shares' | 'percent'>('shares');
+  protected readonly quickPercents = [25, 50, 75, 100];
+
+  // Solo al vender: última operación del instrumento, porque no se puede vender antes de ella
+  private readonly lastTrade = rxResource({
+    params: () => {
+      const instrumentId = this.selectedId();
+      return this.mode() === 'SELL' && instrumentId
+        ? { id: this.portfolioId(), instrumentId, holdings: this.holdings() }
+        : undefined;
+    },
+    stream: ({ params }) => this.api.transactions(params.id, { page: 0, instrumentId: params.instrumentId }),
+  });
+
+  // Sesiones en las que se puede operar: con precio fiable (al vender, desde la última operación del instrumento)
+  protected readonly days = computed(() => {
+    if (!this.prices.hasValue()) return undefined;
+    const from = this.lastTrade.hasValue() ? (this.lastTrade.value().items[0]?.executionDate ?? '') : '';
+    return this.prices
+      .value()
+      .filter((p) => p.validationStatus !== 'SUSPECT' && p.date >= from)
+      .map((p) => p.date);
+  });
+  // Sin instrumento elegido no hay ningún día disponible
+  protected readonly daySet = computed(() => new Set(this.days() ?? []));
+  protected readonly picked = computed(() => !!this.selectedId());
+
+  protected setSellBy(by: 'shares' | 'percent'): void {
+    this.sellBy.set(by);
+    this.errorCode.set(null);
+    const { shares, percent } = this.form.controls;
+    (by === 'shares' ? shares : percent).enable();
+    (by === 'shares' ? percent : shares).disable();
+  }
+
   // Cambia entre compra y venta: vacía el formulario y los avisos y activa el campo que corresponde
   protected setMode(mode: 'BUY' | 'SELL'): void {
     this.mode.set(mode);
     this.done.set(null);
     this.errorCode.set(null);
     this.formDirective()?.resetForm({ instrumentId: null, tradeDate: '' });
-    const { amount, shares } = this.form.controls;
-    (mode === 'BUY' ? amount : shares).enable();
-    (mode === 'BUY' ? shares : amount).disable();
+    const { amount, shares, percent } = this.form.controls;
+    if (mode === 'BUY') {
+      amount.enable();
+      shares.disable();
+      percent.disable();
+    } else {
+      amount.disable();
+      this.setSellBy(this.sellBy());
+    }
   }
 
   protected sellAll(): void {
@@ -108,7 +158,7 @@ export class TradeForm {
 
   // Envía la operación una sola vez: mientras hay una en curso se ignoran nuevos envíos (la API no es idempotente)
   protected submit(): void {
-    const { instrumentId, amount, shares, tradeDate } = this.form.getRawValue();
+    const { instrumentId, amount, shares, percent, tradeDate } = this.form.getRawValue();
     if (this.saving() || this.form.invalid || instrumentId === null) {
       this.form.markAllAsTouched();
       return;
@@ -121,7 +171,11 @@ export class TradeForm {
     const request$ =
       this.mode() === 'BUY'
         ? this.api.buy(this.portfolioId(), { instrumentId, amount: amount!, ...date })
-        : this.api.sell(this.portfolioId(), { instrumentId, shares: shares!, ...date });
+        : this.api.sell(this.portfolioId(), {
+            instrumentId,
+            ...(this.sellBy() === 'shares' ? { shares: shares! } : { percent: percent! }),
+            ...date,
+          });
     request$.subscribe({
       next: (transaction) => {
         this.formDirective()?.resetForm({ instrumentId: this.mode() === 'BUY' ? instrumentId : null, tradeDate: '' });

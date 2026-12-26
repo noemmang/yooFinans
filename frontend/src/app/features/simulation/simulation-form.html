@@ -21,16 +21,19 @@
           }
         </mat-select>
       </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ t('simulation.from') }}</mat-label>
-        <input matInput type="date" formControlName="from" />
-        <mat-error>{{ t('validation.required') }}</mat-error>
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ t('simulation.to') }}</mat-label>
-        <input matInput type="date" formControlName="to" />
-        <mat-hint>{{ t('simulation.toHint') }}</mat-hint>
-      </mat-form-field>
+      <app-date-field
+        [control]="form.controls.from"
+        [label]="t('simulation.from')"
+        [min]="bounds().min"
+        [max]="bounds().max"
+      />
+      <app-date-field
+        [control]="form.controls.to"
+        [label]="t('simulation.to')"
+        [hint]="t('simulation.toHint')"
+        [min]="toMin()"
+        [max]="bounds().max"
+      />
       <mat-form-field>
         <mat-label>{{ t('simulation.feeFixed') }}</mat-label>
         <input matInput type="number" step="0.01" inputmode="decimal" formControlName="feeFixed" />
