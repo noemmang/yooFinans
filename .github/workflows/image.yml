@@ -1,4 +1,4 @@
-# Publica la imagen del backend en ghcr.io y, si Azure está configurado, apunta el Job de ingestión a esa imagen
+# Publica la imagen del backend en ghcr.io y, si Azure está configurado, actualiza el Job de ingestión, la API y el frontend
 # Lo llama ci.yml tras pasar los tests; el lanzamiento manual se salta la CI a propósito
 name: Image
 
@@ -15,6 +15,8 @@ env:
   IMAGE: ghcr.io/noemmang/yoofinans-backend
   AZURE_RESOURCE_GROUP: rg-yoofinans
   AZURE_JOB: job-yoofinans-ingestion
+  AZURE_API: ca-yoofinans-api
+  AZURE_WEB: swa-yoofinans
 
 jobs:
   image:
@@ -51,3 +53,42 @@ jobs:
       - run: az extension add --name containerapp --upgrade --only-show-errors
       # El Job usa la imagen con el SHA, no latest, para saber siempre qué versión corre
       - run: az containerapp job update --name "$AZURE_JOB" --resource-group "$AZURE_RESOURCE_GROUP" --image "$IMAGE:$GITHUB_SHA"
+      # La API usa la misma imagen; se activa al crear el recurso poniendo la variable WEB_DEPLOY a true
+      - if: ${{ vars.WEB_DEPLOY == 'true' }}
+        run: az containerapp update --name "$AZURE_API" --resource-group "$AZURE_RESOURCE_GROUP" --image "$IMAGE:$GITHUB_SHA"
+
+  # El frontend se publica después de la API, para que nunca llame a algo que aún no existe
+  web:
+    needs: deploy
+    if: ${{ vars.WEB_DEPLOY == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci && npx ng build
+        working-directory: frontend
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      # El token de despliegue se pide en cada ejecución y se oculta en el log: no se guarda como secreto
+      - id: token
+        run: |
+          token=$(az staticwebapp secrets list --name "$AZURE_WEB" --resource-group "$AZURE_RESOURCE_GROUP" --query properties.apiKey --output tsv)
+          echo "::add-mask::$token"
+          echo "value=$token" >> "$GITHUB_OUTPUT"
+      - uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.token.outputs.value }}
+          action: upload
+          app_location: frontend/dist/frontend/browser
+          skip_app_build: true
+          skip_api_build: true
