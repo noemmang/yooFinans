@@ -6,16 +6,16 @@ YooFinans permite construir carteras virtuales, simular compras y ventas, progra
 
 > ⚠️ YooFinans no es un broker, no ejecuta órdenes en mercados financieros y no ofrece asesoramiento financiero ni fiscal. Todas las operaciones son simuladas y las estimaciones fiscales son orientativas.
 
-🌐 Dirección prevista: `yoofinans.noemmang.com`
+🌐 Aplicación: [yoofinans.noemmang.com](https://yoofinans.noemmang.com). El registro es abierto. El primer acceso tras un rato sin uso puede tardar unos segundos.
 
 ## 🧭 Más que un simulador
 
 Una hoja de cálculo sirve para apuntar compras y calcular una rentabilidad. YooFinans va más allá:
 
 - 📡 Usa **precios reales** descargados automáticamente cada día, sin datos inventados.
-- 🧮 Calcula **comisiones configurables** y **fiscalidad española** por ejercicio, con ventas parciales y compensación de pérdidas.
+- 🧮 Aplica **comisiones configurables** y estima la **fiscalidad española** por ejercicio, con ventas parciales y compensación de pérdidas.
 - 🔁 Distingue entre **simulación de cartera** y **backtesting** con datos históricos.
-- 📈 Ofrece **dashboards** con evolución, distribución y rentabilidad por instrumento y por periodo.
+- 📈 Ofrece **dashboards** con evolución, distribución y rentabilidad por instrumento.
 - 🔔 Avisa mediante **alertas de precio** comprobadas por tareas programadas.
 - 🏦 Trata igual ETF y fondos tradicionales, con reglas de ejecución propias para cada uno.
 
@@ -64,7 +64,7 @@ El **Job de ingestión** usa el mismo código y la misma imagen que el backend, 
 |---|---|
 | `identity` | Usuarios y autenticación |
 | `portfolio` | Carteras y posiciones |
-| `trading` | Compras, ventas y órdenes |
+| `trading` | Compras, ventas, traspasos y órdenes de fondos |
 | `instruments` | Catálogo de ETF y fondos |
 | `marketdata` | Proveedores, precios e histórico |
 | `analytics` | Rentabilidad y estadísticas |
@@ -72,6 +72,7 @@ El **Job de ingestión** usa el mismo código y la misma imagen que el backend, 
 | `tax` | Reglas fiscales y estimaciones |
 | `alerts` | Alertas de precio |
 | `simulation` | Simulaciones y backtesting |
+| `notifications` | Avisos dentro de la aplicación |
 
 ### ⬡ Capas de cada módulo
 
@@ -122,25 +123,28 @@ El dominio no depende de Spring ni de JPA. Las reglas de dependencia entre capas
 ## ✨ Funcionalidades principales
 
 - 💼 Carteras virtuales sin límite de dinero, con posiciones, ganancias e historial de operaciones.
-- 🛒 Compras y ventas simuladas, incluidas ventas parciales.
+- 🛒 Compras y ventas simuladas, incluidas ventas parciales por participaciones o porcentaje.
+- 🏦 Órdenes de fondos con hora límite y traspasos entre fondos.
 - 💸 Comisiones fijas, porcentuales o combinadas.
-- 🇪🇸 Estimación de la fiscalidad española, versionada por ejercicio.
-- 📊 Dashboard con patrimonio, rentabilidad, evolución y distribución.
+- 🇪🇸 Estimación orientativa de la fiscalidad española.
+- 📊 Dashboard con valor, ganancias, rentabilidad, evolución y distribución.
 - 🔁 Planes de inversión periódica.
-- ⏪ Simulaciones históricas y backtesting.
-- 🔔 Alertas de precio.
-- 🎯 Objetivos de inversión.
-- 🧾 Informe fiscal anual orientativo.
+- ⏪ Simulaciones históricas, con comparación de dos repartos.
+- 🔔 Alertas de precio y notificaciones.
+- 🔎 Mercado público con la ficha de cada instrumento.
 - 🌍 Interfaz en español e inglés.
 
 ## 📚 Fuentes de datos
 
-La aplicación trabaja con **precios diarios reales** de ETF UCITS. Los instrumentos iniciales son dos ETF de iShares:
+La aplicación trabaja con **precios diarios reales**, no en tiempo real.
 
-- 🌎 iShares Core S&P 500 UCITS ETF (acumulación)
-- 🌐 iShares Core MSCI World UCITS ETF (acumulación)
+| Instrumentos | Fuente |
+|---|---|
+| ETF iShares Core S&P 500 y MSCI World | Alpha Vantage (cierres de Xetra en euros) |
+| ETF de emergentes y de renta fija | EODHD (cierres de Xetra en euros) |
+| Fondos indexados Vanguard (global y EE. UU.) | EODHD (valor liquidativo) |
 
-La primera fuente de precios es **Alpha Vantage** (cierres diarios de Xetra en euros, con el histórico limitado que permite su plan gratuito). El acceso se hace a través de un puerto con adaptadores intercambiables, de modo que el proveedor puede cambiarse sin tocar el motor de inversión. Los datos nunca se inventan: si faltan, se registra el hueco. Si la fuente corrige un cierre ya guardado, la corrección pasa a ser el precio vigente y el anterior se conserva, nunca se sobrescribe en silencio.
+Cada fuente es un adaptador de un mismo puerto, por lo que puede cambiarse sin tocar el motor de inversión. Los datos nunca se inventan ni se rellenan huecos. Si una fuente corrige un cierre, el nuevo pasa a ser el vigente y el anterior se conserva.
 
 ## 🔌 API
 
@@ -158,16 +162,23 @@ API REST con errores devueltos como código (`{"code": "..."}`) que el frontend 
 | `DELETE /api/portfolios/{id}` 🔒 | Elimina una cartera propia con su historial, posiciones y planes |
 | `POST /api/simulations/periodic` 🔒 | Simulación histórica de aportaciones periódicas |
 | `GET/POST /api/simulations/saved`, `DELETE .../{id}` 🔒 | Simulaciones guardadas del usuario |
+| `GET /api/portfolios/{id}/tax` 🔒 | Estimación fiscal de la cartera |
+| `POST /api/portfolios/{id}/transactions/transfer` 🔒 | Traspaso entre fondos con fecha |
+| `POST /api/portfolios/{id}/orders/buy`, `/sell`, `/transfer` 🔒 | Órdenes de fondos pendientes de valoración |
+| `GET /api/portfolios/{id}/orders`, `DELETE .../{orderId}` 🔒 | Consulta y anulación de órdenes |
+| `GET/POST /api/alerts`, `DELETE .../{id}` 🔒 | Alertas de precio |
+| `GET/DELETE /api/notifications`, `GET .../unread-count` 🔒 | Notificaciones |
+| `POST /api/notifications/{id}/read`, `/read-all`, `DELETE .../{id}` 🔒 | Lectura y borrado de notificaciones |
 | `GET/POST /api/portfolios/{id}/plans`, `DELETE .../{planId}` 🔒 | Planes periódicos de compra |
 | `GET /api/portfolios` 🔒 | Carteras del usuario |
 | `GET /api/portfolios/{id}` 🔒 | Una cartera propia (404 si no existe o es de otro usuario) |
 | `PUT /api/portfolios/{id}/fees` 🔒 | Comisiones de la cartera: fijo y porcentaje de compra y de venta |
 | `POST /api/portfolios/{id}/transactions/buy` 🔒 | Compra por importe al cierre de una sesión; cobra importe más comisión |
-| `POST /api/portfolios/{id}/transactions/sell` 🔒 | Venta total o parcial por participaciones; cobra importe menos comisión |
-| `GET /api/portfolios/{id}/transactions` 🔒 | Historial de operaciones, de la más reciente a la más antigua |
+| `POST /api/portfolios/{id}/transactions/sell` 🔒 | Venta total o parcial por participaciones o porcentaje; cobra importe menos comisión |
+| `GET /api/portfolios/{id}/transactions` 🔒 | Historial paginado y con filtros, de la más reciente a la más antigua |
 | `GET /api/portfolios/{id}/holdings` 🔒 | Posiciones actuales de la cartera |
-| `GET /api/portfolios/{id}/summary` 🔒 | Patrimonio, rentabilidad, ganancias, comisiones y distribución |
-| `GET /api/portfolios/{id}/evolution` 🔒 | Patrimonio sesión a sesión desde la primera operación |
+| `GET /api/portfolios/{id}/summary` 🔒 | Valor, rentabilidad, ganancias, comisiones y distribución |
+| `GET /api/portfolios/{id}/evolution` 🔒 | Evolución sesión a sesión desde la primera operación |
 | `GET /api/instruments` | Catálogo de instrumentos |
 | `GET /api/instruments/market` | Mercado: cada instrumento con su último cierre y su variación a un día, un mes y tres meses |
 | `GET /api/instruments/{id}` | Un instrumento (404 `INSTRUMENT_NOT_FOUND` si no existe) |
@@ -180,7 +191,7 @@ La documentación con OpenAPI (Swagger UI) está pendiente.
 
 - 🔨 **CI** (GitHub Actions): en cada push a `main` y en cada pull request compila y ejecuta los tests del backend (con PostgreSQL real en un contenedor desechable, mediante Testcontainers) y del frontend.
 - 🐳 **Imagen**: cuando la CI pasa en `main`, un workflow construye la imagen Docker del backend y la publica en GitHub Container Registry.
-- 🚀 **Despliegue**: el mismo workflow apunta el Job de ingestión de Azure a la nueva imagen, con un acceso sin contraseñas guardadas (OIDC).
+- 🚀 **Despliegue**: el mismo workflow actualiza el Job de ingestión y la API con la nueva imagen y publica el frontend, con un acceso a Azure sin contraseñas guardadas (OIDC).
 - 🤖 **Dependabot**: propone cada semana las actualizaciones de Maven, npm, Docker, Docker Compose y GitHub Actions; las de tipo patch y minor se fusionan solas si la CI está en verde.
 
 ## ☁️ Despliegue en Azure
@@ -192,10 +203,17 @@ El objetivo es un coste mensual de unos 10 € como máximo, con escalado a cero
 | Actualización diaria de precios | Azure Container Apps Jobs (cada día laborable a las 18:30 UTC) | ✅ Desplegado |
 | Base de datos | Neon (Frankfurt) | ✅ En uso |
 | Imágenes de contenedor | GitHub Container Registry | ✅ En uso |
-| Backend | Azure Container Apps (puede bajar a cero réplicas) | 🚧 Previsto |
-| Frontend | Azure Static Web Apps | 🚧 Previsto |
+| Backend | Azure Container Apps (de cero a una réplica) | ✅ Desplegado |
+| Frontend | Azure Static Web Apps | ✅ Desplegado |
 
 Se aceptan arranques en frío del backend a cambio de mantener el gasto muy bajo.
+
+## 🔐 Seguridad
+
+- Contraseñas guardadas solo como hash y refresh tokens rotados en cada uso.
+- CORS limitado al dominio del frontend y cabeceras CSP.
+- Límite de registros e intentos de login por IP.
+- Cada usuario solo accede a sus propios datos.
 
 ## 🚧 Estado del proyecto
 
@@ -211,7 +229,7 @@ Se aceptan arranques en frío del backend a cambio de mantener el gasto muy bajo
 | 5 | Planes periódicos y simulaciones | ✅ Hecha: planes ejecutados por el Job, simulación histórica, comparación de repartos y simulaciones guardadas |
 | 6 | Alertas | ✅ Hecha: alertas de precio y notificaciones dentro de la app |
 | 7 | Fiscalidad | ✅ Hecha: estimación por cartera y ejercicio, regla de recompra y compensación de pérdidas |
-| 8 | Fondos indexados tradicionales | 🟡 En curso: fondos reales con su valor liquidativo diario |
+| 8 | Fondos indexados tradicionales | 🟡 En pruebas: fondos reales, órdenes y traspasos |
 | 9 | Objetivos y ampliaciones | ⬜ Pendiente |
 
 ## 📂 Estructura del repositorio
