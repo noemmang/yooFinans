@@ -4,6 +4,12 @@ mat-card {
   margin: 0 auto;
 }
 
+// Aviso al llegar desde una pantalla que pide cuenta
+.required {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
 form {
   display: flex;
   flex-direction: column;

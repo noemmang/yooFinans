@@ -47,7 +47,7 @@
   </div>
 
   @if (market.isLoading()) {
-    <mat-progress-bar mode="indeterminate" />
+    <app-loading />
   }
 
   @if (errorCode(); as code) {

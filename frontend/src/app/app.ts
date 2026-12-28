@@ -1,11 +1,12 @@
-import { Component, effect, inject, untracked } from '@angular/core';
+import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NotificationsApi } from './core/api/notifications-api';
 import { AuthService } from './core/auth/auth.service';
 import { LanguageService } from './core/i18n/language.service';
+import { Loading } from './shared/loading/loading';
 import { NotificationBell } from './shared/notification-bell/notification-bell';
 import { UserMenu } from './shared/user-menu/user-menu';
 
@@ -13,6 +14,7 @@ import { UserMenu } from './shared/user-menu/user-menu';
 @Component({
   selector: 'app-root',
   imports: [
+    Loading,
     MatButtonModule,
     MatToolbarModule,
     NotificationBell,
@@ -29,6 +31,10 @@ export class App {
   protected readonly auth = inject(AuthService);
   protected readonly language = inject(LanguageService);
   private readonly notifications = inject(NotificationsApi);
+  private readonly router = inject(Router);
+
+  // Una pantalla privada espera a la sesión: mientras, el indicador ocupa solo el contenido
+  protected readonly waitingSession = computed(() => this.auth.restoring() && this.router.currentNavigation() !== null);
 
   // Al haber sesión vigila los avisos sin leer; al cerrarla los olvida
   constructor() {

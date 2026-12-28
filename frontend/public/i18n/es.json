@@ -1,5 +1,6 @@
 {
   "app": {
+    "loading": "Cargando datos…",
     "title": "YooFinans"
   },
   "nav": {
@@ -15,6 +16,7 @@
     "main": "Navegación principal"
   },
   "auth": {
+    "required": "Inicia sesión o crea una cuenta para acceder a esta sección.",
     "loginTitle": "Iniciar sesión",
     "registerTitle": "Crear cuenta",
     "email": "Correo electrónico",

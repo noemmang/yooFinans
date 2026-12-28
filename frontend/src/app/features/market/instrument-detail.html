@@ -1,6 +1,6 @@
 <ng-container *transloco="let t">
   @if (loading()) {
-    <mat-progress-bar mode="indeterminate" />
+    <app-loading />
   }
 
   @if (errorCode(); as code) {

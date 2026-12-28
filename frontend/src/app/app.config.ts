@@ -33,8 +33,10 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideHttpClient(withInterceptors([authInterceptor, apiBaseUrlInterceptor])),
-    // Antes de pintar la primera pantalla intenta recuperar la sesión con el refresh token guardado
-    provideAppInitializer(() => inject(AuthService).restoreSession()),
+    // Empieza a recuperar la sesión sin esperarla: la web se pinta aunque la API esté despertando
+    provideAppInitializer(() => {
+      void inject(AuthService).restoreSession();
+    }),
     provideEchartsCore({ echarts }),
     provideTransloco({
       config: {

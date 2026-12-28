@@ -5,13 +5,13 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { errorCodeOf } from '../../core/api/api-error';
 import { InstrumentsApi } from '../../core/api/instruments-api';
 import { LanguageService } from '../../core/i18n/language.service';
+import { Loading } from '../../shared/loading/loading';
 import { DEFAULT_FILTERS, MarketFilters, filterMarket, trendOf } from './market-filters';
 
 // Listado de mercado con buscador, filtros y orden; cada fila abre el detalle del instrumento
@@ -24,7 +24,7 @@ import { DEFAULT_FILTERS, MarketFilters, filterMarket, trendOf } from './market-
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
-    MatProgressBarModule,
+    Loading,
     MatSelectModule,
     RouterLink,
     TranslocoDirective,

@@ -2,6 +2,9 @@
   <mat-card>
     <mat-card-content>
       <h1 class="app-sr-only">{{ isRegister ? t('auth.registerTitle') : t('auth.loginTitle') }}</h1>
+      @if (returnUrl) {
+        <p class="required">{{ t('auth.required') }}</p>
+      }
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <mat-form-field>
           <mat-label>{{ t('auth.email') }}</mat-label>
@@ -50,9 +53,9 @@
 
       <p class="switch">
         @if (isRegister) {
-          {{ t('auth.haveAccount') }} <a routerLink="/login">{{ t('auth.goLogin') }}</a>
+          {{ t('auth.haveAccount') }} <a routerLink="/login" queryParamsHandling="preserve">{{ t('auth.goLogin') }}</a>
         } @else {
-          {{ t('auth.noAccount') }} <a routerLink="/register">{{ t('auth.goRegister') }}</a>
+          {{ t('auth.noAccount') }} <a routerLink="/register" queryParamsHandling="preserve">{{ t('auth.goRegister') }}</a>
         }
       </p>
     </mat-card-content>

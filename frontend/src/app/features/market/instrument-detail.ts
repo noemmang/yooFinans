@@ -2,7 +2,6 @@ import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { EChartsCoreOption } from 'echarts/core';
@@ -10,6 +9,7 @@ import { NgxEchartsDirective } from 'ngx-echarts';
 import { errorCodeOf } from '../../core/api/api-error';
 import { InstrumentsApi } from '../../core/api/instruments-api';
 import { LanguageService } from '../../core/i18n/language.service';
+import { Loading } from '../../shared/loading/loading';
 import { themeColor } from '../../core/theme/theme-color';
 import { InstrumentAbout } from './instrument-about';
 
@@ -22,7 +22,7 @@ import { InstrumentAbout } from './instrument-about';
     DatePipe,
     DecimalPipe,
     MatCardModule,
-    MatProgressBarModule,
+    Loading,
     NgxEchartsDirective,
     TranslocoDirective,
   ],

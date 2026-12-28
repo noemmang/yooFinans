@@ -30,7 +30,11 @@ export class AuthPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  protected readonly isRegister = inject(ActivatedRoute).snapshot.data['mode'] === 'register';
+  private readonly route = inject(ActivatedRoute).snapshot;
+  protected readonly isRegister = this.route.data['mode'] === 'register';
+
+  // Pantalla privada desde la que se llegó, para volver a ella al entrar
+  protected readonly returnUrl: string | null = this.route.queryParamMap.get('returnUrl');
   protected readonly submitting = signal(false);
 
   // Código de error de la API del último intento; el texto lo pone Transloco
@@ -48,7 +52,7 @@ export class AuthPage {
     }),
   });
 
-  // Envía el formulario: registra o entra y, si va bien, lleva a las carteras; si no, muestra el código de error
+  // Envía el formulario: registra o entra y, si va bien, lleva a la pantalla pedida o a las carteras; si no, muestra el código de error
   protected submit(): void {
     if (this.form.invalid || this.submitting()) {
       this.form.markAllAsTouched();
@@ -59,7 +63,7 @@ export class AuthPage {
     this.errorCode.set(null);
     const request = this.isRegister ? this.auth.register(email, password) : this.auth.login(email, password);
     request.subscribe({
-      next: () => void this.router.navigateByUrl('/portfolios'),
+      next: () => void this.router.navigateByUrl(this.returnUrl ?? '/portfolios'),
       error: (error: unknown) => {
         this.errorCode.set(errorCodeOf(error));
         this.submitting.set(false);

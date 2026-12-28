@@ -152,9 +152,11 @@ describe('AuthService', () => {
     localStorage.setItem(REFRESH_KEY, 'refresh-0');
     const { auth, http } = setup();
     const restored = auth.restoreSession();
+    expect(auth.restoring()).toBe(true);
     http.expectOne('/api/auth/refresh').flush(tokens(2));
     http.expectOne('/api/users/me').flush(user);
     await restored;
+    expect(auth.restoring()).toBe(false);
 
     expect(auth.isAuthenticated()).toBe(true);
     expect(auth.user()).toEqual(user);

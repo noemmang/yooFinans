@@ -26,8 +26,13 @@ export class AuthService {
   // Renovación en curso: las llamadas simultáneas la comparten, porque dos renovaciones con el mismo token activarían la detección de reutilización
   private refreshInFlight: Observable<string> | null = null;
 
+  // Recuperación de la sesión al arrancar: la app no la espera para pintarse, pero las guardas sí
+  private readonly restoringState = signal(false);
+  private restored: Promise<void> = Promise.resolve();
+
   readonly accessToken = this.accessTokenState.asReadonly();
   readonly user = this.userState.asReadonly();
+  readonly restoring = this.restoringState.asReadonly();
   readonly isAuthenticated = computed(() => this.accessTokenState() !== null);
 
   // Entra con correo y contraseña: guarda los tokens y carga el usuario; falla con el código de la API si las credenciales no valen
@@ -96,14 +101,21 @@ export class AuthService {
   // Al arrancar la app: si quedó un refresh token, intenta recuperar la sesión; nunca falla, como mucho deja al usuario sin sesión
   restoreSession(): Promise<void> {
     if (!this.hasRefreshToken()) {
-      return Promise.resolve();
+      return this.restored;
     }
-    return firstValueFrom(
+    this.restoringState.set(true);
+    this.restored = firstValueFrom(
       this.refresh().pipe(
         switchMap(() => this.loadUser()),
         catchError(() => of(undefined)),
       ),
-    );
+    ).finally(() => this.restoringState.set(false));
+    return this.restored;
+  }
+
+  // Se cumple cuando ya se sabe si hay sesión o no
+  whenReady(): Promise<void> {
+    return this.restored;
   }
 
   // Cierra la sesión: avisa a la API para revocar el refresh token (sin esperar su respuesta) y borra todo en local
