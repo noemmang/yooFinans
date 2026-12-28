@@ -62,6 +62,23 @@
     "removeTitle": "¿Quitar la foto?",
     "removeMessage": "Se quitará de tu perfil al guardar los cambios."
   },
+  "compare": {
+    "open": "Comparar",
+    "title": "Comparación de instrumentos",
+    "choose": "Elige 2 o 3 para comparar",
+    "submit": "Comparar",
+    "period": "Del {{from}} al {{to}}, las fechas con precios de todos.",
+    "noPeriod": "Estos instrumentos todavía no tienen dos fechas en común.",
+    "change": "Cambiar selección",
+    "chart": "Variación desde el inicio del periodo",
+    "ter": "Coste anual (TER)",
+    "replication": "Réplica",
+    "full": "Completa",
+    "sampled": "Por muestreo",
+    "holdings": "Posiciones",
+    "companies": "{{count}} empresas",
+    "bonds": "{{count}} bonos"
+  },
   "market": {
     "title": "Mercado",
     "hint": "Precios de cierre diarios, no en tiempo real.",
@@ -79,7 +96,6 @@
       "monthChange": "1 mes",
       "quarterChange": "3 meses"
     },
-    "trend": "Tendencia",
     "trends": {
       "up": "Sube",
       "down": "Baja",
@@ -122,6 +138,7 @@
     "deleteMessage": "Se borrarán tu cuenta, carteras, simulaciones, alertas y notificaciones. No se puede deshacer."
   },
   "errors": {
+    "INVALID_COMPARISON": "Elige 2 o 3 instrumentos distintos.",
     "WRONG_PASSWORD": "La contraseña actual no es correcta",
     "TOO_MANY_REQUESTS": "Demasiados intentos. Espera un rato y vuelve a probar",
     "PLAN_LIMIT_REACHED": "Esta cartera ya tiene el máximo de 10 planes",

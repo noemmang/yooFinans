@@ -3,15 +3,17 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { errorCodeOf } from '../../core/api/api-error';
 import { InstrumentsApi } from '../../core/api/instruments-api';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Loading } from '../../shared/loading/loading';
+import { openCompareForm } from './compare-form';
 import { DEFAULT_FILTERS, MarketFilters, filterMarket, trendOf } from './market-filters';
 
 // Listado de mercado con buscador, filtros y orden; cada fila abre el detalle del instrumento
@@ -35,6 +37,8 @@ import { DEFAULT_FILTERS, MarketFilters, filterMarket, trendOf } from './market-
 export class MarketList {
   private readonly api = inject(InstrumentsApi);
   protected readonly language = inject(LanguageService);
+  private readonly dialog = inject(MatDialog);
+  private readonly router = inject(Router);
   protected readonly trendOf = trendOf;
   protected readonly periods = ['dayChange', 'monthChange', 'quarterChange'] as const;
 
@@ -47,6 +51,15 @@ export class MarketList {
     const error = this.market.error();
     return error ? errorCodeOf(error) : null;
   });
+
+  protected readonly canCompare = computed(() => this.market.hasValue() && this.market.value().length > 1);
+
+  // Pide qué comparar y abre la comparación
+  protected compare(): void {
+    openCompareForm(this.dialog, this.market.value() ?? []).subscribe(
+      (ids) => void this.router.navigate(['/market/compare'], { queryParams: { ids: ids.join(',') } }),
+    );
+  }
 
   // Cambia un filtro conservando los demás
   protected update(change: Partial<MarketFilters>): void {

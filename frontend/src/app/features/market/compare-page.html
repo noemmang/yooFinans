@@ -1,0 +1,75 @@
+<ng-container *transloco="let t">
+  <h1 class="app-sr-only">{{ t('compare.title') }}</h1>
+
+  @if (loading()) {
+    <app-loading />
+  } @else if (errorCode(); as code) {
+    <p class="error" role="alert">{{ t('errors.' + code) }}</p>
+  } @else if (result(); as r) {
+    <div class="bar">
+      <p>
+        @if (r.from) {
+          {{
+            t('compare.period', {
+              from: (r.from | date: 'mediumDate' : undefined : language.current()),
+              to: (r.to | date: 'mediumDate' : undefined : language.current()),
+            })
+          }}
+        } @else {
+          {{ t('compare.noPeriod') }}
+        }
+      </p>
+      <button mat-stroked-button type="button" (click)="change()">{{ t('compare.change') }}</button>
+    </div>
+
+    <div class="items">
+      @for (item of r.items; track item.instrumentId) {
+        <mat-card>
+          <mat-card-content>
+            <a [routerLink]="['/market', item.instrumentId]">
+              <span class="dot" [style.background]="'var(' + item.color + ')'"></span>
+              {{ item.instrument.name }}
+            </a>
+            <span class="meta">{{ item.instrument.ticker }}, {{ t('market.types.' + item.instrument.instrumentType) }}</span>
+            @if (item.change !== null) {
+              <strong class="change" [class.up]="item.change > 0" [class.down]="item.change < 0">
+                {{ item.change > 0 ? '+' : '' }}{{ item.change | number: '1.2-2' : language.current() }} %
+              </strong>
+            }
+            <dl>
+              @if (item.instrument.trackedIndex) {
+                <dt>{{ t('market.index') }}</dt>
+                <dd>{{ item.instrument.trackedIndex }}</dd>
+              }
+              @if (item.facts?.ter) {
+                <dt>{{ t('compare.ter') }}</dt>
+                <dd>{{ item.facts.ter | number: '1.2-2' : language.current() }} %</dd>
+              }
+              @if (item.facts?.holdings) {
+                <dt>{{ t('compare.holdings') }}</dt>
+                <dd>{{ t('compare.' + item.facts.unit, { count: (item.facts.holdings | number: '1.0-0' : language.current()) }) }}</dd>
+              }
+              @if (item.facts?.replication) {
+                <dt>{{ t('compare.replication') }}</dt>
+                <dd>{{ t('compare.' + item.facts.replication) }}</dd>
+              }
+            </dl>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+
+    @if (r.from) {
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>{{ t('compare.chart') }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div echarts class="chart" [options]="chartOptions()"></div>
+        </mat-card-content>
+      </mat-card>
+    }
+
+    <p class="meta">{{ t('market.hint') }}</p>
+  }
+</ng-container>

@@ -331,3 +331,10 @@ export interface TransferRequest {
   percent?: number;
   tradeDate?: string;
 }
+
+export interface PriceComparison {
+  // Primera y última sesión que comparten; null si no comparten al menos dos
+  from: string | null;
+  to: string | null;
+  series: { instrumentId: number; change: number | null; points: { date: string; change: number }[] }[];
+}

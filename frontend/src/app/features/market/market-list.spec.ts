@@ -20,13 +20,13 @@ const item = (instrumentId: number, ticker: string, name: string, monthChange: n
 
 const items = [item(1, 'AAA', 'Índice mundial', -2), item(2, 'BBB', 'Bolsa americana', 3), item(3, 'CCC', 'Sin histórico', null)];
 
-// Cubre búsqueda sin tildes, filtro por tendencia, orden y enlace de cada fila
+// Cubre búsqueda sin tildes, filtro por tipo, orden y enlace de cada fila
 describe('Market', () => {
   const tickers = (change: object) => filterMarket(items, { ...DEFAULT_FILTERS, ...change }).map((i) => i.ticker);
 
-  it('searches ignoring accents and filters by trend', () => {
+  it('searches ignoring accents and filters by type', () => {
     expect(tickers({ text: 'indice' })).toEqual(['AAA']);
-    expect(tickers({ trend: 'up' })).toEqual(['BBB']);
+    expect(tickers({ type: 'ETF' })).toHaveLength(3);
     expect(tickers({ type: 'FUND' })).toEqual([]);
   });
 

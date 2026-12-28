@@ -8,7 +8,7 @@
   font: var(--mat-sys-label-medium);
 }
 
-// Dos columnas en móvil con el buscador a lo ancho; en escritorio todo en una fila
+// Móvil: buscador a lo ancho, tipo y periodo en una fila y orden a lo ancho; en escritorio todo en una fila
 .filters {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -16,17 +16,43 @@
   margin-bottom: 16px;
 }
 
-.search {
+.search,
+.filters mat-form-field:last-of-type {
   grid-column: 1 / -1;
+}
+
+// En móvil y tableta, Comparar flota sobre la barra inferior, a mano aunque se haya desplazado la lista
+.compare {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--app-bottom-nav) + 16px);
+  z-index: 150;
+  box-shadow: var(--mat-sys-level3);
+}
+
+// Deja sitio para que el botón flotante no tape el final
+.hint {
+  padding-bottom: 56px;
 }
 
 @media (min-width: 900px) {
   .filters {
-    grid-template-columns: 2fr repeat(4, minmax(0, 1fr));
+    grid-template-columns: 2fr repeat(3, minmax(0, 1fr)) auto;
+    align-items: center;
   }
 
-  .search {
+  .search,
+  .filters mat-form-field:last-of-type {
     grid-column: auto;
+  }
+
+  .compare {
+    position: static;
+    box-shadow: none;
+  }
+
+  .hint {
+    padding-bottom: 0;
   }
 }
 

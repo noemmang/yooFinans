@@ -29,14 +29,6 @@
       </mat-select>
     </mat-form-field>
     <mat-form-field subscriptSizing="dynamic">
-      <mat-label>{{ t('market.trend') }}</mat-label>
-      <mat-select [value]="filters().trend" (selectionChange)="update({ trend: $event.value })">
-        <mat-option value="">{{ t('market.all') }}</mat-option>
-        <mat-option value="up">{{ t('market.trends.up') }}</mat-option>
-        <mat-option value="down">{{ t('market.trends.down') }}</mat-option>
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field subscriptSizing="dynamic">
       <mat-label>{{ t('market.sort') }}</mat-label>
       <mat-select [value]="filters().sort" (selectionChange)="update({ sort: $event.value })">
         <mat-option value="name">{{ t('market.sorts.name') }}</mat-option>
@@ -44,6 +36,9 @@
         <mat-option value="worst">{{ t('market.sorts.worst') }}</mat-option>
       </mat-select>
     </mat-form-field>
+    <button mat-flat-button type="button" class="compare" [disabled]="!canCompare()" (click)="compare()">
+      {{ t('compare.open') }}
+    </button>
   </div>
 
   @if (market.isLoading()) {

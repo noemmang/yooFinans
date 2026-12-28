@@ -62,6 +62,23 @@
     "removeTitle": "Remove the photo?",
     "removeMessage": "It will be removed from your profile when you save."
   },
+  "compare": {
+    "open": "Compare",
+    "title": "Instrument comparison",
+    "choose": "Pick 2 or 3 to compare",
+    "submit": "Compare",
+    "period": "From {{from}} to {{to}}, the dates with prices for all of them.",
+    "noPeriod": "These instruments do not share two dates yet.",
+    "change": "Change selection",
+    "chart": "Change since the start of the period",
+    "ter": "Annual cost (TER)",
+    "replication": "Replication",
+    "full": "Full",
+    "sampled": "Sampled",
+    "holdings": "Holdings",
+    "companies": "{{count}} companies",
+    "bonds": "{{count}} bonds"
+  },
   "market": {
     "title": "Market",
     "hint": "Daily closing prices, not real time.",
@@ -79,7 +96,6 @@
       "monthChange": "1 month",
       "quarterChange": "3 months"
     },
-    "trend": "Trend",
     "trends": {
       "up": "Up",
       "down": "Down",
@@ -122,6 +138,7 @@
     "deleteMessage": "Your account, portfolios, simulations, alerts and notifications will be deleted. This cannot be undone."
   },
   "errors": {
+    "INVALID_COMPARISON": "Pick 2 or 3 different instruments.",
     "WRONG_PASSWORD": "The current password is not correct",
     "TOO_MANY_REQUESTS": "Too many attempts. Wait a while and try again",
     "PLAN_LIMIT_REACHED": "This portfolio already has the maximum of 10 plans",

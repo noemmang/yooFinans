@@ -1,0 +1,81 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+
+  p {
+    margin: 0;
+  }
+}
+
+// Una tarjeta por instrumento: en columna en móvil y en paralelo con sitio
+.items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  font: var(--mat-sys-title-medium);
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 50%;
+}
+
+.meta,
+dt {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-medium);
+}
+
+.change {
+  display: block;
+  margin-top: 8px;
+  font: var(--mat-sys-headline-small);
+}
+
+.up {
+  color: var(--app-gain);
+}
+
+.down {
+  color: var(--app-loss);
+}
+
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 8px 0 0;
+}
+
+dd {
+  margin: 0;
+  text-align: right;
+}
+
+.chart {
+  height: 300px;
+}
+
+@media (min-width: 600px) {
+  .chart {
+    height: 420px;
+  }
+}
+
+.error {
+  color: var(--mat-sys-error);
+}

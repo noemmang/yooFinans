@@ -21,6 +21,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/market/market-list').then((m) => m.MarketList),
   },
   {
+    path: 'market/compare',
+    loadComponent: () => import('./features/market/compare-page').then((m) => m.ComparePage),
+  },
+  {
     path: 'market/:id',
     loadComponent: () => import('./features/market/instrument-detail').then((m) => m.InstrumentDetail),
   },

@@ -8,12 +8,11 @@ export type Sort = 'name' | 'best' | 'worst';
 export interface MarketFilters {
   text: string;
   type: MarketInstrument['instrumentType'] | '';
-  trend: Trend | '';
   period: Period;
   sort: Sort;
 }
 
-export const DEFAULT_FILTERS: MarketFilters = { text: '', type: '', trend: '', period: 'monthChange', sort: 'name' };
+export const DEFAULT_FILTERS: MarketFilters = { text: '', type: '', period: 'monthChange', sort: 'name' };
 
 // Tendencia según el signo de la variación que ya calculó el backend
 export function trendOf(change: number | null): Trend {
@@ -31,8 +30,7 @@ export function filterMarket(items: MarketInstrument[], filters: MarketFilters):
     .filter(
       (i) =>
         (!text || normalize(`${i.ticker} ${i.name} ${i.isin} ${i.trackedIndex ?? ''}`).includes(text)) &&
-        (!filters.type || i.instrumentType === filters.type) &&
-        (!filters.trend || trendOf(i[period]) === filters.trend),
+        (!filters.type || i.instrumentType === filters.type),
     )
     .sort((a, b) => {
       if (sort === 'name') {
