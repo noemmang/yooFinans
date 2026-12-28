@@ -8,11 +8,21 @@ import { NgxEchartsDirective } from 'ngx-echarts';
 import { PortfolioEvolution, PortfolioSummary } from '../../core/api/api.models';
 import { LanguageService } from '../../core/i18n/language.service';
 import { themeColor } from '../../core/theme/theme-color';
+import { InstrumentEvolutionChart } from './instrument-evolution';
 
 // Dashboard de una cartera: valor, ganancias, evolución y distribución, tal como los calcula el backend
 @Component({
   selector: 'app-portfolio-dashboard',
-  imports: [CurrencyPipe, DatePipe, DecimalPipe, MatButtonToggleModule, MatCardModule, NgxEchartsDirective, TranslocoDirective],
+  imports: [
+    CurrencyPipe,
+    DatePipe,
+    DecimalPipe,
+    InstrumentEvolutionChart,
+    MatButtonToggleModule,
+    MatCardModule,
+    NgxEchartsDirective,
+    TranslocoDirective,
+  ],
   templateUrl: './portfolio-dashboard.html',
   styleUrl: './portfolio-dashboard.scss',
 })
@@ -20,7 +30,11 @@ export class PortfolioDashboard {
   readonly summary = input.required<PortfolioSummary>();
   readonly evolution = input.required<PortfolioEvolution>();
 
+  // Sin id no se ofrece la vista por instrumento, que pide sus datos aparte
+  readonly portfolioId = input<number>();
+
   protected readonly language = inject(LanguageService);
+  protected readonly view = signal<'total' | 'instruments'>('total');
 
   // Aviso si alguna posición se valora con un precio marcado como sospechoso
   protected readonly suspect = computed(() => this.summary().positions.some((p) => p.priceSuspect));

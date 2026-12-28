@@ -79,6 +79,33 @@
     "companies": "{{count}} companies",
     "bonds": "{{count}} bonds"
   },
+  "about": {
+    "title": "What it invests in",
+    "companies": "Companies",
+    "bonds": "Bonds",
+    "asOf": "As of {{date}}",
+    "replication": "Replication",
+    "full": "Full",
+    "fullHint": "Buys every security in the index.",
+    "sampled": "Sampled",
+    "sampledHint": "Buys a representative selection of the index.",
+    "ter": "Annual cost (TER)",
+    "terHint": "Already deducted from the price; not charged separately.",
+    "dividends": "Dividends and coupons",
+    "accumulating": "Accumulating",
+    "accumulatingHint": "Not paid out: they are reinvested inside the fund.",
+    "source": "See the source of these figures",
+    "text": {
+      "IE00B5BMR087": "Tracks the S&P 500: around 500 of the largest listed companies in the United States.",
+      "IE00B4L5Y983": "Tracks the MSCI World: large and mid-sized companies from developed countries. Emerging markets are not included.",
+      "IE00BKM4GZ66": "Tracks the MSCI Emerging Markets IMI: large, mid-sized and small companies from emerging countries.",
+      "IE00BG47KH54": "Tracks the Bloomberg Global Aggregate: investment grade government, corporate and securitised bonds from around the world, hedged to euros.",
+      "IE000PLCL3C9": "Tracks the Bloomberg Global Aggregate Corporate: investment grade company bonds from around the world, hedged to euros.",
+      "IE000WV38GP5": "Tracks an index of very short-term euro area government debt, maturing within one year.",
+      "IE00B03HCZ61": "Index fund tracking the MSCI World: large and mid-sized companies from developed countries. Emerging markets are not included.",
+      "IE0032126645": "Index fund tracking the S&P 500: around 500 of the largest listed companies in the United States."
+    }
+  },
   "market": {
     "title": "Market",
     "hint": "Daily closing prices, not real time.",
@@ -247,6 +274,9 @@
     "save": "Save fees"
   },
   "dashboard": {
+    "viewTotal": "Total",
+    "viewInstruments": "By instrument",
+    "instrumentsHint": "Gain of each instrument over everything put into it, including sales, transfers and fees.",
     "invested": "Invested",
     "unrealized": "Unrealized gain",
     "realized": "Realized gain",

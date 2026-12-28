@@ -45,18 +45,33 @@
 
     <div class="panels">
       <mat-card class="wide">
-        <mat-card-header>
+        <mat-card-header class="split">
           <mat-card-title>{{ t('dashboard.evolution') }}</mat-card-title>
+          @if (portfolioId() !== undefined && evolution().points.length) {
+            <mat-button-toggle-group
+              [value]="view()"
+              (change)="view.set($event.value)"
+              [attr.aria-label]="t('dashboard.evolution')"
+              hideSingleSelectionIndicator
+            >
+              <mat-button-toggle value="total">{{ t('dashboard.viewTotal') }}</mat-button-toggle>
+              <mat-button-toggle value="instruments">{{ t('dashboard.viewInstruments') }}</mat-button-toggle>
+            </mat-button-toggle-group>
+          }
         </mat-card-header>
         <mat-card-content>
-          @if (evolution().points.length) {
-            <div echarts class="chart" [options]="chartOptions()" [autoResize]="true"></div>
-            <p class="label">{{ t('dashboard.legend') }}</p>
+          @if (view() === 'instruments') {
+            <app-instrument-evolution [portfolioId]="portfolioId()!" [summary]="s" />
           } @else {
-            <p>{{ t('dashboard.noEvolution') }}</p>
-          }
-          @if (evolution().skippedDates.length) {
-            <p class="label">{{ t('dashboard.skipped', { count: evolution().skippedDates.length }) }}</p>
+            @if (evolution().points.length) {
+              <div echarts class="chart" [options]="chartOptions()" [autoResize]="true"></div>
+              <p class="label">{{ t('dashboard.legend') }}</p>
+            } @else {
+              <p>{{ t('dashboard.noEvolution') }}</p>
+            }
+            @if (evolution().skippedDates.length) {
+              <p class="label">{{ t('dashboard.skipped', { count: evolution().skippedDates.length }) }}</p>
+            }
           }
         </mat-card-content>
       </mat-card>

@@ -1,6 +1,7 @@
 package com.noemmang.yoofinans.analytics.application;
 
 import com.noemmang.yoofinans.analytics.domain.EvolutionCalculator;
+import com.noemmang.yoofinans.analytics.domain.InstrumentEvolution;
 import com.noemmang.yoofinans.analytics.domain.PortfolioEvolution;
 import com.noemmang.yoofinans.analytics.domain.PortfolioSummary;
 import com.noemmang.yoofinans.analytics.domain.PortfolioSummaryCalculator;
@@ -60,11 +61,33 @@ public class AnalyticsService {
     public PortfolioEvolution evolution(Long userId, Long portfolioId) {
         Portfolio portfolio = portfolioService.getFor(userId, portfolioId);
         List<Transaction> history = chronologicalHistory(portfolioId);
+        return EvolutionCalculator.evolve(portfolio, history, closesOf(history));
+    }
+
+    // Serie de un instrumento con los datos que lo identifican
+    public record NamedEvolution(String ticker, String name, InstrumentEvolution evolution) {
+    }
+
+    // Devuelve cómo va cada instrumento de la cartera, incluidos los ya vendidos; lanza PortfolioNotFound si no es suya
+    public List<NamedEvolution> instrumentEvolution(Long userId, Long portfolioId) {
+        portfolioService.getFor(userId, portfolioId);
+        List<Transaction> history = chronologicalHistory(portfolioId);
+        return EvolutionCalculator.byInstrument(history, closesOf(history)).stream()
+                .map(evolution -> {
+                    Instrument instrument = instrumentRepository.findById(evolution.instrumentId())
+                            .orElseThrow(() -> new InstrumentNotFoundException(evolution.instrumentId()));
+                    return new NamedEvolution(instrument.getTicker(), instrument.getName(), evolution);
+                })
+                .toList();
+    }
+
+    // Cierres de cada instrumento del historial desde la primera operación
+    private Map<Long, Map<LocalDate, BigDecimal>> closesOf(List<Transaction> history) {
         Map<Long, Map<LocalDate, BigDecimal>> closes = new HashMap<>();
         for (Transaction tx : history) {
             closes.computeIfAbsent(tx.instrumentId(), id -> closesSince(id, history.get(0).executionDate()));
         }
-        return EvolutionCalculator.evolve(portfolio, history, closes);
+        return closes;
     }
 
     // Historial de la operación más antigua a la más reciente

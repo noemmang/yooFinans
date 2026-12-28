@@ -58,6 +58,22 @@ class EvolutionCalculatorTest {
     }
 
     @Test
+    void splitsTheGainByInstrumentCountingTransfers() {
+        List<Transaction> history = List.of(tx(7, TransactionType.BUY, D1, "2.000000", "200.00"),
+                tx(7, TransactionType.TRANSFER_OUT, D2, "2.000000", "240.00"),
+                tx(8, TransactionType.TRANSFER_IN, D2, "2.400000", "240.00"));
+
+        List<InstrumentEvolution> result = EvolutionCalculator.byInstrument(history,
+                Map.of(7L, Map.of(D1, dec("100"), D2, dec("120")), 8L, Map.of(D2, dec("100"), D3, dec("110"))));
+
+        // El helper pone 1,00 de comisión en cada operación
+        assertEquals(dec("38.00"), result.get(0).points().get(1).gain());
+        assertEquals(dec("18.91"), result.get(0).points().get(1).returnPercent());
+        assertEquals(8L, result.get(1).instrumentId());
+        assertEquals(dec("23.00"), result.get(1).points().get(1).gain());
+    }
+
+    @Test
     void anEmptyHistoryHasNoPoints() {
         assertEquals(0, EvolutionCalculator.evolve(PORTFOLIO, List.of(), Map.of()).points().size());
     }

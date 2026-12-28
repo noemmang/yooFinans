@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { PortfolioEvolution, PortfolioSummary, TaxReport } from './api.models';
+import { InstrumentEvolution, PortfolioEvolution, PortfolioSummary, TaxReport } from './api.models';
 
 // Cliente HTTP del análisis y la estimación fiscal de una cartera
 @Injectable({ providedIn: 'root' })
@@ -14,6 +14,10 @@ export class AnalyticsApi {
 
   evolution(portfolioId: number): Observable<PortfolioEvolution> {
     return this.http.get<PortfolioEvolution>(`/api/portfolios/${portfolioId}/evolution`);
+  }
+
+  instrumentEvolution(portfolioId: number): Observable<InstrumentEvolution[]> {
+    return this.http.get<InstrumentEvolution[]>(`/api/portfolios/${portfolioId}/evolution/instruments`);
   }
 
   tax(portfolioId: number): Observable<TaxReport> {

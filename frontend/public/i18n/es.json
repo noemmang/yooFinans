@@ -79,6 +79,33 @@
     "companies": "{{count}} empresas",
     "bonds": "{{count}} bonos"
   },
+  "about": {
+    "title": "En qué invierte",
+    "companies": "Empresas",
+    "bonds": "Bonos",
+    "asOf": "Dato a {{date}}",
+    "replication": "Réplica",
+    "full": "Completa",
+    "fullHint": "Compra todos los valores del índice.",
+    "sampled": "Por muestreo",
+    "sampledHint": "Compra una selección representativa del índice.",
+    "ter": "Coste anual (TER)",
+    "terHint": "Ya está descontado del precio; no se cobra aparte.",
+    "dividends": "Dividendos y cupones",
+    "accumulating": "Acumulación",
+    "accumulatingHint": "No se reparten: se reinvierten dentro del fondo.",
+    "source": "Ver la fuente de estos datos",
+    "text": {
+      "IE00B5BMR087": "Sigue al S&P 500: unas 500 de las mayores empresas cotizadas de Estados Unidos.",
+      "IE00B4L5Y983": "Sigue al MSCI World: empresas grandes y medianas de países desarrollados. No incluye países emergentes.",
+      "IE00BKM4GZ66": "Sigue al MSCI Emerging Markets IMI: empresas grandes, medianas y pequeñas de países emergentes.",
+      "IE00BG47KH54": "Sigue al Bloomberg Global Aggregate: bonos de gobiernos, empresas y titulizaciones de todo el mundo con buena calificación crediticia, con cobertura de divisa a euros.",
+      "IE000PLCL3C9": "Sigue al Bloomberg Global Aggregate Corporate: bonos de empresas de todo el mundo con buena calificación crediticia, con cobertura de divisa a euros.",
+      "IE000WV38GP5": "Sigue a un índice de deuda pública de la zona euro a muy corto plazo, con vencimientos de hasta un año.",
+      "IE00B03HCZ61": "Fondo indexado al MSCI World: empresas grandes y medianas de países desarrollados. No incluye países emergentes.",
+      "IE0032126645": "Fondo indexado al S&P 500: unas 500 de las mayores empresas cotizadas de Estados Unidos."
+    }
+  },
   "market": {
     "title": "Mercado",
     "hint": "Precios de cierre diarios, no en tiempo real.",
@@ -247,6 +274,9 @@
     "save": "Guardar comisiones"
   },
   "dashboard": {
+    "viewTotal": "Total",
+    "viewInstruments": "Por instrumento",
+    "instrumentsHint": "Ganancia de cada instrumento sobre todo lo puesto en él, con ventas, traspasos y comisiones.",
     "invested": "Aportado",
     "unrealized": "Ganancia no realizada",
     "realized": "Ganancia realizada",

@@ -8,7 +8,7 @@
   } @else if (portfolio.hasValue() && instruments.hasValue() && holdings.hasValue() && summary.hasValue() && evolution.hasValue()) {
     <h1 class="app-sr-only">{{ portfolio.value().name }}</h1>
 
-    <app-portfolio-dashboard [summary]="summary.value()" [evolution]="evolution.value()">
+    <app-portfolio-dashboard [portfolioId]="id" [summary]="summary.value()" [evolution]="evolution.value()">
       <div actions class="actions">
         <button mat-flat-button type="button" (click)="open(tradeDialog)">{{ t('trade.title') }}</button>
         <button mat-button type="button" (click)="open(historyDialog)">{{ t('detail.history') }}</button>

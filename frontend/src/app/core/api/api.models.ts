@@ -338,3 +338,11 @@ export interface PriceComparison {
   to: string | null;
   series: { instrumentId: number; change: number | null; points: { date: string; change: number }[] }[];
 }
+
+// Respuesta de GET /api/portfolios/{id}/evolution/instruments
+export interface InstrumentEvolution {
+  instrumentId: number;
+  ticker: string;
+  name: string;
+  points: { date: string; gain: number; returnPercent: number }[];
+}

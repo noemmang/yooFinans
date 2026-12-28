@@ -2,7 +2,7 @@
   <h1 class="app-sr-only">{{ t('market.title') }}</h1>
 
   <div class="filters">
-    <mat-form-field class="search" subscriptSizing="dynamic">
+    <mat-form-field class="search app-round-start" subscriptSizing="dynamic">
       <mat-label>{{ t('market.search') }}</mat-label>
       <input
         matInput
@@ -28,7 +28,7 @@
         }
       </mat-select>
     </mat-form-field>
-    <mat-form-field subscriptSizing="dynamic">
+    <mat-form-field class="app-round-end" subscriptSizing="dynamic">
       <mat-label>{{ t('market.sort') }}</mat-label>
       <mat-select [value]="filters().sort" (selectionChange)="update({ sort: $event.value })">
         <mat-option value="name">{{ t('market.sorts.name') }}</mat-option>

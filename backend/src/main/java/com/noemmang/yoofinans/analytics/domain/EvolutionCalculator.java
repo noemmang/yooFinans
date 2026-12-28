@@ -8,12 +8,16 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 // Reconstruye el valor y la ganancia sesión a sesión desde el historial y los cierres guardados
 public final class EvolutionCalculator {
+
+    private static final BigDecimal HUNDRED = new BigDecimal("100");
 
     private EvolutionCalculator() {
     }
@@ -57,6 +61,45 @@ public final class EvolutionCalculator {
             }
         }
         return new PortfolioEvolution(portfolio.currency(), points, skipped);
+    }
+
+    // Una serie por instrumento, en el orden en que entraron en la cartera, con sus ventas y traspasos
+    // Un traspaso es salida de dinero del origen y entrada en el destino, así que las ganancias suman la de la cartera
+    public static List<InstrumentEvolution> byInstrument(List<Transaction> chronological,
+                                                         Map<Long, Map<LocalDate, BigDecimal>> closes) {
+        return chronological.stream()
+                .collect(Collectors.groupingBy(Transaction::instrumentId, LinkedHashMap::new, Collectors.toList()))
+                .entrySet().stream()
+                .map(entry -> instrument(entry.getKey(), entry.getValue(),
+                        closes.getOrDefault(entry.getKey(), Map.of())))
+                .toList();
+    }
+
+    private static InstrumentEvolution instrument(Long instrumentId, List<Transaction> history,
+                                                  Map<LocalDate, BigDecimal> closes) {
+        LocalDate first = history.get(0).executionDate();
+        List<InstrumentEvolution.Point> points = new ArrayList<>();
+        BigDecimal shares = BigDecimal.ZERO;
+        BigDecimal in = BigDecimal.ZERO.setScale(2);
+        BigDecimal out = BigDecimal.ZERO.setScale(2);
+        int next = 0;
+        for (LocalDate date : new TreeSet<>(closes.keySet()).tailSet(first)) {
+            while (next < history.size() && !history.get(next).executionDate().isAfter(date)) {
+                Transaction tx = history.get(next++);
+                if (tx.type().addsShares()) {
+                    in = in.add(tx.grossAmount().add(tx.fee()));
+                    shares = shares.add(tx.shares());
+                } else {
+                    out = out.add(tx.grossAmount().subtract(tx.fee()));
+                    shares = shares.subtract(tx.shares());
+                }
+            }
+            BigDecimal value = shares.multiply(closes.get(date)).setScale(2, RoundingMode.HALF_UP);
+            BigDecimal gain = value.add(out).subtract(in);
+            points.add(new InstrumentEvolution.Point(date, gain,
+                    gain.multiply(HUNDRED).divide(in, 2, RoundingMode.HALF_UP)));
+        }
+        return new InstrumentEvolution(instrumentId, points);
     }
 
     // Valor de las posiciones a los cierres de esa fecha (a céntimos por instrumento), o null si falta algún precio

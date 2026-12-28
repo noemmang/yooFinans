@@ -12,7 +12,9 @@ describe('AnalyticsApi', () => {
     const http = TestBed.inject(HttpTestingController);
     api.summary(3).subscribe();
     api.evolution(3).subscribe();
+    api.instrumentEvolution(3).subscribe();
     expect(http.expectOne('/api/portfolios/3/summary').request.method).toBe('GET');
     expect(http.expectOne('/api/portfolios/3/evolution').request.method).toBe('GET');
+    expect(http.expectOne('/api/portfolios/3/evolution/instruments').request.method).toBe('GET');
   });
 });
