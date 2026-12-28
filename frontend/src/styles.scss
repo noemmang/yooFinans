@@ -61,6 +61,9 @@ html {
   --app-gain: #7ddc8a;
   --app-loss: #ff8a7a;
 
+  // Fondo al pasar el ratón: el crema del texto, un poco menos luminoso
+  --app-hover: #e3d5c5;
+
   // Colores de las series al comparar instrumentos
   --app-series-1: #efa459;
   --app-series-2: #7fb2e5;
@@ -182,16 +185,10 @@ html .mat-mdc-fab {
   color: var(--mat-sys-on-primary);
 }
 
-// Color de hover: el botón relleno pasa de ámbar a crema y el de solo texto se rellena de coral, para no confundirse con el ámbar de al lado; en ambos el texto queda oscuro
-@mixin filled-hover {
-  background-color: var(--mat-sys-on-surface);
+// Color de hover: un crema suave con el texto oscuro, igual en todos los botones
+@mixin button-hover {
+  background-color: var(--app-hover);
   color: var(--mat-sys-on-primary);
-  transform: translateY(-2px);
-}
-
-@mixin text-hover {
-  background-color: var(--mat-sys-tertiary);
-  color: var(--mat-sys-on-tertiary);
   transform: translateY(-2px);
 }
 
@@ -200,17 +197,17 @@ html .mat-mdc-fab {
   html .mat-mdc-unelevated-button:not(:disabled):hover,
   html .mat-mdc-fab:not(:disabled):hover,
   html .mat-button-toggle:not(.mat-button-toggle-disabled):hover {
-    @include filled-hover;
+    @include button-hover;
   }
 
   html .mat-mdc-button:not(:disabled):hover,
   html .mat-mdc-icon-button:not(:disabled):hover {
-    @include text-hover;
+    @include button-hover;
   }
 
   html .mat-mdc-menu-item:not([disabled]):hover {
-    --mat-menu-item-label-text-color: var(--mat-sys-on-tertiary);
-    background-color: var(--mat-sys-tertiary);
+    --mat-menu-item-label-text-color: var(--mat-sys-on-primary);
+    background-color: var(--app-hover);
   }
 }
 
@@ -218,12 +215,12 @@ html .mat-mdc-fab {
 html .mat-mdc-unelevated-button:focus-visible,
 html .mat-mdc-fab:focus-visible,
 html .mat-button-toggle.cdk-keyboard-focused {
-  @include filled-hover;
+  @include button-hover;
 }
 
 html .mat-mdc-button:focus-visible,
 html .mat-mdc-icon-button:focus-visible {
-  @include text-hover;
+  @include button-hover;
 }
 
 // Al pulsar, el botón baja a su sitio

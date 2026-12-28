@@ -126,8 +126,8 @@ li.unread {
   }
 
   .remove:hover {
-    background: var(--mat-sys-tertiary);
-    color: var(--mat-sys-on-tertiary);
+    background: var(--app-hover);
+    color: var(--mat-sys-on-primary);
   }
 }
 

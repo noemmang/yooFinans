@@ -39,7 +39,7 @@
 
 @media (hover: hover) {
   .add-tile:not(:disabled):hover {
-    background: var(--mat-sys-on-surface);
+    background: var(--app-hover);
     color: var(--mat-sys-on-primary);
     transform: translateY(-2px);
   }
