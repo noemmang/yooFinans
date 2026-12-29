@@ -14,7 +14,7 @@
           ({{ f.returnPercent | number: '1.2-2' : language.current() }} %)
         </span>
       } @else {
-        <span class="label">{{ t('portfolios.noTrades') }}</span>
+        <span class="label">{{ note() || t('portfolios.noTrades') }}</span>
       }
       @if (extra()) {
         <span class="label">{{ extra() }}</span>

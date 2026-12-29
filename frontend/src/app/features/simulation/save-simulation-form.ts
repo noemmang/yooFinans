@@ -7,8 +7,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { errorCodeOf } from '../../core/api/api-error';
+import { SimulationRequest } from '../../core/api/api.models';
 import { SimulationsApi } from '../../core/api/simulations-api';
-import { SimulationSetup, toSaveRequest } from './simulation-request';
 
 // Ventana para guardar con un nombre la simulación que se está viendo; devuelve la guardada
 @Component({
@@ -26,7 +26,7 @@ import { SimulationSetup, toSaveRequest } from './simulation-request';
   styleUrl: '../portfolio-detail/forms.scss',
 })
 export class SaveSimulationForm {
-  private readonly setup = inject<SimulationSetup>(MAT_DIALOG_DATA);
+  private readonly request = inject<SimulationRequest>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(MatDialogRef);
   private readonly api = inject(SimulationsApi);
   protected readonly saving = signal(false);
@@ -46,7 +46,7 @@ export class SaveSimulationForm {
     }
     this.lock(true);
     this.errorCode.set(null);
-    this.api.save(toSaveRequest(this.form.getRawValue().name.trim(), this.setup)).subscribe({
+    this.api.save(this.form.getRawValue().name.trim(), this.request).subscribe({
       next: (saved) => this.dialogRef.close(saved),
       error: (error: unknown) => {
         this.lock(false);

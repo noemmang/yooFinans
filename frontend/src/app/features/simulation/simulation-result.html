@@ -1,0 +1,54 @@
+<ng-container *transloco="let t">
+  @for (block of blocks(); track block.key) {
+    <mat-card>
+      <mat-card-content>
+        <h2>{{ t('simulation.blocks.' + block.key) }}</h2>
+        <div class="table">
+          <table>
+            @if (block.columns.length > 1) {
+              <thead>
+                <tr>
+                  <td></td>
+                  @for (column of block.columns; track column) {
+                    <th scope="col" [style.color]="'var(--app-series-' + ($index + 1) + ')'">
+                      {{ t('simulation.columns.' + column) }}
+                    </th>
+                  }
+                </tr>
+              </thead>
+            }
+            <tbody>
+              @for (row of block.rows; track row.code) {
+                <tr>
+                  <th scope="row">{{ t('simulation.rows.' + row.code) }}</th>
+                  @for (cell of row.cells; track $index) {
+                    <td>
+                      @if (row.unit === 'DATE' && cell.date) {
+                        {{ cell.date | date: 'MMMM y' : undefined : language.current() }}
+                      } @else if (cell.number === null) {
+                        {{ row.unit === 'MONEY' ? '-' : t('simulation.never') }}
+                      } @else if (row.unit === 'MONEY') {
+                        {{ cell.number | currency: 'EUR' : 'symbol' : '1.2-2' : language.current() }}
+                      } @else if (row.unit === 'PERCENT') {
+                        {{ cell.number | number: '1.0-4' : language.current() }} %
+                      } @else if (row.unit === 'MONTHS') {
+                        {{ duration(cell.number, t) }}
+                      } @else if (row.unit === 'AGE') {
+                        {{ t('simulation.age', { count: cell.number }) }}
+                      } @else {
+                        {{ t(cell.number ? 'simulation.yes' : 'simulation.no') }}
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (block.chart; as options) {
+          <div echarts class="chart" [options]="options" [autoResize]="true"></div>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+</ng-container>

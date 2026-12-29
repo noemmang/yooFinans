@@ -6,7 +6,6 @@ import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { errorCodeOf } from '../../core/api/api-error';
 import { SavedSimulation } from '../../core/api/api.models';
-import { InstrumentsApi } from '../../core/api/instruments-api';
 import { SimulationsApi } from '../../core/api/simulations-api';
 import { confirmDelete } from '../../shared/confirm-dialog/confirm-dialog';
 import { openSimulationForm } from './open-simulation-form';
@@ -23,27 +22,22 @@ import { Icon } from '../../shared/icon/icon';
 })
 export class SimulationList {
   private readonly api = inject(SimulationsApi);
-  private readonly instrumentsApi = inject(InstrumentsApi);
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
   private readonly draft = inject(SimulationDraft);
 
-  protected readonly instruments = rxResource({ stream: () => this.instrumentsApi.list() });
   protected readonly saved = rxResource({ stream: () => this.api.saved() });
   private readonly deleteError = signal<string | null>(null);
 
   protected readonly errorCode = computed(() => {
-    const error = this.instruments.error() ?? this.saved.error();
+    const error = this.saved.error();
     return error ? errorCodeOf(error) : this.deleteError();
   });
 
   // La simulación nueva se ve en su pantalla y no se guarda hasta que se pida
   protected create(): void {
-    if (!this.instruments.hasValue()) {
-      return;
-    }
-    openSimulationForm(this.dialog, this.instruments.value()).subscribe((setup) => {
-      this.draft.setup.set(setup);
+    openSimulationForm(this.dialog).subscribe((request) => {
+      this.draft.request.set(request);
       void this.router.navigateByUrl('/simulation/new');
     });
   }

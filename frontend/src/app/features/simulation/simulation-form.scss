@@ -1,0 +1,31 @@
+.types {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 8px;
+}
+
+// Cada tipo es un botón grande con su nombre y para qué sirve
+.type {
+  justify-content: flex-start;
+  height: auto;
+  padding: 16px;
+  border-radius: 20px;
+  white-space: normal;
+
+  strong,
+  span {
+    display: block;
+    text-align: left;
+  }
+}
+
+h3 {
+  margin: 0;
+  color: var(--mat-sys-primary);
+  font: var(--mat-sys-title-small);
+}
+
+.hint {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}

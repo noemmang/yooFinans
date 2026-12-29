@@ -198,16 +198,6 @@ export interface PortfolioEvolution {
 // Cada cuánto se aporta en una simulación o en un plan
 export type ContributionFrequency = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'ANNUAL';
 
-export interface SimulationRequest {
-  amount: number;
-  frequency: ContributionFrequency;
-  from: string;
-  to?: string;
-  feeFixed: number;
-  feePercent: number;
-  allocations: { instrumentId: number; percent: number }[];
-}
-
 // Alerta de precio; triggeredDate y triggeredPrice son null mientras siga pendiente
 export interface PriceAlert {
   id: number;
@@ -221,32 +211,35 @@ export interface PriceAlert {
 // Cuerpo de POST /api/alerts
 export type CreateAlertRequest = Pick<PriceAlert, 'instrumentId' | 'direction' | 'targetPrice'>;
 
-// Simulación guardada: la configuración, no el resultado
+export type SimulationType = 'RETIREMENT' | 'COMPOUND' | 'HOME' | 'GOAL';
+
+// Datos de una simulación: solo llega el campo del tipo elegido
+export type SimulationRequest = Partial<Record<'retirement' | 'compound' | 'home' | 'goal', object>>;
+
+export type SimulationUnit = 'MONEY' | 'PERCENT' | 'MONTHS' | 'AGE' | 'DATE' | 'YESNO';
+
+// Una tabla y su gráfico; en las series hay un valor por año desde start
+export interface SimulationBlock {
+  key: string;
+  columns: string[];
+  rows: { code: string; unit: SimulationUnit; cells: { number: number | null; date: string | null }[] }[];
+  axis: 'AGE' | 'YEAR' | 'LOAN_YEAR';
+  start: number;
+  series: { key: string; values: number[] }[];
+}
+
+export interface SimulationResult {
+  headline: { value: number; gain: number | null; returnPercent: number | null; months: number | null };
+  blocks: SimulationBlock[];
+}
+
+// Simulación guardada: sus datos y el resultado calculado hoy
 export interface SavedSimulation {
   id: number;
   name: string;
-  amount: number;
-  frequency: ContributionFrequency;
-  from: string;
-  to: string | null;
-  feeFixed: number;
-  feePercent: number;
-  weights: { instrumentId: number; a: number | null; b: number | null }[];
-}
-
-// Cuerpo de POST /api/simulations/saved
-export type SaveSimulationRequest = Omit<SavedSimulation, 'id' | 'to'> & { to?: string };
-
-export interface SimulationResult {
-  startDate: string;
-  endDate: string;
-  invested: number;
-  fees: number;
-  value: number;
-  gain: number;
-  returnPercent: number;
-  positions: { instrumentId: number; shares: number; value: number }[];
-  points: { date: string; paid: number; value: number }[];
+  type: SimulationType;
+  input: object;
+  result: SimulationResult;
 }
 
 // Notificación de la campana; los datos que no apliquen al tipo llegan a null

@@ -1,17 +1,12 @@
 import { MatDialog } from '@angular/material/dialog';
 import { Observable, filter } from 'rxjs';
-import { Instrument } from '../../core/api/api.models';
+import { SimulationRequest } from '../../core/api/api.models';
 import { SimulationForm } from './simulation-form';
-import { SimulationSetup } from './simulation-request';
 
 // Abre el formulario y emite solo si se pide simular
-export function openSimulationForm(
-  dialog: MatDialog,
-  instruments: Instrument[],
-  previous?: SimulationSetup,
-): Observable<SimulationSetup> {
+export function openSimulationForm(dialog: MatDialog, previous?: SimulationRequest): Observable<SimulationRequest> {
   return dialog
-    .open(SimulationForm, { data: { instruments, previous }, width: '720px', maxWidth: '94vw', maxHeight: '96vh' })
+    .open(SimulationForm, { data: { previous }, width: '720px', maxWidth: '94vw', maxHeight: '96vh' })
     .afterClosed()
-    .pipe(filter((setup): setup is SimulationSetup => !!setup));
+    .pipe(filter((request): request is SimulationRequest => !!request));
 }

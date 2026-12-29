@@ -38,6 +38,8 @@ export class SummaryCard {
   readonly figures = input<CardFigures | null>(null);
   readonly failed = input(false);
   readonly extra = input('');
+  // Sustituye al aviso de «sin operaciones» cuando no hay ganancia que enseñar
+  readonly note = input('');
   readonly slices = input<CardSlice[]>([]);
   readonly remove = output<void>();
 

@@ -1,52 +1,51 @@
 package com.noemmang.yoofinans.simulation.application;
 
-import com.noemmang.yoofinans.instruments.application.InstrumentRepository;
-import com.noemmang.yoofinans.instruments.domain.InstrumentNotFoundException;
-import com.noemmang.yoofinans.marketdata.application.MarketPriceRepository;
-import com.noemmang.yoofinans.marketdata.domain.MarketPrice;
-import com.noemmang.yoofinans.marketdata.domain.ValidationStatus;
-import com.noemmang.yoofinans.portfolio.domain.FeeSchedule;
-import com.noemmang.yoofinans.simulation.domain.ContributionFrequency;
-import com.noemmang.yoofinans.simulation.domain.SimulationCalculator;
+import com.noemmang.yoofinans.simulation.domain.SavedSimulation;
 import com.noemmang.yoofinans.simulation.domain.SimulationException;
-import java.math.BigDecimal;
+import com.noemmang.yoofinans.simulation.domain.SimulationInput;
+import com.noemmang.yoofinans.simulation.domain.SimulationResult;
 import java.time.LocalDate;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// Reúne los cierres comunes a los instrumentos elegidos y calcula la simulación; no guarda nada
+// Casos de uso de simulación: calcular y guardar; el usuario sale siempre del token
 @Service
-@Transactional(readOnly = true)
+@Transactional
 public class SimulationService {
 
-    private final InstrumentRepository instruments;
-    private final MarketPriceRepository prices;
+    public static final int MAX_PER_USER = 10;
 
-    public SimulationService(InstrumentRepository instruments, MarketPriceRepository prices) {
-        this.instruments = instruments;
-        this.prices = prices;
+    private final SavedSimulationRepository simulations;
+
+    public SimulationService(SavedSimulationRepository simulations) {
+        this.simulations = simulations;
     }
 
-    public SimulationCalculator.Result simulate(BigDecimal amount, ContributionFrequency frequency,
-                                                Map<Long, BigDecimal> percents, FeeSchedule fee, LocalDate from, LocalDate to) {
-        TreeMap<LocalDate, Map<Long, BigDecimal>> closes = new TreeMap<>();
-        for (Long id : percents.keySet()) {
-            var instrument = instruments.findById(id).orElseThrow(() -> new InstrumentNotFoundException(id));
-            if (!"EUR".equals(instrument.getCurrency())) {
-                throw new SimulationException("CURRENCY_MISMATCH");
-            }
-            for (MarketPrice price : prices.findByInstrumentIdBetween(id, from, to)) {
-                if (price.validationStatus() == ValidationStatus.SUSPECT) {
-                    throw new SimulationException("PRICE_NOT_RELIABLE");
-                }
-                closes.computeIfAbsent(price.priceDate(), d -> new HashMap<>()).put(id, price.closePrice());
-            }
+    // Valida y calcula desde la fecha dada, sin guardar nada
+    @Transactional(readOnly = true)
+    public SimulationResult calculate(SimulationInput input, LocalDate today) {
+        input.validate();
+        return input.calculate(today);
+    }
+
+    // Guarda si los datos son válidos y no se supera el límite
+    public SavedSimulation save(SavedSimulation simulation) {
+        simulation.input().validate();
+        if (simulations.countByUserId(simulation.userId()) >= MAX_PER_USER) {
+            throw new SimulationException("SIMULATION_LIMIT_REACHED");
         }
-        // Solo valen las sesiones en las que todos tienen precio
-        closes.values().removeIf(session -> session.size() < percents.size());
-        return SimulationCalculator.simulate(amount, frequency, percents, fee, closes);
+        return simulations.save(simulation);
+    }
+
+    @Transactional(readOnly = true)
+    public List<SavedSimulation> list(Long userId) {
+        return simulations.findAllByUserId(userId);
+    }
+
+    public void delete(Long userId, Long id) {
+        if (!simulations.delete(userId, id)) {
+            throw new SimulationException("SIMULATION_NOT_FOUND");
+        }
     }
 }

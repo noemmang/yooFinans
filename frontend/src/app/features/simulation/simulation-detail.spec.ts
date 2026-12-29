@@ -27,11 +27,11 @@ describe('SimulationDetail without saving', () => {
 
   it('forgets the draft when leaving', () => {
     const { draft, navigate } = setup();
-    draft.setup.set({ amount: 100, frequency: 'MONTHLY', from: '2026-01-01', to: '', feeFixed: 0, feePercent: 0, weights: [] });
+    draft.request.set({ compound: {} });
 
     TestBed.createComponent(SimulationDetail).destroy();
 
-    expect(draft.setup()).toBeUndefined();
+    expect(draft.request()).toBeUndefined();
     expect(navigate).not.toHaveBeenCalled();
   });
 

@@ -1,29 +1,23 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
-import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { forkJoin } from 'rxjs';
-import { InstrumentsApi } from '../../core/api/instruments-api';
-import { DateField } from '../../shared/date-field/date-field';
-import { ContributionFrequency, Instrument } from '../../core/api/api.models';
+import { SimulationRequest, SimulationType } from '../../core/api/api.models';
 import { maxDecimals } from '../portfolio-detail/decimals';
-import { SimulationSetup, validWeights } from './simulation-request';
+import { Field, FieldValue, SIMULATION_TYPES, SIMULATIONS, toRequest, typeOf, valueOf } from './simulation-types';
 
 export interface SimulationFormData {
-  instruments: Instrument[];
-  previous?: SimulationSetup;
+  previous?: SimulationRequest;
 }
 
-// Ventana para configurar la simulación; al enviar se cierra y devuelve los datos a la pantalla
+// Ventana de la simulación: primero se elige el tipo y después se piden sus datos; devuelve la petición
 @Component({
   selector: 'app-simulation-form',
   imports: [
-    DateField,
     MatButtonModule,
     MatDialogModule,
     MatFormFieldModule,
@@ -33,99 +27,68 @@ export interface SimulationFormData {
     TranslocoDirective,
   ],
   templateUrl: './simulation-form.html',
-  styleUrl: '../portfolio-detail/forms.scss',
+  styleUrls: ['../portfolio-detail/forms.scss', './simulation-form.scss'],
 })
 export class SimulationForm {
-  protected readonly data = inject<SimulationFormData>(MAT_DIALOG_DATA);
+  private readonly data = inject<SimulationFormData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(MatDialogRef);
-  protected readonly badWeights = signal(false);
-  protected readonly frequencies: ContributionFrequency[] = ['DAILY', 'WEEKLY', 'MONTHLY', 'QUARTERLY', 'ANNUAL'];
 
-  // Mismos límites que la API
-  protected readonly form = new FormGroup({
-    amount: this.number(this.data.previous?.amount ?? 200, 1, 1_000_000, 2),
-    frequency: new FormControl<ContributionFrequency>(this.data.previous?.frequency ?? 'MONTHLY', {
-      nonNullable: true,
-    }),
-    from: new FormControl(this.data.previous?.from ?? `${new Date().getFullYear()}-01-01`, {
-      nonNullable: true,
-      validators: Validators.required,
-    }),
-    to: new FormControl(this.data.previous?.to ?? '', { nonNullable: true }),
-    feeFixed: this.number(this.data.previous?.feeFixed ?? 0, 0, 1000, 2),
-    feePercent: this.number(this.data.previous?.feePercent ?? 0, 0, 10, 4),
-    // De partida compara todo en el primer instrumento (A) con todo en el segundo (B)
-    weights: new FormArray(
-      this.data.instruments.map((instrument, i) => {
-        const before = this.data.previous?.weights.find((w) => w.instrumentId === instrument.id);
-        return new FormGroup({
-          instrumentId: new FormControl(instrument.id, { nonNullable: true }),
-          a: this.weight(before ? before.a : i === 0 ? 100 : null),
-          b: this.weight(before ? before.b : i === 1 ? 100 : null),
-        });
-      }),
-    ),
-  });
-
-  private readonly instrumentsApi = inject(InstrumentsApi);
-  private readonly history = rxResource({
-    stream: () => forkJoin(this.data.instruments.map((i) => this.instrumentsApi.prices(i.id))),
-  });
-  private readonly weights = toSignal(this.form.controls.weights.valueChanges);
-  protected readonly from = toSignal(this.form.controls.from.valueChanges, {
-    initialValue: this.form.controls.from.value,
-  });
-
-  // Desde que todos los instrumentos elegidos tienen precio hasta el último precio guardado
-  protected readonly bounds = computed(() => {
-    this.weights();
-    if (!this.history.hasValue()) return {};
-    const rows = this.form.controls.weights.getRawValue();
-    const used = this.history.value().filter((prices, i) => (rows[i].a || rows[i].b) && prices.length);
-    return {
-      min: used.map((p) => p[0].date).sort().at(-1),
-      max: used.map((p) => p[p.length - 1].date).sort().at(-1),
-    };
-  });
+  protected readonly types = SIMULATION_TYPES;
+  protected readonly frequencies = ['MONTHLY', 'QUARTERLY', 'ANNUAL'];
+  protected readonly type = signal<SimulationType | null>(null);
+  protected readonly problem = signal<string | null>(null);
+  protected form = new FormGroup<Record<string, FormControl<FieldValue>>>({});
 
   constructor() {
-    // La fecha propuesta se adelanta al primer dato si el usuario no la ha cambiado
-    effect(() => {
-      const { min } = this.bounds();
-      const from = this.form.controls.from;
-      if (min && from.pristine && from.value < min) from.setValue(min);
-    });
+    if (this.data.previous) {
+      this.choose(typeOf(this.data.previous));
+    }
   }
 
-  // El final no puede ser anterior al inicio ni al primer dato
-  protected readonly toMin = computed(() => [this.bounds().min ?? '', this.from()].sort().at(-1) || undefined);
-
-  private number(value: number, min: number, max: number, decimals: number) {
-    return new FormControl<number | null>(value, [
-      Validators.required,
-      Validators.min(min),
-      Validators.max(max),
-      maxDecimals(decimals),
-    ]);
+  protected groups() {
+    return SIMULATIONS[this.type()!].groups;
   }
 
-  // Vacío o 0 significa que el instrumento no entra en ese reparto
-  private weight(value: number | null) {
-    return new FormControl<number | null>(value, [
-      (c) => (c.value && (c.value < 1 || c.value > 100) ? { range: true } : null),
-      maxDecimals(2),
-    ]);
+  protected choose(type: SimulationType | null): void {
+    this.problem.set(null);
+    if (type) {
+      const fields = SIMULATIONS[type].groups.flatMap((group) => group.fields);
+      this.form = new FormGroup(Object.fromEntries(fields.map((field) => [field.key, this.control(type, field)])));
+    }
+    this.type.set(type);
+  }
+
+  // Los nombres de control pueden llevar punto, así que se piden por el mapa y no con get()
+  protected controlOf(key: string): FormControl<FieldValue> {
+    return this.form.controls[key];
+  }
+
+  protected label(key: string): string {
+    return 'simulation.fields.' + key.split('.').at(-1);
+  }
+
+  private control(type: SimulationType, field: Field): FormControl<FieldValue> {
+    const previous = this.data.previous;
+    const value = previous && typeOf(previous) === type ? valueOf(previous, type, field.key) : field.value;
+    const validators: ValidatorFn[] = [];
+    if (!field.optional) validators.push(Validators.required);
+    if (field.kind !== 'frequency') {
+      validators.push(Validators.min(field.min), Validators.max(field.max));
+      validators.push(maxDecimals(field.kind === 'integer' ? 0 : field.kind === 'money' ? 2 : 4));
+    }
+    return new FormControl<FieldValue>(value, validators);
   }
 
   protected submit(): void {
-    if (this.form.invalid) {
+    const type = this.type();
+    if (!type || this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    const setup = this.form.getRawValue() as SimulationSetup;
-    this.badWeights.set(!validWeights(setup));
-    if (!this.badWeights()) {
-      this.dialogRef.close(setup);
+    const values = this.form.getRawValue();
+    this.problem.set(SIMULATIONS[type].check(values));
+    if (!this.problem()) {
+      this.dialogRef.close(toRequest(type, values));
     }
   }
 }

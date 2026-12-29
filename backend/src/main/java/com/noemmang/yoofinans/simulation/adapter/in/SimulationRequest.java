@@ -1,28 +1,25 @@
 package com.noemmang.yoofinans.simulation.adapter.in;
 
-import com.noemmang.yoofinans.simulation.domain.ContributionFrequency;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.DecimalMax;
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.Digits;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
-import java.math.BigDecimal;
-import java.time.LocalDate;
+import com.noemmang.yoofinans.simulation.domain.CompoundInput;
+import com.noemmang.yoofinans.simulation.domain.GoalInput;
+import com.noemmang.yoofinans.simulation.domain.HomeInput;
+import com.noemmang.yoofinans.simulation.domain.RetirementInput;
+import com.noemmang.yoofinans.simulation.domain.SimulationException;
+import com.noemmang.yoofinans.simulation.domain.SimulationInput;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
-// Cuerpo de la simulación; "to" es opcional (hoy)
-public record SimulationRequest(
-        @NotNull @DecimalMin("1") @DecimalMax("1000000") @Digits(integer = 7, fraction = 2) BigDecimal amount,
-        @NotNull ContributionFrequency frequency,
-        @NotNull LocalDate from,
-        LocalDate to,
-        @NotNull @DecimalMin("0") @DecimalMax("1000") @Digits(integer = 4, fraction = 2) BigDecimal feeFixed,
-        @NotNull @DecimalMin("0") @DecimalMax("10") @Digits(integer = 2, fraction = 4) BigDecimal feePercent,
-        @NotEmpty @Size(max = 10) List<@NotNull @Valid Allocation> allocations) {
+// Datos de una simulación: se rellena solo el campo del tipo elegido
+public record SimulationRequest(RetirementInput retirement, CompoundInput compound, HomeInput home, GoalInput goal) {
 
-    public record Allocation(@NotNull Long instrumentId,
-                             @NotNull @DecimalMin("1") @DecimalMax("100") @Digits(integer = 3, fraction = 2) BigDecimal percent) {
+    // Lanza INVALID_SIMULATION si no llega exactamente un tipo
+    SimulationInput input() {
+        List<SimulationInput> present = Stream.<SimulationInput>of(retirement, compound, home, goal)
+                .filter(Objects::nonNull).toList();
+        if (present.size() != 1) {
+            throw new SimulationException("INVALID_SIMULATION");
+        }
+        return present.getFirst();
     }
 }

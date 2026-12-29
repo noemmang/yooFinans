@@ -1,7 +1,7 @@
 <ng-container *transloco="let t">
   <h1 class="app-sr-only">{{ t('simulation.title') }}</h1>
 
-  @if (instruments.isLoading() || saved.isLoading()) {
+  @if (saved.isLoading()) {
     <mat-progress-bar mode="indeterminate" />
   }
 
@@ -9,10 +9,10 @@
     <p class="error" role="alert">{{ t('errors.' + code) }}</p>
   }
 
-  @if (saved.hasValue() && instruments.hasValue()) {
+  @if (saved.hasValue()) {
     <div class="cards">
       @for (simulation of saved.value(); track simulation.id) {
-        <app-simulation-card [simulation]="simulation" [instruments]="instruments.value()" (remove)="delete(simulation)" />
+        <app-simulation-card [simulation]="simulation" (remove)="delete(simulation)" />
       }
       <button type="button" class="add-tile" (click)="create()">
         <app-icon name="plus" />

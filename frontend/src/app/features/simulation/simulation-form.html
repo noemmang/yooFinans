@@ -1,87 +1,57 @@
 <ng-container *transloco="let t">
-  <h2 mat-dialog-title>{{ t('simulation.configure') }}</h2>
+  <h2 mat-dialog-title>{{ type() ? t('simulation.type.' + type()) : t('simulation.chooseType') }}</h2>
   <mat-dialog-content>
-    <form id="simulationForm" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <mat-form-field>
-        <mat-label>{{ t('simulation.amount') }}</mat-label>
-        <input
-          matInput
-          type="number"
-          step="0.01"
-          inputmode="decimal"
-          formControlName="amount"
-        />
-        <mat-error>{{ t('simulation.errorValue') }}</mat-error>
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ t('simulation.frequency') }}</mat-label>
-        <mat-select formControlName="frequency">
-          @for (frequency of frequencies; track frequency) {
-            <mat-option [value]="frequency">{{ t('simulation.' + frequency) }}</mat-option>
+    @if (!type()) {
+      <div class="types">
+        @for (option of types; track option) {
+          <button mat-flat-button type="button" class="type" (click)="choose(option)">
+            <strong>{{ t('simulation.type.' + option) }}</strong>
+            <span>{{ t('simulation.description.' + option) }}</span>
+          </button>
+        }
+      </div>
+    } @else {
+      <form id="simulationForm" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        @for (group of groups(); track $index) {
+          @if (group.title) {
+            <h3 class="wide">{{ t('simulation.group.' + group.title) }}</h3>
           }
-        </mat-select>
-      </mat-form-field>
-      <app-date-field
-        [control]="form.controls.from"
-        [label]="t('simulation.from')"
-        [min]="bounds().min"
-        [max]="bounds().max"
-      />
-      <app-date-field
-        [control]="form.controls.to"
-        [label]="t('simulation.to')"
-        [hint]="t('simulation.toHint')"
-        [min]="toMin()"
-        [max]="bounds().max"
-      />
-      <mat-form-field>
-        <mat-label>{{ t('simulation.feeFixed') }}</mat-label>
-        <input matInput type="number" step="0.01" inputmode="decimal" formControlName="feeFixed" />
-        <mat-hint>{{ t('simulation.feeHint') }}</mat-hint>
-        <mat-error>{{ t('simulation.errorValue') }}</mat-error>
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ t('simulation.feePercent') }}</mat-label>
-        <input
-          matInput
-          type="number"
-          step="0.01"
-          inputmode="decimal"
-          formControlName="feePercent"
-        />
-        <mat-error>{{ t('simulation.errorValue') }}</mat-error>
-      </mat-form-field>
-
-      <p class="wide">{{ t('simulation.weightsHint') }}</p>
-      <ng-container formArrayName="weights">
-        @for (row of form.controls.weights.controls; track row; let i = $index) {
-          <fieldset class="wide weights" [formGroupName]="i">
-            <legend>{{ data.instruments[i].name }} ({{ data.instruments[i].ticker }})</legend>
-            @for (side of ['a', 'b']; track side) {
-              <mat-form-field>
-                <mat-label
-                  >{{ t('simulation.strategy', { name: side.toUpperCase() }) }} (%)</mat-label
-                >
+          @for (field of group.fields; track field.key) {
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label>{{ t(label(field.key)) }}</mat-label>
+              @if (field.kind === 'frequency') {
+                <mat-select [formControl]="controlOf(field.key)">
+                  @for (frequency of frequencies; track frequency) {
+                    <mat-option [value]="frequency">{{ t('simulation.frequencies.' + frequency) }}</mat-option>
+                  }
+                </mat-select>
+              } @else {
                 <input
                   matInput
                   type="number"
-                  step="1"
-                  inputmode="decimal"
-                  [formControlName]="side"
+                  [step]="field.kind === 'integer' ? 1 : 0.01"
+                  [attr.inputmode]="field.min < 0 ? null : 'decimal'"
+                  [formControl]="controlOf(field.key)"
                 />
-                <mat-error>{{ t('simulation.errorWeight') }}</mat-error>
-              </mat-form-field>
-            }
-          </fieldset>
+              }
+              <mat-error>{{ t('simulation.errorRange', { min: field.min, max: field.max }) }}</mat-error>
+            </mat-form-field>
+          }
         }
-      </ng-container>
-      @if (badWeights()) {
-        <p class="error" role="alert">{{ t('errors.INVALID_SIMULATION') }}</p>
-      }
-    </form>
+        <p class="hint">{{ t('simulation.hint.' + type()) }}</p>
+        @if (problem(); as key) {
+          <p class="error" role="alert">{{ t('simulation.problem.' + key) }}</p>
+        }
+      </form>
+    }
   </mat-dialog-content>
   <mat-dialog-actions align="end">
+    @if (type()) {
+      <button mat-button type="button" (click)="choose(null)">{{ t('simulation.changeType') }}</button>
+    }
     <button mat-button type="button" mat-dialog-close>{{ t('dialog.close') }}</button>
-    <button mat-flat-button type="submit" form="simulationForm">{{ t('simulation.run') }}</button>
+    @if (type()) {
+      <button mat-flat-button type="submit" form="simulationForm">{{ t('simulation.run') }}</button>
+    }
   </mat-dialog-actions>
 </ng-container>

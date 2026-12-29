@@ -1,17 +1,13 @@
 package com.noemmang.yoofinans.simulation.adapter.in;
 
-import com.noemmang.yoofinans.portfolio.domain.FeeSchedule;
 import com.noemmang.yoofinans.shared.ErrorResponse;
-import com.noemmang.yoofinans.simulation.application.SavedSimulationService;
 import com.noemmang.yoofinans.simulation.application.SimulationService;
-import com.noemmang.yoofinans.simulation.domain.SimulationCalculator;
+import com.noemmang.yoofinans.simulation.domain.SavedSimulation;
 import com.noemmang.yoofinans.simulation.domain.SimulationException;
+import com.noemmang.yoofinans.simulation.domain.SimulationResult;
 import jakarta.validation.Valid;
-import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -35,50 +31,44 @@ public class SimulationController {
 
     private final SimulationService service;
 
-    private final SavedSimulationService saved;
-
-    public SimulationController(SimulationService service, SavedSimulationService saved) {
+    public SimulationController(SimulationService service) {
         this.service = service;
-        this.saved = saved;
     }
 
-    // GET /api/simulations/saved: simulaciones guardadas del usuario
-    @GetMapping("/saved")
-    public List<SavedSimulationResponse> listSaved(@AuthenticationPrincipal Jwt jwt) {
-        return saved.list(userId(jwt)).stream().map(SavedSimulationResponse::from).toList();
+    // POST /api/simulations/calculate: calcula desde hoy sin guardar
+    @PostMapping("/calculate")
+    public SimulationResult calculate(@RequestBody SimulationRequest request) {
+        return service.calculate(request.input(), LocalDate.now());
     }
 
-    // POST /api/simulations/saved: guarda la configuración con un nombre y devuelve 201
-    @PostMapping("/saved")
+    // GET /api/simulations: las guardadas del usuario con su resultado de hoy
+    @GetMapping
+    public List<SavedSimulationResponse> list(@AuthenticationPrincipal Jwt jwt) {
+        return service.list(userId(jwt)).stream().map(this::response).toList();
+    }
+
+    // POST /api/simulations: guarda con un nombre y devuelve 201
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public SavedSimulationResponse save(@AuthenticationPrincipal Jwt jwt,
                                         @Valid @RequestBody SaveSimulationRequest request) {
-        return SavedSimulationResponse.from(saved.save(request.toDomain(userId(jwt))));
+        var simulation = new SavedSimulation(null, userId(jwt), request.name(), request.simulation().input());
+        return response(service.save(simulation));
     }
 
-    // DELETE /api/simulations/saved/{id}: 204; 404 si no existe o es de otro
-    @DeleteMapping("/saved/{id}")
+    // DELETE /api/simulations/{id}: 204; 404 si no existe o es de otro
+    @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteSaved(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
-        saved.delete(userId(jwt), id);
+    public void delete(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        service.delete(userId(jwt), id);
+    }
+
+    private SavedSimulationResponse response(SavedSimulation saved) {
+        return SavedSimulationResponse.from(saved, service.calculate(saved.input(), LocalDate.now()));
     }
 
     private static Long userId(Jwt jwt) {
         return Long.valueOf(jwt.getSubject());
-    }
-
-    // Simula aportaciones periódicas; rechaza instrumentos repetidos
-    @PostMapping("/periodic")
-    public SimulationCalculator.Result periodic(@Valid @RequestBody SimulationRequest request) {
-        Map<Long, BigDecimal> percents = new LinkedHashMap<>();
-        for (var allocation : request.allocations()) {
-            if (percents.put(allocation.instrumentId(), allocation.percent()) != null) {
-                throw new SimulationException("INVALID_SIMULATION");
-            }
-        }
-        var fee = new FeeSchedule(request.feeFixed(), request.feePercent(), BigDecimal.ZERO, BigDecimal.ZERO);
-        return service.simulate(request.amount(), request.frequency(), percents, fee, request.from(),
-                request.to() == null ? LocalDate.now() : request.to());
     }
 
     // 400 si la petición no tiene sentido, 404 si la guardada no existe y 409 en el resto

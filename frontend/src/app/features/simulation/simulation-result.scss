@@ -1,0 +1,48 @@
+mat-card {
+  margin-bottom: 16px;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font: var(--mat-sys-title-medium);
+}
+
+.table {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 8px 6px;
+  text-align: right;
+  font: var(--mat-sys-body-medium);
+}
+
+th[scope='row'] {
+  color: var(--mat-sys-on-surface-variant);
+  text-align: left;
+}
+
+thead th {
+  font: var(--mat-sys-title-small);
+}
+
+.chart {
+  height: 300px;
+  margin-top: 16px;
+}
+
+// En móvil caben hasta tres columnas de importes reduciendo letra y márgenes
+@media (max-width: 599.98px) {
+  th,
+  td,
+  thead th {
+    padding: 6px 2px;
+    font: var(--mat-sys-body-small);
+  }
+}
