@@ -14,7 +14,7 @@ Una hoja de cálculo sirve para apuntar compras y calcular una rentabilidad. Yoo
 
 - 📡 Usa **precios reales** descargados automáticamente cada día, sin datos inventados.
 - 🧮 Aplica **comisiones configurables** y estima la **fiscalidad española** por ejercicio, con ventas parciales y compensación de pérdidas.
-- 🔁 Distingue entre **simulación de cartera** y **backtesting** con datos históricos.
+- 🔁 Distingue entre la **cartera simulada** con precios reales y las **simulaciones a futuro** con supuestos propios.
 - 📈 Ofrece **dashboards** con evolución, distribución y rentabilidad por instrumento.
 - 🔔 Avisa mediante **alertas de precio** comprobadas por tareas programadas.
 - 🏦 Trata igual ETF y fondos tradicionales, con reglas de ejecución propias para cada uno.
@@ -71,7 +71,7 @@ El **Job de ingestión** usa el mismo código y la misma imagen que el backend, 
 | `investmentplans` | Aportaciones periódicas |
 | `tax` | Reglas fiscales y estimaciones |
 | `alerts` | Alertas de precio |
-| `simulation` | Simulaciones y backtesting |
+| `simulation` | Simulaciones a futuro |
 | `notifications` | Avisos dentro de la aplicación |
 
 ### ⬡ Capas de cada módulo
@@ -129,7 +129,7 @@ El dominio no depende de Spring ni de JPA. Las reglas de dependencia entre capas
 - 🇪🇸 Estimación orientativa de la fiscalidad española.
 - 📊 Dashboard con valor, ganancias, rentabilidad, evolución y distribución.
 - 🔁 Planes de inversión periódica.
-- ⏪ Simulaciones históricas, con comparación de dos repartos.
+- 🔭 Simulaciones a futuro: jubilación, interés compuesto, vivienda e hipoteca, y comparación de dos planes de ahorro.
 - 🔔 Alertas de precio y notificaciones.
 - 🔎 Mercado público con la ficha de cada instrumento.
 - 🌍 Interfaz en español e inglés.
@@ -162,8 +162,8 @@ API REST con errores devueltos como código (`{"code": "..."}`) que el frontend 
 | `POST /api/users/me/delete` 🔒 | Elimina la cuenta y todos sus datos |
 | `POST /api/portfolios` 🔒 | Crea una cartera |
 | `DELETE /api/portfolios/{id}` 🔒 | Elimina una cartera propia con su historial, posiciones y planes |
-| `POST /api/simulations/periodic` 🔒 | Simulación histórica de aportaciones periódicas |
-| `GET/POST /api/simulations/saved`, `DELETE .../{id}` 🔒 | Simulaciones guardadas del usuario |
+| `POST /api/simulations/calculate` 🔒 | Calcula una simulación a futuro |
+| `GET/POST /api/simulations`, `DELETE .../{id}` 🔒 | Simulaciones guardadas del usuario |
 | `GET /api/portfolios/{id}/tax` 🔒 | Estimación fiscal de la cartera |
 | `POST /api/portfolios/{id}/transactions/transfer` 🔒 | Traspaso entre fondos con fecha |
 | `POST /api/portfolios/{id}/orders/buy`, `/sell`, `/transfer` 🔒 | Órdenes de fondos pendientes de valoración |
@@ -228,7 +228,7 @@ Se aceptan arranques en frío del backend a cambio de mantener el gasto muy bajo
 | 2 | Usuarios y carteras | ✅ Hecha: registro, login con JWT y refresh token, perfil, carteras y su frontend |
 | 3 | Compras y ventas | ✅ Hecha: compras, ventas, comisiones, posiciones, historial y su frontend |
 | 4 | Dashboard y análisis | ✅ Hecha: patrimonio, rentabilidad, ganancias, comisiones, evolución y distribución |
-| 5 | Planes periódicos y simulaciones | ✅ Hecha: planes ejecutados por el Job, simulación histórica, comparación de repartos y simulaciones guardadas |
+| 5 | Planes periódicos y simulaciones | ✅ Hecha: planes ejecutados por el Job y simulaciones a futuro por tipos, que se pueden guardar |
 | 6 | Alertas | ✅ Hecha: alertas de precio y notificaciones dentro de la app |
 | 7 | Fiscalidad | ✅ Hecha: estimación por cartera y ejercicio, regla de recompra y compensación de pérdidas |
 | 8 | Fondos indexados tradicionales | 🟡 En pruebas: fondos reales, órdenes y traspasos |
