@@ -1,16 +1,12 @@
 <ng-container *transloco="let t">
   @if (placement() === 'nav') {
     <button type="button" class="app-nav-item" [class.active]="inSection()" [matMenuTriggerFor]="menu" [attr.aria-label]="t('nav.account')">
-      @if (auth.user(); as user) {
-        <app-user-avatar [avatar]="user.avatar" [name]="user.username ?? user.email" />
-      } @else {
-        <app-icon name="user" />
-      }
+      <app-icon name="user" />
     </button>
   } @else {
     <button mat-button type="button" class="trigger" [matMenuTriggerFor]="menu" [attr.aria-label]="t('nav.account')">
       <span class="content">
-        <app-user-avatar [avatar]="auth.user()?.avatar" [name]="auth.user()?.username ?? auth.user()?.email ?? ''" />
+        <app-icon name="user" />
         <span class="name">{{ auth.user()?.username ?? auth.user()?.email }}</span>
       </span>
     </button>

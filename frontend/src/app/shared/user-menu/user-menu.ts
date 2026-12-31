@@ -9,12 +9,11 @@ import { AuthService } from '../../core/auth/auth.service';
 import { filter, map } from 'rxjs';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Icon } from '../icon/icon';
-import { UserAvatar } from '../user-avatar/user-avatar';
 
 // Botón de perfil de la barra superior con su desplegable: perfil, alertas y cerrar sesión
 @Component({
   selector: 'app-user-menu',
-  imports: [Icon, MatButtonModule, MatDividerModule, MatMenuModule, RouterLink, TranslocoDirective, UserAvatar],
+  imports: [Icon, MatButtonModule, MatDividerModule, MatMenuModule, RouterLink, TranslocoDirective],
   templateUrl: './user-menu.html',
   styleUrl: './user-menu.scss',
 })

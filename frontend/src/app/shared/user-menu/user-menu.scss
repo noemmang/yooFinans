@@ -1,13 +1,13 @@
 // El nombre solo se muestra desde tamaño tableta para que la barra no desborde en móvil
-// Píldora de 40px con la foto de 32px a 4px de los tres bordes: radio 20 = radio 16 + margen 4
+// Píldora de 40px con el icono de usuario centrado
 .trigger {
   min-width: var(--app-control);
   height: var(--app-control);
-  padding: 0 4px;
+  padding: 0 10px;
   border-radius: 20px;
 }
 
-// Material envuelve el contenido del botón en un span: se centra aquí la foto con el nombre
+// Material envuelve el contenido del botón en un span: se centra aquí el icono con el nombre
 .content {
   display: flex;
   align-items: center;
