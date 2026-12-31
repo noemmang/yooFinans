@@ -1,8 +1,9 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type { EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective } from 'ngx-echarts';
 import { PortfolioEvolution, PortfolioSummary } from '../../core/api/api.models';
@@ -37,6 +38,9 @@ export class PortfolioDashboard {
   readonly portfolioId = input<number>();
 
   protected readonly language = inject(LanguageService);
+  private readonly transloco = inject(TranslocoService);
+  // Vuelve a pintar los nombres de las líneas al cambiar de idioma
+  private readonly translations = toSignal(this.transloco.selectTranslation());
   protected readonly view = signal<'total' | 'instruments'>('total');
 
   // En móvil se ve una sección cada vez; en escritorio todas
@@ -90,8 +94,9 @@ export class PortfolioDashboard {
     return max ? (Math.abs(returnPercent) / max) * 100 : 0;
   }
 
-  // Valor por sesión (continua) y dinero aportado menos retirado (discontinua): la distancia entre ambas es la ganancia de importes del idioma activo
+  // Valor por sesión (continua) y dinero aportado menos retirado (discontinua)
   protected readonly chartOptions = computed<EChartsCoreOption>(() => {
+    this.translations();
     const { points, currency } = this.evolution();
     const money = new Intl.NumberFormat(this.language.current(), { style: 'currency', currency });
     const number = new Intl.NumberFormat(this.language.current());
@@ -104,6 +109,7 @@ export class PortfolioDashboard {
       grid: { left: 0, right: 8, top: 12, bottom: 0, containLabel: true },
       tooltip: {
         trigger: 'axis',
+        confine: true,
         valueFormatter: (value: number) => money.format(value),
         backgroundColor: themeColor('--mat-sys-surface-container-high'),
         borderColor: line,
@@ -123,9 +129,15 @@ export class PortfolioDashboard {
       },
       // Con una sola sesión no hay línea que dibujar: se muestra el punto
       series: [
-        { type: 'line', showSymbol: points.length < 2, data: points.map((p) => p.marketValue) },
         {
           type: 'line',
+          name: this.transloco.translate('dashboard.value'),
+          showSymbol: points.length < 2,
+          data: points.map((p) => p.marketValue),
+        },
+        {
+          type: 'line',
+          name: this.transloco.translate('dashboard.netInvested'),
           showSymbol: points.length < 2,
           lineStyle: { type: 'dashed' },
           // Redondeo a céntimos para que la resta no muestre decimales sueltos

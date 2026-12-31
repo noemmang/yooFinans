@@ -19,7 +19,7 @@
           {{ t('compare.noPeriod') }}
         }
       </p>
-      <button mat-stroked-button type="button" (click)="change()">{{ t('compare.change') }}</button>
+      <button mat-button type="button" (click)="change()">{{ t('compare.change') }}</button>
     </div>
 
     <div class="items">
@@ -65,11 +65,9 @@
           <mat-card-title>{{ t('compare.chart') }}</mat-card-title>
         </mat-card-header>
         <mat-card-content>
-          <div echarts class="chart" [options]="chartOptions()"></div>
+          <div echarts class="chart" [options]="chartOptions()" [autoResize]="true"></div>
         </mat-card-content>
       </mat-card>
     }
-
-    <p class="meta">{{ t('market.hint') }}</p>
   }
 </ng-container>

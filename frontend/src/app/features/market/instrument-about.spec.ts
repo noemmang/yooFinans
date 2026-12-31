@@ -7,8 +7,8 @@ import { INSTRUMENT_FACTS } from './instrument-facts';
 describe('InstrumentAbout texts', () => {
   it.each([es, en])('has a description for every instrument and every label', (lang) => {
     expect(Object.keys(lang.about.text).sort()).toEqual(Object.keys(INSTRUMENT_FACTS).sort());
-    const labels = ['title', 'companies', 'bonds', 'asOf', 'replication', 'full', 'fullHint', 'sampled', 'sampledHint',
-      'ter', 'terHint', 'dividends', 'accumulating', 'accumulatingHint', 'source'];
+    const labels = ['title', 'companies', 'bonds', 'asOf', 'replication', 'full', 'sampled', 
+      'ter', 'dividends', 'accumulating', 'source'];
     expect(Object.keys(lang.about)).toEqual(expect.arrayContaining(labels));
   });
 });

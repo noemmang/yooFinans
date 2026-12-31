@@ -79,12 +79,8 @@
           } @else {
             @if (evolution().points.length) {
               <div echarts class="chart" [options]="chartOptions()" [autoResize]="true"></div>
-              <p class="label">{{ t('dashboard.legend') }}</p>
             } @else {
               <p>{{ t('dashboard.noEvolution') }}</p>
-            }
-            @if (evolution().skippedDates.length) {
-              <p class="label">{{ t('dashboard.skipped', { count: evolution().skippedDates.length }) }}</p>
             }
           }
         </mat-card-content>
@@ -115,7 +111,6 @@
                 <strong>{{ split().share | number: '1.2-2' : language.current() }} %</strong>
               </li>
             </ul>
-            <p class="label">{{ t(split().loss ? 'dashboard.lossHint' : 'dashboard.splitHint') }}</p>
           </mat-card-content>
         </mat-card>
       }
@@ -191,7 +186,6 @@
               <li>{{ t('dashboard.noPositions') }}</li>
             }
           </ul>
-          <p class="label">{{ t('dashboard.returnsHint') }}</p>
         </mat-card-content>
       </mat-card>
     </div>

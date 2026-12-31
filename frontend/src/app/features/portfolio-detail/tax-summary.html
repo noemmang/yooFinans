@@ -25,9 +25,6 @@
           <span>{{ t('tax.estimated') }} {{ current.year }}</span>
           <strong>{{ current.estimatedTax | currency: currency : 'symbol' : '1.2-2' : lang }}</strong>
         </p>
-        @if (!current.closed) {
-          <p class="note">{{ t('tax.open') }}</p>
-        }
         @if (current.provisionalRules) {
           <p class="note">{{ t('tax.provisionalRules') }}</p>
         }

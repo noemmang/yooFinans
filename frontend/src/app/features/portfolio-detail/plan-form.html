@@ -23,9 +23,6 @@
             <mat-option [value]="frequency">{{ t('plans.frequencies.' + frequency) }}</mat-option>
           }
         </mat-select>
-        @if (form.controls.frequency.value === 'DAILY') {
-          <mat-hint>{{ t('plans.dailyHint') }}</mat-hint>
-        }
       </mat-form-field>
       <app-date-field
         [control]="form.controls.startDate"

@@ -1,11 +1,11 @@
-.hint,
 .meta {
   color: var(--mat-sys-on-surface-variant);
 }
 
-.hint {
-  margin: 12px 0 0;
-  font: var(--mat-sys-label-medium);
+// Aviso de búsqueda sin resultados, centrado bajo los filtros
+.none {
+  padding: 16px;
+  text-align: center;
 }
 
 // Todos los filtros en un solo panel, con la geometría común: controles de 40px a 8px de un borde de radio 28
@@ -63,9 +63,13 @@
   }
 }
 
-.type mat-button-toggle,
-.order mat-button-toggle {
+.type mat-button-toggle {
   flex: 1;
+}
+
+// Las opciones de orden tienen textos largos: cada una parte del ancho del suyo
+.order mat-button-toggle {
+  flex: 1 1 auto;
 }
 
 .period {

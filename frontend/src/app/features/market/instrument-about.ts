@@ -29,20 +29,17 @@ import { INSTRUMENT_FACTS } from './instrument-facts';
               <div>
                 <dt>{{ t('about.replication') }}</dt>
                 <dd>{{ t('about.' + f.replication) }}</dd>
-                <small>{{ t('about.' + f.replication + 'Hint') }}</small>
               </div>
             }
             @if (f.ter) {
               <div>
                 <dt>{{ t('about.ter') }}</dt>
                 <dd>{{ f.ter | number: '1.2-2' : language.current() }} %</dd>
-                <small>{{ t('about.terHint') }}</small>
               </div>
             }
             <div>
               <dt>{{ t('about.dividends') }}</dt>
               <dd>{{ t('about.accumulating') }}</dd>
-              <small>{{ t('about.accumulatingHint') }}</small>
             </div>
           </dl>
           <a [href]="f.source" target="_blank" rel="noopener">{{ t('about.source') }}</a>

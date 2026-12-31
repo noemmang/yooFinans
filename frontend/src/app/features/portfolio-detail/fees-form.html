@@ -1,7 +1,6 @@
 <ng-container *transloco="let t">
   <h2 mat-dialog-title>{{ t('fees.title') }}</h2>
   <mat-dialog-content>
-    <p>{{ t('fees.hint') }}</p>
     <form id="feesForm" [formGroup]="form" (ngSubmit)="save()" novalidate>
       @for (field of fields; track field.name) {
         <mat-form-field>

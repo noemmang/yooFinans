@@ -315,6 +315,14 @@ html .mat-calendar-body-disabled > .mat-calendar-body-cell-content:not(.mat-cale
   opacity: 0.25;
 }
 
+// En las pantallas más estrechas la letra de las opciones baja para que no se corten
+@media (max-width: 359.98px) {
+  html .mat-button-toggle-group .mat-button-toggle {
+    font-size: 0.75rem;
+    letter-spacing: normal;
+  }
+}
+
 // Botón de la barra flotante de móvil (en escritorio los enlaces usan el estilo de la cabecera)
 @media (max-width: 959.98px) {
   .app-nav-item {
@@ -359,6 +367,15 @@ html .mat-calendar-body-disabled > .mat-calendar-body-cell-content:not(.mat-cale
 
   html .mat-mdc-card-title {
     font: var(--mat-sys-title-medium);
+  }
+
+  // Opciones más estrechas para que tres quepan en 320px
+  html .mat-button-toggle-group .mat-button-toggle {
+    min-width: 0;
+  }
+
+  html .mat-button-toggle-appearance-standard .mat-button-toggle-label-content {
+    padding-inline: 4px;
   }
 
   // Las ventanas suben desde abajo y usan todo el ancho

@@ -1,6 +1,6 @@
 // Deja sitio para que el botón flotante no tape la última fila
 mat-card {
-  margin: 0;
+  margin: 0 0 88px;
 }
 
 ul {
@@ -16,10 +16,6 @@ li {
   justify-content: space-between;
   gap: 8px;
   padding: 8px 0;
-}
-
-.hint {
-  margin: 12px 0 88px;
 }
 
 li > div {

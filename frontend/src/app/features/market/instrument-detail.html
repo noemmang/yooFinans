@@ -81,7 +81,7 @@
       </mat-card-header>
       <mat-card-content>
         @if (prices.hasValue() && prices.value().length) {
-          <div echarts class="chart" [options]="chartOptions()"></div>
+          <div echarts class="chart" [options]="chartOptions()" [autoResize]="true"></div>
         } @else if (!loading()) {
           <p>{{ t('market.noPrices') }}</p>
         }

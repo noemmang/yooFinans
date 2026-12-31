@@ -90,7 +90,16 @@ dd {
     order: -2;
     flex-wrap: nowrap;
     margin-bottom: 8px;
+    padding-inline: 12px 0;
     font: var(--mat-sys-body-small);
+
+    p {
+      min-width: 0;
+    }
+
+    button {
+      flex: none;
+    }
   }
 
   .evolution {

@@ -160,8 +160,9 @@ li {
   display: flex;
   margin-bottom: 8px;
 
+  // Cada opción parte del ancho de su texto, así la más larga no se recorta
   mat-button-toggle {
-    flex: 1;
+    flex: 1 1 auto;
   }
 }
 

@@ -6,7 +6,6 @@
         @for (option of types; track option) {
           <button mat-flat-button type="button" class="type" (click)="choose(option)">
             <strong>{{ t('simulation.type.' + option) }}</strong>
-            <span>{{ t('simulation.description.' + option) }}</span>
           </button>
         }
       </div>
@@ -38,7 +37,9 @@
             </mat-form-field>
           }
         }
-        <p class="hint">{{ t('simulation.hint.' + type()) }}</p>
+        @if (type() !== 'GOAL') {
+          <p class="hint">{{ t('simulation.hint.' + type()) }}</p>
+        }
         @if (problem(); as key) {
           <p class="error" role="alert">{{ t('simulation.problem.' + key) }}</p>
         }

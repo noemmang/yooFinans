@@ -38,7 +38,6 @@ import { Loading } from '../../shared/loading/loading';
             </li>
           }
         </ul>
-        <p class="hint">{{ t('dashboard.instrumentsHint') }}</p>
       }
     </ng-container>
   `,
@@ -48,7 +47,7 @@ import { Loading } from '../../shared/loading/loading';
     li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 0; }
     .dot { width: 10px; height: 10px; border-radius: 50%; }
     .name { flex: 1; min-width: 60%; }
-    small, .hint { color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-label-medium); }
+    small { color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-label-medium); }
     @media (max-width: 599.98px) { .chart { height: 240px; } }
     .gain { color: var(--app-gain); }
     .loss { color: var(--app-loss); }

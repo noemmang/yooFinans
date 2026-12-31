@@ -42,8 +42,6 @@
     </mat-card>
   }
 
-  <p class="label hint">{{ t('alerts.hint') }}</p>
-
   @if (instruments.hasValue()) {
     <button mat-fab type="button" class="add" [attr.aria-label]="t('alerts.new')" (click)="open(alertDialog)"><app-icon name="plus" /></button>
   }

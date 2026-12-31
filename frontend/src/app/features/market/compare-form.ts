@@ -38,8 +38,16 @@ interface CompareData {
     </ng-container>
   `,
   styles: `
+    /* La casilla queda alineada con el título: Material le añade 11px propios */
+    mat-dialog-content {
+      padding-inline: 13px 16px;
+      border-block: 1px solid var(--mat-sys-outline-variant);
+    }
+
     mat-checkbox {
       display: block;
+      padding-block: 4px;
+      overflow-wrap: anywhere;
     }
 
     small {
