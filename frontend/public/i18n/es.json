@@ -27,7 +27,15 @@
     "noAccount": "¿No tienes cuenta?",
     "goRegister": "Crea una",
     "haveAccount": "¿Ya tienes cuenta?",
-    "goLogin": "Inicia sesión"
+    "goLogin": "Inicia sesión",
+    "forgot": "¿Has olvidado tu contraseña?",
+    "forgotTitle": "Recuperar contraseña",
+    "forgotHelp": "Te enviaremos un enlace para elegir una nueva.",
+    "send": "Enviar enlace",
+    "sent": "Si ese correo tiene cuenta, recibirás un enlace en unos minutos. Revisa también el correo no deseado.",
+    "resetTitle": "Elige una contraseña nueva",
+    "resetSubmit": "Guardar contraseña",
+    "resetDone": "Contraseña cambiada. Ya puedes iniciar sesión."
   },
   "portfolios": {
     "title": "Mis carteras",
@@ -162,7 +170,9 @@
     "passwordChanged": "Contraseña cambiada. Las demás sesiones se cerrarán en 15 minutos como máximo.",
     "delete": "Eliminar cuenta",
     "deleteTitle": "¿Eliminar tu cuenta?",
-    "deleteMessage": "Se borrarán tu cuenta, carteras, simulaciones, alertas y notificaciones. No se puede deshacer."
+    "deleteMessage": "Se borrarán tu cuenta, carteras, simulaciones, alertas y notificaciones. No se puede deshacer.",
+    "forgot": "No recuerdo la actual",
+    "resetSent": "Te hemos enviado un enlace a tu correo. Caduca en 30 minutos."
   },
   "errors": {
     "INVALID_COMPARISON": "Elige 2 o 3 instrumentos distintos.",
@@ -206,7 +216,8 @@
     "INSTRUMENT_NOT_A_FUND": "Solo los fondos admiten órdenes.",
     "ORDER_NOT_FOUND": "La orden ya no existe o ya se ha ejecutado.",
     "ORDER_NOT_CANCELLABLE": "Ha pasado la hora límite: la orden ya no se puede anular.",
-    "SAME_FUND_TRANSFER": "El fondo de origen y el de destino deben ser distintos."
+    "SAME_FUND_TRANSFER": "El fondo de origen y el de destino deben ser distintos.",
+    "INVALID_RESET_TOKEN": "El enlace no es válido o ha caducado. Pide uno nuevo."
   },
   "trade": {
     "title": "Operar",

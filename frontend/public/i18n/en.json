@@ -27,7 +27,15 @@
     "noAccount": "Don't have an account?",
     "goRegister": "Create one",
     "haveAccount": "Already have an account?",
-    "goLogin": "Log in"
+    "goLogin": "Log in",
+    "forgot": "Forgot your password?",
+    "forgotTitle": "Recover password",
+    "forgotHelp": "We will send you a link to choose a new one.",
+    "send": "Send link",
+    "sent": "If that email has an account, you will get a link in a few minutes. Check your spam folder too.",
+    "resetTitle": "Choose a new password",
+    "resetSubmit": "Save password",
+    "resetDone": "Password changed. You can now log in."
   },
   "portfolios": {
     "title": "My portfolios",
@@ -162,7 +170,9 @@
     "passwordChanged": "Password changed. Other sessions will close within 15 minutes.",
     "delete": "Delete account",
     "deleteTitle": "Delete your account?",
-    "deleteMessage": "Your account, portfolios, simulations, alerts and notifications will be deleted. This cannot be undone."
+    "deleteMessage": "Your account, portfolios, simulations, alerts and notifications will be deleted. This cannot be undone.",
+    "forgot": "I do not remember the current one",
+    "resetSent": "We have sent a link to your email. It expires in 30 minutes."
   },
   "errors": {
     "INVALID_COMPARISON": "Pick 2 or 3 different instruments.",
@@ -206,7 +216,8 @@
     "INSTRUMENT_NOT_A_FUND": "Only funds accept orders.",
     "ORDER_NOT_FOUND": "The order no longer exists or has already been executed.",
     "ORDER_NOT_CANCELLABLE": "The cut-off time has passed: the order can no longer be cancelled.",
-    "SAME_FUND_TRANSFER": "The source and destination funds must be different."
+    "SAME_FUND_TRANSFER": "The source and destination funds must be different.",
+    "INVALID_RESET_TOKEN": "The link is not valid or has expired. Request a new one."
   },
   "trade": {
     "title": "Trade",

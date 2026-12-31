@@ -51,6 +51,10 @@
         </button>
       </form>
 
+      @if (!isRegister) {
+        <button mat-button type="button" class="forgot" (click)="openForgotPassword()">{{ t('auth.forgot') }}</button>
+      }
+
       <p class="switch">
         @if (isRegister) {
           {{ t('auth.haveAccount') }} <a routerLink="/login" queryParamsHandling="preserve">{{ t('auth.goLogin') }}</a>

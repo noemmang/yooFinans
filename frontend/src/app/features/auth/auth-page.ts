@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -9,6 +10,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { errorCodeOf } from '../../core/api/api-error';
 import { AuthService } from '../../core/auth/auth.service';
+import { ForgotPasswordForm } from './forgot-password-form';
 
 // Pantalla de login y de registro: es la misma, y la ruta indica el modo con data.mode ('login' o 'register')
 @Component({
@@ -29,6 +31,7 @@ import { AuthService } from '../../core/auth/auth.service';
 export class AuthPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly dialog = inject(MatDialog);
 
   private readonly route = inject(ActivatedRoute).snapshot;
   protected readonly isRegister = this.route.data['mode'] === 'register';
@@ -51,6 +54,16 @@ export class AuthPage {
       validators: [Validators.required, Validators.maxLength(72), ...(this.isRegister ? [Validators.minLength(8)] : [])],
     }),
   });
+
+  // Abre la ventana de recuperación con el correo que ya se haya escrito
+  protected openForgotPassword(): void {
+    this.dialog.open(ForgotPasswordForm, {
+      data: this.form.controls.email.value,
+      width: '480px',
+      maxWidth: '94vw',
+      maxHeight: '96vh',
+    });
+  }
 
   // Envía el formulario: registra o entra y, si va bien, lleva a la pantalla pedida o a las carteras; si no, muestra el código de error
   protected submit(): void {

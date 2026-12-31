@@ -16,6 +16,11 @@ export const routes: Routes = [
     data: { mode: 'register' },
     loadComponent: () => import('./features/auth/auth-page').then((m) => m.AuthPage),
   },
+  // Sin guarda: el enlace del correo debe abrirse haya o no sesión
+  {
+    path: 'reset-password',
+    loadComponent: () => import('./features/auth/reset-password-page').then((m) => m.ResetPasswordPage),
+  },
   {
     path: 'market',
     loadComponent: () => import('./features/market/market-list').then((m) => m.MarketList),

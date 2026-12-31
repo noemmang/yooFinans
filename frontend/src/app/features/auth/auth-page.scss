@@ -26,6 +26,11 @@ mat-form-field {
   color: var(--mat-sys-error);
 }
 
+// Recuperación de la contraseña, bajo el formulario
+.forgot {
+  margin-top: 8px;
+}
+
 .switch {
   margin: 16px 0 0;
   color: var(--mat-sys-on-surface-variant);

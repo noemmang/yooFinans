@@ -88,6 +88,16 @@ export class AuthService {
     );
   }
 
+  // Pide el correo con el enlace de recuperación; la API responde igual exista o no la cuenta
+  requestPasswordReset(email: string, language: string): Observable<void> {
+    return this.http.post<void>('/api/auth/password/forgot', { email, language });
+  }
+
+  // Cambia la contraseña con el enlace; la API cierra todas las sesiones, así que se borra también la local
+  resetPassword(token: string, newPassword: string): Observable<void> {
+    return this.http.post<void>('/api/auth/password/reset', { token, newPassword }).pipe(tap(() => this.clearSession()));
+  }
+
   // Borra la cuenta y, solo si la API lo confirma, la sesión local
   deleteAccount(password: string): Observable<void> {
     return this.http.post<void>('/api/users/me/delete', { password }).pipe(tap(() => this.clearSession()));
