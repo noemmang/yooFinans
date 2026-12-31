@@ -157,7 +157,9 @@
     "exchange": "Bolsa",
     "issuer": "Emisor",
     "evolution": "Evolución del precio",
-    "noPrices": "Todavía no hay precios guardados para este instrumento"
+    "noPrices": "Todavía no hay precios guardados para este instrumento",
+    "filters": "Filtros",
+    "details": "Datos del instrumento"
   },
   "validation": {
     "required": "Campo obligatorio",
@@ -277,7 +279,8 @@
       "SELL": "Vender",
       "TRANSFER_OUT": "Traspaso (salida)",
       "TRANSFER_IN": "Traspaso (entrada)"
-    }
+    },
+    "more": "Más acciones"
   },
   "fees": {
     "title": "Comisiones",
@@ -315,7 +318,13 @@
     "kept": "Aportado que se conserva",
     "lost": "Pérdida",
     "splitHint": "Sobre el total de lo aportado más las ganancias.",
-    "lossHint": "Sobre el total aportado."
+    "lossHint": "Sobre el total aportado.",
+    "sectionsLabel": "Secciones de la cartera",
+    "sections": {
+      "evolution": "Evolución",
+      "distribution": "Reparto",
+      "returns": "Rentabilidad"
+    }
   },
   "dialog": {
     "close": "Cerrar"

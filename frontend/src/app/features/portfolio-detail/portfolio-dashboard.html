@@ -43,8 +43,22 @@
       <p role="status">{{ t('dashboard.suspect') }}</p>
     }
 
+    @if (viewport.mobile()) {
+      <mat-button-toggle-group
+        class="sections"
+        hideSingleSelectionIndicator
+        [value]="section()"
+        (change)="section.set($event.value)"
+        [attr.aria-label]="t('dashboard.sectionsLabel')"
+      >
+        <mat-button-toggle value="evolution">{{ t('dashboard.sections.evolution') }}</mat-button-toggle>
+        <mat-button-toggle value="distribution">{{ t('dashboard.sections.distribution') }}</mat-button-toggle>
+        <mat-button-toggle value="returns">{{ t('dashboard.sections.returns') }}</mat-button-toggle>
+      </mat-button-toggle-group>
+    }
+
     <div class="panels">
-      <mat-card class="wide">
+      <mat-card class="wide evolution" [class.off]="hidden('evolution')">
         <mat-card-header class="split">
           <mat-card-title>{{ t('dashboard.evolution') }}</mat-card-title>
           @if (portfolioId() !== undefined && evolution().points.length) {
@@ -77,7 +91,7 @@
       </mat-card>
 
       @if (s.invested > 0) {
-        <mat-card>
+        <mat-card class="split-card" [class.off]="hidden('distribution')">
           <mat-card-header>
             <mat-card-title>{{ t('dashboard.split') }}</mat-card-title>
           </mat-card-header>
@@ -106,7 +120,7 @@
         </mat-card>
       }
 
-      <mat-card>
+      <mat-card [class.off]="hidden('distribution')">
         <mat-card-header class="split">
           <mat-card-title>{{ t('dashboard.distribution') }}</mat-card-title>
           @if (s.positions.length) {
@@ -154,7 +168,7 @@
         </mat-card-content>
       </mat-card>
 
-      <mat-card [class.wide]="s.invested > 0">
+      <mat-card [class.wide]="s.invested > 0" [class.off]="hidden('returns')">
         <mat-card-header>
           <mat-card-title>{{ t('dashboard.returns') }}</mat-card-title>
         </mat-card-header>

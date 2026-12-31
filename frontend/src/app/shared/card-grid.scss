@@ -54,3 +54,21 @@
     transition: none;
   }
 }
+
+// En móvil las tarjetas se ajustan a su contenido y la de «+» es una fila baja
+@media (max-width: 599.98px) {
+  .cards {
+    grid-auto-rows: auto;
+    gap: 8px;
+  }
+
+  .add-tile {
+    flex-direction: row;
+    height: 56px;
+    padding: 0 16px;
+
+    app-icon {
+      --app-icon-size: 24px;
+    }
+  }
+}

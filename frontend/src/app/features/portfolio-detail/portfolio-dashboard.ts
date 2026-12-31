@@ -7,8 +7,11 @@ import type { EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective } from 'ngx-echarts';
 import { PortfolioEvolution, PortfolioSummary } from '../../core/api/api.models';
 import { LanguageService } from '../../core/i18n/language.service';
+import { Viewport } from '../../core/layout/viewport';
 import { themeColor } from '../../core/theme/theme-color';
 import { InstrumentEvolutionChart } from './instrument-evolution';
+
+type Section = 'evolution' | 'distribution' | 'returns';
 
 // Dashboard de una cartera: valor, ganancias, evolución y distribución, tal como los calcula el backend
 @Component({
@@ -35,6 +38,14 @@ export class PortfolioDashboard {
 
   protected readonly language = inject(LanguageService);
   protected readonly view = signal<'total' | 'instruments'>('total');
+
+  // En móvil se ve una sección cada vez; en escritorio todas
+  protected readonly viewport = inject(Viewport);
+  protected readonly section = signal<Section>('evolution');
+
+  protected hidden(section: Section): boolean {
+    return this.viewport.mobile() && this.section() !== section;
+  }
 
   // Aviso si alguna posición se valora con un precio marcado como sospechoso
   protected readonly suspect = computed(() => this.summary().positions.some((p) => p.priceSuspect));
@@ -90,7 +101,7 @@ export class PortfolioDashboard {
     return {
       color: [themeColor('--mat-sys-primary'), themeColor('--mat-sys-on-surface-variant')],
       textStyle: { color: text },
-      grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
+      grid: { left: 0, right: 8, top: 12, bottom: 0, containLabel: true },
       tooltip: {
         trigger: 'axis',
         valueFormatter: (value: number) => money.format(value),

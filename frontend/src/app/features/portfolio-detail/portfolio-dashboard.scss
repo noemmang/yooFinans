@@ -155,3 +155,67 @@ li {
   height: 10px;
   border-radius: 50%;
 }
+
+.sections {
+  display: flex;
+  margin-bottom: 8px;
+
+  mat-button-toggle {
+    flex: 1;
+  }
+}
+
+.off {
+  display: none;
+}
+
+// Móvil: cifras en tres columnas, gráfico más bajo y círculo junto a su leyenda
+@media (max-width: 599.98px) {
+  .total strong {
+    font: var(--mat-sys-headline-medium);
+  }
+
+  .stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  dd {
+    margin: 0;
+    font: var(--mat-sys-body-medium);
+  }
+
+  .panels {
+    gap: 8px;
+  }
+
+  .evolution mat-card-title {
+    display: none;
+  }
+
+  .chart {
+    height: 240px;
+  }
+
+  .donut {
+    width: 144px;
+    margin: 8px auto;
+  }
+
+  .split-card mat-card-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 16px;
+
+    .donut {
+      width: 104px;
+      margin: 8px 0;
+    }
+
+    ul {
+      flex: 1;
+    }
+  }
+}

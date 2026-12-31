@@ -3,6 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -11,6 +12,8 @@ import { errorCodeOf } from '../../core/api/api-error';
 import { InstrumentsApi } from '../../core/api/instruments-api';
 import { PortfoliosApi } from '../../core/api/portfolios-api';
 import { TradingApi } from '../../core/api/trading-api';
+import { Viewport } from '../../core/layout/viewport';
+import { Icon } from '../../shared/icon/icon';
 import { FeesForm } from './fees-form';
 import { FundOrders } from './fund-orders';
 import { InvestmentPlans } from './investment-plans';
@@ -25,10 +28,12 @@ import { TransactionHistory } from './transaction-history';
   imports: [
     FeesForm,
     FundOrders,
+    Icon,
     InvestmentPlans,
     MatButtonModule,
     MatCardModule,
     MatDialogModule,
+    MatMenuModule,
     MatProgressBarModule,
     PortfolioDashboard,
     TaxSummary,
@@ -41,6 +46,7 @@ import { TransactionHistory } from './transaction-history';
 })
 export class PortfolioDetail {
   private readonly portfoliosApi = inject(PortfoliosApi);
+  protected readonly viewport = inject(Viewport);
   private readonly tradingApi = inject(TradingApi);
   private readonly dialog = inject(MatDialog);
   private readonly instrumentsApi = inject(InstrumentsApi);

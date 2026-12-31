@@ -24,7 +24,7 @@
           <input matInput [value]="user()?.email ?? ''" readonly />
         </mat-form-field>
 
-        <mat-form-field>
+        <mat-form-field subscriptSizing="dynamic">
           <mat-label>{{ t('profile.username') }}</mat-label>
           <input matInput formControlName="username" autocomplete="username" />
           <mat-hint>{{ t('profile.usernameHint') }}</mat-hint>

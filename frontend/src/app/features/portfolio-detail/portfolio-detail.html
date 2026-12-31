@@ -11,9 +11,20 @@
     <app-portfolio-dashboard [portfolioId]="id" [summary]="summary.value()" [evolution]="evolution.value()">
       <div actions class="actions">
         <button mat-flat-button type="button" (click)="open(tradeDialog)">{{ t('trade.title') }}</button>
-        <button mat-button type="button" (click)="open(historyDialog)">{{ t('detail.history') }}</button>
-        <button mat-button type="button" (click)="open(taxDialog)">{{ t('tax.title') }}</button>
-        <button mat-button type="button" (click)="open(feesDialog)">{{ t('fees.title') }}</button>
+        @if (viewport.mobile()) {
+          <button mat-icon-button type="button" class="more" [matMenuTriggerFor]="more" [attr.aria-label]="t('detail.more')">
+            <app-icon name="more" />
+          </button>
+          <mat-menu #more="matMenu" xPosition="before">
+            <button mat-menu-item type="button" (click)="open(historyDialog)">{{ t('detail.history') }}</button>
+            <button mat-menu-item type="button" (click)="open(taxDialog)">{{ t('tax.title') }}</button>
+            <button mat-menu-item type="button" (click)="open(feesDialog)">{{ t('fees.title') }}</button>
+          </mat-menu>
+        } @else {
+          <button mat-button type="button" (click)="open(historyDialog)">{{ t('detail.history') }}</button>
+          <button mat-button type="button" (click)="open(taxDialog)">{{ t('tax.title') }}</button>
+          <button mat-button type="button" (click)="open(feesDialog)">{{ t('fees.title') }}</button>
+        }
       </div>
     </app-portfolio-dashboard>
 

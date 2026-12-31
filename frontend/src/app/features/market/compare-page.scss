@@ -79,3 +79,36 @@ dd {
 .error {
   color: var(--mat-sys-error);
 }
+
+@media (max-width: 599.98px) {
+  :host {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bar {
+    order: -2;
+    flex-wrap: nowrap;
+    margin-bottom: 8px;
+    font: var(--mat-sys-body-small);
+  }
+
+  .evolution {
+    order: -1;
+    margin-bottom: 8px;
+  }
+
+  .chart {
+    height: 260px;
+  }
+
+  .change {
+    margin-top: 4px;
+    font: var(--mat-sys-title-large);
+  }
+
+  dl {
+    gap: 2px 12px;
+    margin-top: 4px;
+  }
+}

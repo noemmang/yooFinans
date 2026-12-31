@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
@@ -9,6 +9,7 @@ import { NgxEchartsDirective } from 'ngx-echarts';
 import { errorCodeOf } from '../../core/api/api-error';
 import { InstrumentsApi } from '../../core/api/instruments-api';
 import { LanguageService } from '../../core/i18n/language.service';
+import { Viewport } from '../../core/layout/viewport';
 import { Loading } from '../../shared/loading/loading';
 import { themeColor } from '../../core/theme/theme-color';
 import { InstrumentAbout } from './instrument-about';
@@ -21,6 +22,7 @@ import { InstrumentAbout } from './instrument-about';
     CurrencyPipe,
     DatePipe,
     DecimalPipe,
+    NgTemplateOutlet,
     MatCardModule,
     Loading,
     NgxEchartsDirective,
@@ -32,6 +34,7 @@ import { InstrumentAbout } from './instrument-about';
 export class InstrumentDetail {
   private readonly api = inject(InstrumentsApi);
   protected readonly language = inject(LanguageService);
+  protected readonly viewport = inject(Viewport);
   private readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
   protected readonly periods = ['dayChange', 'monthChange', 'quarterChange'] as const;
 
@@ -57,22 +60,33 @@ export class InstrumentDetail {
     const primary = themeColor('--mat-sys-primary');
     const text = themeColor('--mat-sys-on-surface-variant');
     const line = themeColor('--mat-sys-outline-variant');
+    const mobile = this.viewport.mobile();
+    const day = new Intl.DateTimeFormat(this.language.current(), { day: 'numeric', month: 'short', timeZone: 'UTC' });
     return {
       color: [primary],
       textStyle: { color: text },
-      grid: { left: 56, right: 24, top: 24, bottom: 72 },
+      grid: { left: 0, right: 8, top: 12, bottom: mobile ? 36 : 64, containLabel: true },
       tooltip: {
         trigger: 'axis',
         backgroundColor: themeColor('--mat-sys-surface-container-high'),
         borderColor: line,
         textStyle: { color: themeColor('--mat-sys-on-surface') },
       },
-      xAxis: { type: 'category', data: prices.map((p) => p.date), axisLine: { lineStyle: { color: line } } },
-      yAxis: { type: 'value', scale: true, splitLine: { lineStyle: { color: line } } },
+      xAxis: {
+        type: 'category',
+        data: prices.map((p) => p.date),
+        axisLine: { lineStyle: { color: line } },
+        axisLabel: { color: text, hideOverlap: true, formatter: (date: string) => day.format(new Date(date)) },
+      },
+      yAxis: { type: 'value', scale: true, axisLabel: { color: text }, splitLine: { lineStyle: { color: line } } },
       dataZoom: [
         // Sin zoom 'inside': retiene la rueda y el dedo y la página no se puede desplazar sobre el gráfico
         {
           type: 'slider',
+          // Barra fina y sin el asa superior
+          ...(mobile ? { height: 24, bottom: 4, showDetail: false } : {}),
+          brushSelect: false,
+          moveHandleSize: 0,
           borderColor: line,
           backgroundColor: 'transparent',
           fillerColor: withAlpha(primary, 0.2),

@@ -49,6 +49,7 @@ import { Loading } from '../../shared/loading/loading';
     .dot { width: 10px; height: 10px; border-radius: 50%; }
     .name { flex: 1; min-width: 60%; }
     small, .hint { color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-label-medium); }
+    @media (max-width: 599.98px) { .chart { height: 240px; } }
     .gain { color: var(--app-gain); }
     .loss { color: var(--app-loss); }
   `,
@@ -91,7 +92,7 @@ export class InstrumentEvolutionChart {
     return {
       color: items.map((item) => themeColor(item.color)),
       textStyle: { color: themeColor('--mat-sys-on-surface-variant') },
-      grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
+      grid: { left: 0, right: 8, top: 12, bottom: 0, containLabel: true },
       tooltip: {
         trigger: 'axis',
         confine: true,

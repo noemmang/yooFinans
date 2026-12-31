@@ -1,4 +1,39 @@
 <ng-container *transloco="let t">
+  <ng-template #facts let-i>
+    <dl class="facts">
+      @if (i.lastDate) {
+        <div>
+          <dt>{{ t('market.lastDate') }}</dt>
+          <dd>{{ i.lastDate | date: 'mediumDate' : undefined : language.current() }}</dd>
+        </div>
+      }
+      <div>
+        <dt>{{ t('market.type') }}</dt>
+        <dd>{{ t('market.types.' + i.instrumentType) }}</dd>
+      </div>
+      @if (i.trackedIndex) {
+        <div>
+          <dt>{{ t('market.index') }}</dt>
+          <dd>{{ i.trackedIndex }}</dd>
+        </div>
+      }
+      <div>
+        <dt>ISIN</dt>
+        <dd>{{ i.isin }}</dd>
+      </div>
+      @if (i.instrumentType !== 'FUND') {
+        <div>
+          <dt>{{ t('market.exchange') }}</dt>
+          <dd>{{ i.exchangeMic }}</dd>
+        </div>
+      }
+      <div>
+        <dt>{{ t('market.issuer') }}</dt>
+        <dd>{{ i.issuer }}</dd>
+      </div>
+    </dl>
+  </ng-template>
+
   @if (loading()) {
     <app-loading />
   }
@@ -30,38 +65,14 @@
           </dl>
         }
       </div>
-      <dl class="facts">
-        @if (i.lastDate) {
-          <div>
-            <dt>{{ t('market.lastDate') }}</dt>
-            <dd>{{ i.lastDate | date: 'mediumDate' : undefined : language.current() }}</dd>
-          </div>
-        }
-        <div>
-          <dt>{{ t('market.type') }}</dt>
-          <dd>{{ t('market.types.' + i.instrumentType) }}</dd>
-        </div>
-        @if (i.trackedIndex) {
-          <div>
-            <dt>{{ t('market.index') }}</dt>
-            <dd>{{ i.trackedIndex }}</dd>
-          </div>
-        }
-        <div>
-          <dt>ISIN</dt>
-          <dd>{{ i.isin }}</dd>
-        </div>
-        @if (i.instrumentType !== 'FUND') {
-          <div>
-            <dt>{{ t('market.exchange') }}</dt>
-            <dd>{{ i.exchangeMic }}</dd>
-          </div>
-        }
-        <div>
-          <dt>{{ t('market.issuer') }}</dt>
-          <dd>{{ i.issuer }}</dd>
-        </div>
-      </dl>
+      @if (viewport.mobile()) {
+        <details>
+          <summary>{{ t('market.details') }}</summary>
+          <ng-container [ngTemplateOutlet]="facts" [ngTemplateOutletContext]="{ $implicit: i }" />
+        </details>
+      } @else {
+        <ng-container [ngTemplateOutlet]="facts" [ngTemplateOutletContext]="{ $implicit: i }" />
+      }
     </div>
 
     <mat-card>

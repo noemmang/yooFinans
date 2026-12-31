@@ -157,7 +157,9 @@
     "exchange": "Exchange",
     "issuer": "Issuer",
     "evolution": "Price history",
-    "noPrices": "There are no stored prices for this instrument yet"
+    "noPrices": "There are no stored prices for this instrument yet",
+    "filters": "Filters",
+    "details": "Instrument details"
   },
   "validation": {
     "required": "Required field",
@@ -277,7 +279,8 @@
       "SELL": "Sell",
       "TRANSFER_OUT": "Transfer (out)",
       "TRANSFER_IN": "Transfer (in)"
-    }
+    },
+    "more": "More actions"
   },
   "fees": {
     "title": "Fees",
@@ -315,7 +318,13 @@
     "kept": "Invested amount kept",
     "lost": "Loss",
     "splitHint": "Share of the invested amount plus gains.",
-    "lossHint": "Share of the invested amount."
+    "lossHint": "Share of the invested amount.",
+    "sectionsLabel": "Portfolio sections",
+    "sections": {
+      "evolution": "Evolution",
+      "distribution": "Breakdown",
+      "returns": "Returns"
+    }
   },
   "dialog": {
     "close": "Close"

@@ -119,3 +119,13 @@ li {
   height: 8px;
   border-radius: 50%;
 }
+
+@media (max-width: 599.98px) {
+  article {
+    height: auto;
+  }
+
+  .mix {
+    margin-top: 12px;
+  }
+}

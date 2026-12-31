@@ -1,7 +1,7 @@
 <ng-container *transloco="let t">
   <h1 class="app-sr-only">{{ t('market.title') }}</h1>
 
-  <div class="filters">
+  <ng-template #search>
     <label class="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
       <span class="app-sr-only">{{ t('market.search') }}</span>
@@ -12,6 +12,9 @@
         (input)="update({ text: $any($event.target).value })"
       />
     </label>
+  </ng-template>
+
+  <ng-template #typeToggle>
     <mat-button-toggle-group
       class="type"
       hideSingleSelectionIndicator
@@ -23,6 +26,9 @@
       <mat-button-toggle value="ETF">{{ t('market.types.ETF') }}</mat-button-toggle>
       <mat-button-toggle value="FUND">{{ t('market.types.FUND') }}</mat-button-toggle>
     </mat-button-toggle-group>
+  </ng-template>
+
+  <ng-template #periodToggle>
     <mat-button-toggle-group
       class="period"
       hideSingleSelectionIndicator
@@ -36,33 +42,75 @@
         </mat-button-toggle>
       }
     </mat-button-toggle-group>
-    <button
-      mat-button
-      type="button"
-      class="sort"
-      [attr.aria-label]="t('market.sort') + ': ' + t('market.sorts.' + filters().sort)"
-      [matMenuTriggerFor]="sortMenu"
-    >
-      {{ t('market.sorts.' + filters().sort) }} <span aria-hidden="true">▾</span>
-    </button>
-    <mat-menu #sortMenu="matMenu" xPosition="before">
-      @for (sort of sorts; track sort) {
-        <button
-          mat-menu-item
-          type="button"
-          role="menuitemradio"
-          [attr.aria-checked]="filters().sort === sort"
-          [class.selected]="filters().sort === sort"
-          (click)="update({ sort })"
-        >
-          {{ t('market.sorts.' + sort) }}
-        </button>
-      }
-    </mat-menu>
-    <button mat-flat-button type="button" class="compare" [disabled]="!canCompare()" (click)="compare()">
-      {{ t('compare.open') }}
-    </button>
-  </div>
+  </ng-template>
+
+  @if (viewport.mobile()) {
+    <div class="filters">
+      <ng-container [ngTemplateOutlet]="search" />
+      <button type="button" class="tool period-tool" [class.changed]="changed()" [attr.aria-label]="t('market.filters')" (click)="openFilters(sheet)">
+        <app-icon name="filter" />
+        <span>{{ t('market.periodsShort.' + filters().period) }}</span>
+      </button>
+      <button type="button" class="tool" [attr.aria-label]="t('compare.open')" [disabled]="!canCompare()" (click)="compare()">
+        <app-icon name="compare" />
+      </button>
+    </div>
+  } @else {
+    <div class="filters">
+      <ng-container [ngTemplateOutlet]="search" />
+      <ng-container [ngTemplateOutlet]="typeToggle" />
+      <ng-container [ngTemplateOutlet]="periodToggle" />
+      <button
+        mat-button
+        type="button"
+        class="sort"
+        [attr.aria-label]="t('market.sort') + ': ' + t('market.sorts.' + filters().sort)"
+        [matMenuTriggerFor]="sortMenu"
+      >
+        {{ t('market.sorts.' + filters().sort) }} <span aria-hidden="true">▾</span>
+      </button>
+      <mat-menu #sortMenu="matMenu" xPosition="before">
+        @for (sort of sorts; track sort) {
+          <button
+            mat-menu-item
+            type="button"
+            role="menuitemradio"
+            [attr.aria-checked]="filters().sort === sort"
+            [class.selected]="filters().sort === sort"
+            (click)="update({ sort })"
+          >
+            {{ t('market.sorts.' + sort) }}
+          </button>
+        }
+      </mat-menu>
+      <button mat-flat-button type="button" class="compare" [disabled]="!canCompare()" (click)="compare()">
+        {{ t('compare.open') }}
+      </button>
+    </div>
+  }
+
+  <ng-template #sheet>
+    <div class="sheet">
+      <span>{{ t('market.type') }}</span>
+      <ng-container [ngTemplateOutlet]="typeToggle" />
+      <span>{{ t('market.period') }}</span>
+      <ng-container [ngTemplateOutlet]="periodToggle" />
+      <span>{{ t('market.sort') }}</span>
+      <mat-button-toggle-group
+        class="order"
+        hideSingleSelectionIndicator
+        [attr.aria-label]="t('market.sort')"
+        [value]="filters().sort"
+        (change)="update({ sort: $event.value })"
+      >
+        @for (sort of sorts; track sort) {
+          <mat-button-toggle [value]="sort">{{ t('market.sorts.' + sort) }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+      <button mat-button type="button" (click)="clear()">{{ t('market.clear') }}</button>
+      <button mat-flat-button type="button" (click)="closeFilters()">{{ t('dialog.close') }}</button>
+    </div>
+  </ng-template>
 
   @if (market.isLoading()) {
     <app-loading />
@@ -89,7 +137,7 @@
                   }}</strong>
                   <span [class]="'trend ' + trend">
                     <span aria-hidden="true">{{ trend === 'up' ? '▲' : trend === 'down' ? '▼' : '' }}</span>
-                    {{ t('market.trends.' + trend) }}
+                    <span class="word">{{ t('market.trends.' + trend) }}</span>
                     @if (change !== null) {
                       {{ change > 0 ? '+' : '' }}{{ change | number: '1.2-2' : language.current() }} %
                     }

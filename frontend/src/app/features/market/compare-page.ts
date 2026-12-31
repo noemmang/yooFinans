@@ -86,7 +86,7 @@ export class ComparePage {
     return {
       color: items.map((item) => themeColor(item.color)),
       textStyle: { color: text },
-      grid: { left: 52, right: 16, top: 16, bottom: 32 },
+      grid: { left: 0, right: 8, top: 12, bottom: 0, containLabel: true },
       tooltip: {
         trigger: 'axis',
         confine: true,
@@ -95,8 +95,8 @@ export class ComparePage {
         textStyle: { color: themeColor('--mat-sys-on-surface') },
         valueFormatter: (value: number) => `${number.format(value)} %`,
       },
-      xAxis: { type: 'time', axisLine: { lineStyle: { color: line } }, axisLabel: { hideOverlap: true, formatter: (value: number) => date.format(value) } },
-      yAxis: { type: 'value', scale: true, axisLabel: { formatter: '{value} %' }, splitLine: { lineStyle: { color: line } } },
+      xAxis: { type: 'time', axisLine: { lineStyle: { color: line } }, axisLabel: { color: text, hideOverlap: true, formatter: (value: number) => date.format(value) } },
+      yAxis: { type: 'value', scale: true, axisLabel: { color: text, formatter: '{value} %' }, splitLine: { lineStyle: { color: line } } },
       series: items.map((item) => ({
         type: 'line',
         name: item.instrument.ticker,

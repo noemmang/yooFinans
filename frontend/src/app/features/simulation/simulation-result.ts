@@ -48,8 +48,8 @@ export class SimulationResultView {
     let color = 0;
     return {
       textStyle: { color: text },
-      grid: { left: 8, right: 16, top: 48, bottom: 32, containLabel: true },
-      legend: { top: 0, textStyle: { color: text } },
+      grid: { left: 0, right: 8, top: 40, bottom: 28, containLabel: true },
+      legend: { type: 'scroll', top: 0, textStyle: { color: text } },
       tooltip: {
         trigger: 'axis',
         confine: true,

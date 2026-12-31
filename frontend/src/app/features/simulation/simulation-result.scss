@@ -39,6 +39,10 @@ thead th {
 
 // En móvil caben hasta tres columnas de importes reduciendo letra y márgenes
 @media (max-width: 599.98px) {
+  .chart {
+    height: 260px;
+  }
+
   th,
   td,
   thead th {

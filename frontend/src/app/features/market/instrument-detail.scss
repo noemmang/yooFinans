@@ -79,3 +79,30 @@ dd {
 .error {
   color: var(--mat-sys-error);
 }
+
+summary {
+  padding: 8px 0;
+  color: var(--mat-sys-primary);
+  font: var(--mat-sys-label-large);
+  cursor: pointer;
+}
+
+@media (max-width: 599.98px) {
+  h1 {
+    font: var(--mat-sys-title-small);
+  }
+
+  .price {
+    margin-top: 8px;
+    font: var(--mat-sys-headline-medium);
+  }
+
+  dl {
+    margin: 4px 0;
+    gap: 8px 24px;
+  }
+
+  .chart {
+    height: 260px;
+  }
+}
