@@ -606,5 +606,15 @@
     "dismissTitle": "¿Descartar esta orden?",
     "dismissMessage": "Se quitará la orden rechazada de {{name}}.",
     "transferTo": "Traspaso a {{name}}"
+  },
+  "report": {
+    "download": "Informe PDF",
+    "summary": "Resumen",
+    "positions": "Posiciones",
+    "totalGain": "Ganancia total",
+    "gain": "Ganancia",
+    "weight": "Peso",
+    "date": "Fecha",
+    "type": "Tipo"
   }
 }

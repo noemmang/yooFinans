@@ -606,5 +606,15 @@
     "dismissTitle": "Dismiss this order?",
     "dismissMessage": "The rejected order for {{name}} will be removed.",
     "transferTo": "Transfer to {{name}}"
+  },
+  "report": {
+    "download": "PDF report",
+    "summary": "Summary",
+    "positions": "Positions",
+    "totalGain": "Total gain",
+    "gain": "Gain",
+    "weight": "Weight",
+    "date": "Date",
+    "type": "Type"
   }
 }
