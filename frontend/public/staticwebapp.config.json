@@ -3,6 +3,7 @@
     "rewrite": "/index.html",
     "exclude": ["/i18n/*", "/*.{js,css,png,ico,json}"]
   },
+  "routes": [{ "route": "/i18n/*", "headers": { "Cache-Control": "no-cache" } }],
   "globalHeaders": {
     "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.yoofinans.noemmang.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff",

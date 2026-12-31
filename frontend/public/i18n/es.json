@@ -16,7 +16,7 @@
     "main": "Navegación principal"
   },
   "auth": {
-    "required": "Inicia sesión o crea una cuenta para acceder a esta sección.",
+    "required": "Inicia sesión para acceder a esta sección.",
     "loginTitle": "Iniciar sesión",
     "registerTitle": "Crear cuenta",
     "email": "Correo electrónico",
@@ -30,9 +30,8 @@
     "goLogin": "Inicia sesión",
     "forgot": "¿Has olvidado tu contraseña?",
     "forgotTitle": "Recuperar contraseña",
-    "forgotHelp": "Te enviaremos un enlace para elegir una nueva.",
     "send": "Enviar enlace",
-    "sent": "Si ese correo tiene cuenta, recibirás un enlace en unos minutos. Revisa también el correo no deseado.",
+    "sent": "Si el correo tiene cuenta, recibirás un enlace. Revisa también el spam.",
     "resetTitle": "Elige una contraseña nueva",
     "resetSubmit": "Guardar contraseña",
     "resetDone": "Contraseña cambiada. Ya puedes iniciar sesión."
@@ -59,11 +58,10 @@
     "title": "Mi perfil",
     "email": "Correo electrónico",
     "username": "Nombre de usuario",
-    "usernameHint": "De 3 a 30 caracteres: letras, números, punto, guion o guion bajo",
+    "usernameHint": "3 a 30: letras, números, . - _",
     "usernameInvalid": "Usa de 3 a 30 caracteres: letras, números, punto, guion o guion bajo",
     "changePhoto": "Cambiar foto",
     "removePhoto": "Quitar foto",
-    "photoHint": "La foto se recorta, se reduce y se guarda como una imagen pequeña",
     "imageError": "No se ha podido usar esa imagen. Prueba con otra",
     "save": "Guardar cambios",
     "saved": "Cambios guardados",
@@ -75,7 +73,7 @@
     "title": "Comparación de instrumentos",
     "choose": "Elige 2 o 3 para comparar",
     "submit": "Comparar",
-    "period": "Del {{from}} al {{to}}, las fechas con precios de todos.",
+    "period": "Del {{from}} al {{to}}",
     "noPeriod": "Estos instrumentos todavía no tienen dos fechas en común.",
     "change": "Cambiar selección",
     "chart": "Variación desde el inicio del periodo",
@@ -94,15 +92,11 @@
     "asOf": "Dato a {{date}}",
     "replication": "Réplica",
     "full": "Completa",
-    "fullHint": "Compra todos los valores del índice.",
     "sampled": "Por muestreo",
-    "sampledHint": "Compra una selección representativa del índice.",
     "ter": "Coste anual (TER)",
-    "terHint": "Ya está descontado del precio; no se cobra aparte.",
     "dividends": "Dividendos y cupones",
     "accumulating": "Acumulación",
-    "accumulatingHint": "No se reparten: se reinvierten dentro del fondo.",
-    "source": "Ver la fuente de estos datos",
+    "source": "Fuente",
     "text": {
       "IE00B5BMR087": "Sigue al S&P 500: unas 500 de las mayores empresas cotizadas de Estados Unidos.",
       "IE00B4L5Y983": "Sigue al MSCI World: empresas grandes y medianas de países desarrollados. No incluye países emergentes.",
@@ -116,7 +110,6 @@
   },
   "market": {
     "title": "Mercado",
-    "hint": "Precios de cierre diarios, no en tiempo real.",
     "search": "Buscar",
     "searchHint": "Nombre, ticker, ISIN o índice",
     "type": "Tipo",
@@ -284,7 +277,6 @@
   },
   "fees": {
     "title": "Comisiones",
-    "hint": "Se aplican solo a las operaciones nuevas.",
     "buyFixed": "Fija por compra (EUR)",
     "buyPercent": "Porcentaje por compra",
     "sellFixed": "Fija por venta (EUR)",
@@ -294,7 +286,6 @@
   "dashboard": {
     "viewTotal": "Total",
     "viewInstruments": "Por instrumento",
-    "instrumentsHint": "Ganancia de cada instrumento sobre todo lo puesto en él, con ventas, traspasos y comisiones.",
     "invested": "Aportado",
     "unrealized": "Ganancia no realizada",
     "realized": "Ganancia realizada",
@@ -302,29 +293,25 @@
     "evolution": "Evolución",
     "distribution": "Distribución",
     "noEvolution": "La evolución aparece tras la primera operación.",
-    "skipped": "Sesiones omitidas por falta de algún precio: {{count}}",
     "suspect": "Alguna posición se valora con un precio marcado como sospechoso.",
     "priceDate": "Precio del {{date}}",
     "value": "Valor actual",
     "withdrawn": "Retirado",
     "noPositions": "Sin posiciones abiertas.",
-    "legend": "Línea continua: valor. Discontinua: aportado menos retirado.",
     "compareBy": "Comparar por",
     "openCost": "Invertido",
     "returns": "Rentabilidad por instrumento",
-    "returnsHint": "Ganancia de lo que sigue en cartera sobre su coste, comisiones de compra incluidas.",
     "split": "Invertido frente a ganancias",
     "gains": "Ganancias",
     "kept": "Aportado que se conserva",
     "lost": "Pérdida",
-    "splitHint": "Sobre el total de lo aportado más las ganancias.",
-    "lossHint": "Sobre el total aportado.",
     "sectionsLabel": "Secciones de la cartera",
     "sections": {
       "evolution": "Evolución",
       "distribution": "Reparto",
       "returns": "Rentabilidad"
-    }
+    },
+    "netInvested": "Aportado menos retirado"
   },
   "dialog": {
     "close": "Cerrar"
@@ -332,7 +319,6 @@
   "simulation": {
     "title": "Simulación",
     "run": "Simular",
-    "empty": "Planifica tu jubilación, tu casa o cualquier objetivo de ahorro.",
     "new": "Nueva simulación",
     "chooseType": "¿Qué quieres simular?",
     "changeType": "Cambiar tipo",
@@ -351,12 +337,6 @@
       "COMPOUND": "Interés compuesto",
       "HOME": "Hipoteca o vivienda",
       "GOAL": "Comparar dos planes"
-    },
-    "description": {
-      "RETIREMENT": "Cuánto tendrás y cuándo podrás jubilarte",
-      "COMPOUND": "En qué se convierte lo que aportas",
-      "HOME": "Reunir la entrada y pagar la hipoteca",
-      "GOAL": "Cuál logra antes un objetivo"
     },
     "card": {
       "RETIREMENT": "Capital al jubilarte",
@@ -416,10 +396,9 @@
     },
     "errorRange": "Entre {{min}} y {{max}}",
     "hint": {
-      "RETIREMENT": "Indica ingreso o cantidad, no ambos. Con una retirada del 4 % se necesitan 25 años de gasto.",
-      "COMPOUND": "Cada variación se suma al interés: 2 lo sube dos puntos y -2 lo baja.",
-      "HOME": "La entrada es el 20 % del precio más los impuestos. Rellena el precio o la entrada, y lo que quieras calcular.",
-      "GOAL": "Los dos planes persiguen el mismo objetivo con aportaciones mensuales."
+      "RETIREMENT": "Indica ingreso o cantidad, no ambos.",
+      "COMPOUND": "La variación son puntos sobre el interés; admite negativos.",
+      "HOME": "Entrada: 20 % del precio más impuestos. Rellena precio o entrada."
     },
     "problem": {
       "retirementAge": "La edad de jubilación debe ser mayor que la actual.",
@@ -491,7 +470,7 @@
       "YEAR": "Año",
       "LOAN_YEAR": "Año de la hipoteca"
     },
-    "note": "La primera aportación es hoy y el interés se capitaliza cada mes (anual entre 12). Los supuestos son tuyos: es un cálculo orientativo, no una previsión ni asesoramiento. No incluye impuestos sobre las ganancias."
+    "note": "Cálculo orientativo, sin impuestos. No es asesoramiento."
   },
   "plans": {
     "title": "Planes periódicos",
@@ -501,7 +480,7 @@
     "startHint": "Si es pasada, se compra ya todo lo que tenga precio",
     "delete": "Eliminar",
     "confirm": "Eliminar plan",
-    "empty": "Sin planes. Las compras ya hechas se conservan al eliminar uno.",
+    "empty": "Sin planes",
     "errorAmount": "Entre 1 y 10.000.000, con 2 decimales",
     "unconfirmed": "No se ha podido confirmar. Revisa la lista antes de repetir.",
     "frequency": "Frecuencia",
@@ -512,7 +491,6 @@
       "QUARTERLY": "Trimestral",
       "ANNUAL": "Anual"
     },
-    "dailyHint": "Compra en cada sesión de bolsa",
     "nextSession": "Siguiente sesión",
     "amount": "Importe",
     "nextPurchase": "Próxima compra",
@@ -521,7 +499,6 @@
   },
   "alerts": {
     "title": "Alertas de precio",
-    "hint": "Se comprueban con el cierre diario; cuando se cumplan, el aviso llega a la campana.",
     "new": "Nueva alerta",
     "create": "Crear",
     "direction": "Avisar cuando",
@@ -546,7 +523,6 @@
     "unread": "Sin leer",
     "more": "Cargar más",
     "empty": "No tienes notificaciones",
-    "emptyHint": "Aquí verás tus alertas cumplidas y las compras de tus planes.",
     "WELCOME": {
       "title": "Te damos la bienvenida a YooFinans",
       "message": "Tu cuenta está lista. Crea una cartera para empezar."
@@ -596,8 +572,7 @@
     "losses": "Pérdidas",
     "applied": "Pérdidas anteriores compensadas",
     "pending": "Pérdidas para años siguientes",
-    "deferred": "Pérdidas aplazadas por recompra: {{amount}}. Se recuperan al vender esas participaciones.",
-    "open": "Ejercicio en curso: la cifra puede cambiar.",
+    "deferred": "Pérdidas aplazadas por recompra: {{amount}}",
     "provisionalRules": "La escala de este año no está confirmada; se usa la última conocida.",
     "sales": "Ventas ({{count}})",
     "proceeds": "Obtenido",
@@ -607,8 +582,8 @@
     "recovered": "Pérdida recuperada",
     "computable": "Computable",
     "provisionalSale": "Una recompra todavía puede aplazar esta pérdida.",
-    "empty": "Todavía no hay ventas. El impuesto solo se calcula al vender.",
-    "disclaimer": "Estimación orientativa: trata esta cartera como tu único ahorro. No sustituye a la declaración ni a un asesor."
+    "empty": "Todavía no hay ventas.",
+    "disclaimer": "Estimación orientativa de esta cartera, no asesoramiento."
   },
   "date": {
     "open": "Elegir en el calendario",

@@ -16,7 +16,7 @@
     "main": "Main navigation"
   },
   "auth": {
-    "required": "Log in or create an account to access this section.",
+    "required": "Sign in to access this section.",
     "loginTitle": "Log in",
     "registerTitle": "Create account",
     "email": "Email",
@@ -30,9 +30,8 @@
     "goLogin": "Log in",
     "forgot": "Forgot your password?",
     "forgotTitle": "Recover password",
-    "forgotHelp": "We will send you a link to choose a new one.",
     "send": "Send link",
-    "sent": "If that email has an account, you will get a link in a few minutes. Check your spam folder too.",
+    "sent": "If the email has an account, you will get a link. Check your spam too.",
     "resetTitle": "Choose a new password",
     "resetSubmit": "Save password",
     "resetDone": "Password changed. You can now log in."
@@ -59,11 +58,10 @@
     "title": "My profile",
     "email": "Email",
     "username": "Username",
-    "usernameHint": "3 to 30 characters: letters, numbers, dot, hyphen or underscore",
+    "usernameHint": "3 to 30: letters, numbers, . - _",
     "usernameInvalid": "Use 3 to 30 characters: letters, numbers, dot, hyphen or underscore",
     "changePhoto": "Change photo",
     "removePhoto": "Remove photo",
-    "photoHint": "The photo is cropped, shrunk and saved as a small image",
     "imageError": "That image could not be used. Try another one",
     "save": "Save changes",
     "saved": "Changes saved",
@@ -75,7 +73,7 @@
     "title": "Instrument comparison",
     "choose": "Pick 2 or 3 to compare",
     "submit": "Compare",
-    "period": "From {{from}} to {{to}}, the dates with prices for all of them.",
+    "period": "{{from}} to {{to}}",
     "noPeriod": "These instruments do not share two dates yet.",
     "change": "Change selection",
     "chart": "Change since the start of the period",
@@ -94,15 +92,11 @@
     "asOf": "As of {{date}}",
     "replication": "Replication",
     "full": "Full",
-    "fullHint": "Buys every security in the index.",
     "sampled": "Sampled",
-    "sampledHint": "Buys a representative selection of the index.",
     "ter": "Annual cost (TER)",
-    "terHint": "Already deducted from the price; not charged separately.",
     "dividends": "Dividends and coupons",
     "accumulating": "Accumulating",
-    "accumulatingHint": "Not paid out: they are reinvested inside the fund.",
-    "source": "See the source of these figures",
+    "source": "Source",
     "text": {
       "IE00B5BMR087": "Tracks the S&P 500: around 500 of the largest listed companies in the United States.",
       "IE00B4L5Y983": "Tracks the MSCI World: large and mid-sized companies from developed countries. Emerging markets are not included.",
@@ -116,7 +110,6 @@
   },
   "market": {
     "title": "Market",
-    "hint": "Daily closing prices, not real time.",
     "search": "Search",
     "searchHint": "Name, ticker, ISIN or index",
     "type": "Type",
@@ -284,7 +277,6 @@
   },
   "fees": {
     "title": "Fees",
-    "hint": "They apply to new trades only.",
     "buyFixed": "Fixed per buy (EUR)",
     "buyPercent": "Percentage per buy",
     "sellFixed": "Fixed per sell (EUR)",
@@ -294,7 +286,6 @@
   "dashboard": {
     "viewTotal": "Total",
     "viewInstruments": "By instrument",
-    "instrumentsHint": "Gain of each instrument over everything put into it, including sales, transfers and fees.",
     "invested": "Invested",
     "unrealized": "Unrealized gain",
     "realized": "Realized gain",
@@ -302,29 +293,25 @@
     "evolution": "Performance",
     "distribution": "Allocation",
     "noEvolution": "The chart appears after your first trade.",
-    "skipped": "Sessions left out because a price is missing: {{count}}",
     "suspect": "Some positions are valued with a price flagged as suspect.",
     "priceDate": "Price as of {{date}}",
     "value": "Current value",
     "withdrawn": "Withdrawn",
     "noPositions": "No open positions.",
-    "legend": "Solid line: value. Dashed: invested minus withdrawn.",
     "compareBy": "Compare by",
     "openCost": "Invested",
     "returns": "Return by instrument",
-    "returnsHint": "Gain on what you still hold over its cost, buy fees included.",
     "split": "Invested vs. gains",
     "gains": "Gains",
     "kept": "Invested amount kept",
     "lost": "Loss",
-    "splitHint": "Share of the invested amount plus gains.",
-    "lossHint": "Share of the invested amount.",
     "sectionsLabel": "Portfolio sections",
     "sections": {
       "evolution": "Evolution",
       "distribution": "Breakdown",
       "returns": "Returns"
-    }
+    },
+    "netInvested": "Contributed minus withdrawn"
   },
   "dialog": {
     "close": "Close"
@@ -332,7 +319,6 @@
   "simulation": {
     "title": "Simulation",
     "run": "Simulate",
-    "empty": "Plan your retirement, your home or any savings goal.",
     "new": "New simulation",
     "chooseType": "What do you want to simulate?",
     "changeType": "Change type",
@@ -351,12 +337,6 @@
       "COMPOUND": "Compound interest",
       "HOME": "Home or mortgage",
       "GOAL": "Compare two plans"
-    },
-    "description": {
-      "RETIREMENT": "How much you will have and when you can retire",
-      "COMPOUND": "What your contributions grow into",
-      "HOME": "Save the down payment and pay the mortgage",
-      "GOAL": "Which one reaches a goal sooner"
     },
     "card": {
       "RETIREMENT": "Capital at retirement",
@@ -416,10 +396,9 @@
     },
     "errorRange": "Between {{min}} and {{max}}",
     "hint": {
-      "RETIREMENT": "Enter income or amount, not both. A 4% withdrawal needs 25 years of spending.",
-      "COMPOUND": "Each variation is added to the rate: 2 raises it two points and -2 lowers it.",
-      "HOME": "The down payment is 20% of the price plus taxes. Fill in the price or the down payment, and what you want to work out.",
-      "GOAL": "Both plans chase the same goal with monthly contributions."
+      "RETIREMENT": "Enter an income or an amount, not both.",
+      "COMPOUND": "The variation is in points on top of the rate; negatives allowed.",
+      "HOME": "Down payment: 20% of the price plus taxes. Fill in price or down payment."
     },
     "problem": {
       "retirementAge": "Retirement age must be above your current age.",
@@ -491,7 +470,7 @@
       "YEAR": "Year",
       "LOAN_YEAR": "Mortgage year"
     },
-    "note": "The first contribution is today and interest compounds monthly (yearly rate divided by 12). The assumptions are yours: this is a guide, not a forecast or advice. Taxes on gains are not included."
+    "note": "Indicative calculation, before taxes. Not financial advice."
   },
   "plans": {
     "title": "Recurring plans",
@@ -501,7 +480,7 @@
     "startHint": "If in the past, every priced period is bought now",
     "delete": "Delete",
     "confirm": "Delete plan",
-    "empty": "No plans. Past purchases are kept when you delete one.",
+    "empty": "No plans",
     "errorAmount": "Between 1 and 10,000,000, with 2 decimals",
     "unconfirmed": "Could not confirm. Check the list before retrying.",
     "frequency": "Frequency",
@@ -512,7 +491,6 @@
       "QUARTERLY": "Quarterly",
       "ANNUAL": "Annual"
     },
-    "dailyHint": "Buys on every trading session",
     "nextSession": "Next trading session",
     "amount": "Amount",
     "nextPurchase": "Next purchase",
@@ -521,7 +499,6 @@
   },
   "alerts": {
     "title": "Price alerts",
-    "hint": "They are checked against the daily close; when one is met, the notice shows up in the bell.",
     "new": "New alert",
     "create": "Create",
     "direction": "Notify me when it",
@@ -546,7 +523,6 @@
     "unread": "Unread",
     "more": "Load more",
     "empty": "You have no notifications",
-    "emptyHint": "Your met alerts and plan purchases will show up here.",
     "WELCOME": {
       "title": "Welcome to YooFinans",
       "message": "Your account is ready. Create a portfolio to get started."
@@ -596,8 +572,7 @@
     "losses": "Losses",
     "applied": "Earlier losses offset",
     "pending": "Losses carried forward",
-    "deferred": "Losses deferred by repurchase: {{amount}}. They are recovered when you sell those shares.",
-    "open": "Year in progress: the figure may change.",
+    "deferred": "Losses deferred by repurchase: {{amount}}",
     "provisionalRules": "This year’s rates are not confirmed; the latest known ones are used.",
     "sales": "Sales ({{count}})",
     "proceeds": "Proceeds",
@@ -607,8 +582,8 @@
     "recovered": "Recovered loss",
     "computable": "Counts for tax",
     "provisionalSale": "A repurchase can still defer this loss.",
-    "empty": "No sales yet. Tax is only calculated when you sell.",
-    "disclaimer": "Indicative estimate for Spain: it treats this portfolio as your only savings. It does not replace your tax return or an adviser."
+    "empty": "No sales yet.",
+    "disclaimer": "Indicative estimate for this portfolio, not advice."
   },
   "date": {
     "open": "Pick from calendar",
