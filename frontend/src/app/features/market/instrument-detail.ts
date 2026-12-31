@@ -70,7 +70,7 @@ export class InstrumentDetail {
       xAxis: { type: 'category', data: prices.map((p) => p.date), axisLine: { lineStyle: { color: line } } },
       yAxis: { type: 'value', scale: true, splitLine: { lineStyle: { color: line } } },
       dataZoom: [
-        { type: 'inside' },
+        // Sin zoom 'inside': retiene la rueda y el dedo y la página no se puede desplazar sobre el gráfico
         {
           type: 'slider',
           borderColor: line,

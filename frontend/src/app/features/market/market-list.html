@@ -2,40 +2,63 @@
   <h1 class="app-sr-only">{{ t('market.title') }}</h1>
 
   <div class="filters">
-    <mat-form-field class="search app-round-start" subscriptSizing="dynamic">
-      <mat-label>{{ t('market.search') }}</mat-label>
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+      <span class="app-sr-only">{{ t('market.search') }}</span>
       <input
-        matInput
         type="search"
         [placeholder]="t('market.searchHint')"
         [value]="filters().text"
         (input)="update({ text: $any($event.target).value })"
       />
-    </mat-form-field>
-    <mat-form-field subscriptSizing="dynamic">
-      <mat-label>{{ t('market.type') }}</mat-label>
-      <mat-select [value]="filters().type" (selectionChange)="update({ type: $event.value })">
-        <mat-option value="">{{ t('market.all') }}</mat-option>
-        <mat-option value="ETF">{{ t('market.types.ETF') }}</mat-option>
-        <mat-option value="FUND">{{ t('market.types.FUND') }}</mat-option>
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field subscriptSizing="dynamic">
-      <mat-label>{{ t('market.period') }}</mat-label>
-      <mat-select [value]="filters().period" (selectionChange)="update({ period: $event.value })">
-        @for (period of periods; track period) {
-          <mat-option [value]="period">{{ t('market.periods.' + period) }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field class="app-round-end" subscriptSizing="dynamic">
-      <mat-label>{{ t('market.sort') }}</mat-label>
-      <mat-select [value]="filters().sort" (selectionChange)="update({ sort: $event.value })">
-        <mat-option value="name">{{ t('market.sorts.name') }}</mat-option>
-        <mat-option value="best">{{ t('market.sorts.best') }}</mat-option>
-        <mat-option value="worst">{{ t('market.sorts.worst') }}</mat-option>
-      </mat-select>
-    </mat-form-field>
+    </label>
+    <mat-button-toggle-group
+      class="type"
+      hideSingleSelectionIndicator
+      [attr.aria-label]="t('market.type')"
+      [value]="filters().type"
+      (change)="update({ type: $event.value })"
+    >
+      <mat-button-toggle value="">{{ t('market.all') }}</mat-button-toggle>
+      <mat-button-toggle value="ETF">{{ t('market.types.ETF') }}</mat-button-toggle>
+      <mat-button-toggle value="FUND">{{ t('market.types.FUND') }}</mat-button-toggle>
+    </mat-button-toggle-group>
+    <mat-button-toggle-group
+      class="period"
+      hideSingleSelectionIndicator
+      [attr.aria-label]="t('market.period')"
+      [value]="filters().period"
+      (change)="update({ period: $event.value })"
+    >
+      @for (period of periods; track period) {
+        <mat-button-toggle [value]="period" [aria-label]="t('market.periods.' + period)">
+          {{ t('market.periodsShort.' + period) }}
+        </mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+    <button
+      mat-button
+      type="button"
+      class="sort"
+      [attr.aria-label]="t('market.sort') + ': ' + t('market.sorts.' + filters().sort)"
+      [matMenuTriggerFor]="sortMenu"
+    >
+      {{ t('market.sorts.' + filters().sort) }} <span aria-hidden="true">▾</span>
+    </button>
+    <mat-menu #sortMenu="matMenu" xPosition="before">
+      @for (sort of sorts; track sort) {
+        <button
+          mat-menu-item
+          type="button"
+          role="menuitemradio"
+          [attr.aria-checked]="filters().sort === sort"
+          [class.selected]="filters().sort === sort"
+          (click)="update({ sort })"
+        >
+          {{ t('market.sorts.' + sort) }}
+        </button>
+      }
+    </mat-menu>
     <button mat-flat-button type="button" class="compare" [disabled]="!canCompare()" (click)="compare()">
       {{ t('compare.open') }}
     </button>

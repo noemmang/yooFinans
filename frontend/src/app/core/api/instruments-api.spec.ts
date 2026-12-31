@@ -37,4 +37,15 @@ describe('InstrumentsApi', () => {
     req.flush([]);
     http.verify();
   });
+
+  it('reuses the market response and asks again after an error', () => {
+    const { api, http } = setup();
+    api.market().subscribe({ error: () => undefined });
+    http.expectOne('/api/instruments/market').flush(null, { status: 500, statusText: 'Error' });
+    api.market().subscribe();
+    api.market().subscribe();
+    http.expectOne('/api/instruments/market').flush([]);
+    api.market().subscribe();
+    http.verify();
+  });
 });

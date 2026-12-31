@@ -131,6 +131,11 @@
       "monthChange": "1 month",
       "quarterChange": "3 months"
     },
+    "periodsShort": {
+      "dayChange": "1D",
+      "monthChange": "1M",
+      "quarterChange": "3M"
+    },
     "trends": {
       "up": "Up",
       "down": "Down",

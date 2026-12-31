@@ -4,9 +4,8 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatMenuModule } from '@angular/material/menu';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { errorCodeOf } from '../../core/api/api-error';
@@ -23,11 +22,10 @@ import { DEFAULT_FILTERS, MarketFilters, filterMarket, trendOf } from './market-
     CurrencyPipe,
     DecimalPipe,
     MatButtonModule,
+    MatButtonToggleModule,
     MatCardModule,
-    MatFormFieldModule,
-    MatInputModule,
+    MatMenuModule,
     Loading,
-    MatSelectModule,
     RouterLink,
     TranslocoDirective,
   ],
@@ -41,6 +39,7 @@ export class MarketList {
   private readonly router = inject(Router);
   protected readonly trendOf = trendOf;
   protected readonly periods = ['dayChange', 'monthChange', 'quarterChange'] as const;
+  protected readonly sorts = ['name', 'best', 'worst'] as const;
 
   protected readonly market = rxResource({ stream: () => this.api.market() });
   protected readonly filters = signal<MarketFilters>(DEFAULT_FILTERS);

@@ -8,17 +8,80 @@
   font: var(--mat-sys-label-medium);
 }
 
-// Móvil: buscador a lo ancho, tipo y periodo en una fila y orden a lo ancho; en escritorio todo en una fila
+// Todos los filtros en un solo panel, con la geometría común: controles de 40px a 8px de un borde de radio 28
 .filters {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-inset);
   margin-bottom: 16px;
+  padding: var(--app-inset);
+  border-radius: var(--app-radius);
+  background: var(--mat-sys-surface-container-low);
 }
 
 .search,
-.filters mat-form-field:last-of-type {
-  grid-column: 1 / -1;
+.sort {
+  height: var(--app-control);
+  border-radius: calc(var(--app-control) / 2);
+  background: var(--mat-sys-surface-container-highest);
+}
+
+.search {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding-inline: 16px;
+  cursor: text;
+
+  &:focus-within {
+    outline: 2px solid var(--mat-sys-primary);
+  }
+
+  svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--mat-sys-on-surface-variant);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: none;
+    color: inherit;
+    font: var(--mat-sys-body-large);
+  }
+}
+
+.type {
+  flex: 1 1 100%;
+
+  mat-button-toggle {
+    flex: 1;
+  }
+}
+
+.period {
+  flex: none;
+}
+
+.sort {
+  flex: 1 0 auto;
+  color: var(--mat-sys-on-surface);
+}
+
+.selected {
+  --mat-menu-item-label-text-color: var(--mat-sys-primary);
 }
 
 // En móvil y tableta, Comparar flota sobre la barra inferior, a mano aunque se haya desplazado la lista
@@ -35,24 +98,38 @@
   padding-bottom: 56px;
 }
 
+@media (min-width: 600px) {
+  .type {
+    flex: none;
+  }
+
+  .sort {
+    flex: none;
+    margin-left: auto;
+  }
+}
+
 @media (min-width: 900px) {
-  .filters {
-    grid-template-columns: 2fr repeat(3, minmax(0, 1fr)) auto;
-    align-items: center;
+  .sort {
+    margin-left: 0;
   }
 
-  .search,
-  .filters mat-form-field:last-of-type {
-    grid-column: auto;
-  }
-
+  // Relative y no static: el área de pulsación del botón es absoluta y con static cubría toda la lista
   .compare {
-    position: static;
+    position: relative;
+    inset: auto;
+    z-index: auto;
     box-shadow: none;
   }
 
   .hint {
     padding-bottom: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .search {
+    flex: 1 1 0;
   }
 }
 
@@ -76,8 +153,26 @@ a {
   text-decoration: none;
   transition: background-color 220ms ease;
 
-  &:hover,
   &:focus-visible {
+    background: var(--mat-sys-surface-container-highest);
+    outline-offset: -3px;
+  }
+}
+
+// La primera y la última fila siguen el redondeado de la tarjeta
+li:first-child a {
+  border-top-left-radius: var(--app-radius);
+  border-top-right-radius: var(--app-radius);
+}
+
+li:last-child a {
+  border-bottom-left-radius: var(--app-radius);
+  border-bottom-right-radius: var(--app-radius);
+}
+
+// Solo con ratón, para que en móvil la fila no se quede marcada tras tocar
+@media (hover: hover) {
+  a:hover {
     background: var(--mat-sys-surface-container-highest);
   }
 }
