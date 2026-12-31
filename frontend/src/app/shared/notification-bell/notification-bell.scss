@@ -1,12 +1,5 @@
-// El icono es un SVG en línea: no hace falta cargar una fuente de iconos
-svg {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+:host {
+  --app-icon-size: 24px;
 }
 
 .icon {
@@ -37,6 +30,16 @@ svg {
     top: 64px;
     width: 400px;
   }
+}
+
+// Desde la barra flotante el panel llega hasta arriba y usa todo el ancho
+:host(.in-nav) .panel {
+  top: 0;
+  bottom: var(--app-bottom-nav);
+  width: 100%;
+  padding-top: env(safe-area-inset-top, 0px);
+  border-left: none;
+  box-shadow: none;
 }
 
 @keyframes slide-in {

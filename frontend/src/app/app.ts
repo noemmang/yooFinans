@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -6,6 +7,8 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { NotificationsApi } from './core/api/notifications-api';
 import { AuthService } from './core/auth/auth.service';
 import { LanguageService } from './core/i18n/language.service';
+import { Viewport } from './core/layout/viewport';
+import { Icon } from './shared/icon/icon';
 import { Loading } from './shared/loading/loading';
 import { NotificationBell } from './shared/notification-bell/notification-bell';
 import { UserMenu } from './shared/user-menu/user-menu';
@@ -14,8 +17,10 @@ import { UserMenu } from './shared/user-menu/user-menu';
 @Component({
   selector: 'app-root',
   imports: [
+    Icon,
     Loading,
     MatButtonModule,
+    NgTemplateOutlet,
     MatToolbarModule,
     NotificationBell,
     RouterLink,
@@ -29,6 +34,7 @@ import { UserMenu } from './shared/user-menu/user-menu';
 })
 export class App {
   protected readonly auth = inject(AuthService);
+  protected readonly viewport = inject(Viewport);
   protected readonly language = inject(LanguageService);
   private readonly notifications = inject(NotificationsApi);
   private readonly router = inject(Router);

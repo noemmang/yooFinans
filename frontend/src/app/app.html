@@ -1,21 +1,26 @@
 <ng-container *transloco="let t">
+  <ng-template #links>
+      <a class="app-nav-item" routerLink="/market" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18" /><path d="m7 15 4-4 3 3 6-7" /></svg>
+        <span>{{ t('nav.market') }}</span>
+      </a>
+      <a class="app-nav-item" routerLink="/portfolios" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V4h6v3M3 12h18" /></svg>
+        <span>{{ t('nav.portfolios') }}</span>
+      </a>
+      <a class="app-nav-item" routerLink="/simulation" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5M12 8v4l3 2" /></svg>
+        <span>{{ t('nav.simulation') }}</span>
+      </a>
+  </ng-template>
+
+  @if (!viewport.mobile()) {
   <mat-toolbar>
     <a class="brand" routerLink="/">
       <img class="brand-logo" src="logo.png" alt="" />{{ t('app.title') }}
     </a>
     <nav class="main-nav" [attr.aria-label]="t('nav.main')">
-      <a routerLink="/market" routerLinkActive="active" ariaCurrentWhenActive="page">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18" /><path d="m7 15 4-4 3 3 6-7" /></svg>
-        <span>{{ t('nav.market') }}</span>
-      </a>
-      <a routerLink="/portfolios" routerLinkActive="active" ariaCurrentWhenActive="page">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V4h6v3M3 12h18" /></svg>
-        <span>{{ t('nav.portfolios') }}</span>
-      </a>
-      <a routerLink="/simulation" routerLinkActive="active" ariaCurrentWhenActive="page">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5M12 8v4l3 2" /></svg>
-        <span>{{ t('nav.simulation') }}</span>
-      </a>
+      <ng-container [ngTemplateOutlet]="links" />
     </nav>
     <div class="actions">
       <button mat-button type="button" [attr.aria-label]="t('nav.language')" (click)="language.toggle()">
@@ -29,6 +34,7 @@
       }
     </div>
   </mat-toolbar>
+  }
 
   <main>
     @if (waitingSession()) {
@@ -38,4 +44,18 @@
       <router-outlet />
     </div>
   </main>
+
+  @if (viewport.mobile()) {
+    <nav class="main-nav" [attr.aria-label]="t('nav.main')">
+      <ng-container [ngTemplateOutlet]="links" />
+      @if (auth.isAuthenticated()) {
+        <app-notification-bell placement="nav" />
+      } @else {
+        <a class="app-nav-item" routerLink="/login" [attr.aria-label]="t('notifications.title')">
+          <app-icon name="bell" />
+        </a>
+      }
+      <app-user-menu placement="nav" />
+    </nav>
+  }
 </ng-container>

@@ -1,10 +1,20 @@
 <ng-container *transloco="let t">
-  <button mat-button type="button" class="trigger" [matMenuTriggerFor]="menu" [attr.aria-label]="t('nav.account')">
-    <span class="content">
-      <app-user-avatar [avatar]="auth.user()?.avatar" [name]="auth.user()?.username ?? auth.user()?.email ?? ''" />
-      <span class="name">{{ auth.user()?.username ?? auth.user()?.email }}</span>
-    </span>
-  </button>
+  @if (placement() === 'nav') {
+    <button type="button" class="app-nav-item" [class.active]="inSection()" [matMenuTriggerFor]="menu" [attr.aria-label]="t('nav.account')">
+      @if (auth.user(); as user) {
+        <app-user-avatar [avatar]="user.avatar" [name]="user.username ?? user.email" />
+      } @else {
+        <app-icon name="user" />
+      }
+    </button>
+  } @else {
+    <button mat-button type="button" class="trigger" [matMenuTriggerFor]="menu" [attr.aria-label]="t('nav.account')">
+      <span class="content">
+        <app-user-avatar [avatar]="auth.user()?.avatar" [name]="auth.user()?.username ?? auth.user()?.email ?? ''" />
+        <span class="name">{{ auth.user()?.username ?? auth.user()?.email }}</span>
+      </span>
+    </button>
+  }
 
   <mat-menu #menu="matMenu" xPosition="before">
     @if (auth.user(); as user) {
@@ -16,9 +26,20 @@
       </div>
       <mat-divider />
     }
-    <a mat-menu-item routerLink="/profile">{{ t('nav.profile') }}</a>
-    <a mat-menu-item routerLink="/alerts">{{ t('nav.alerts') }}</a>
-    <mat-divider />
-    <button mat-menu-item type="button" class="logout" (click)="logout()">{{ t('nav.logout') }}</button>
+    @if (auth.isAuthenticated()) {
+      <a mat-menu-item routerLink="/profile">{{ t('nav.profile') }}</a>
+      <a mat-menu-item routerLink="/alerts">{{ t('nav.alerts') }}</a>
+    } @else {
+      <a mat-menu-item routerLink="/login">{{ t('nav.login') }}</a>
+    }
+    @if (placement() === 'nav') {
+      <button mat-menu-item type="button" (click)="language.toggle()">
+        {{ t('nav.language') }}: {{ language.otherLabel() }}
+      </button>
+    }
+    @if (auth.isAuthenticated()) {
+      <mat-divider />
+      <button mat-menu-item type="button" class="logout" (click)="logout()">{{ t('nav.logout') }}</button>
+    }
   </mat-menu>
 </ng-container>

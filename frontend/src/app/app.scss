@@ -29,35 +29,34 @@ mat-toolbar {
   margin-left: auto;
 }
 
-// En móvil y tableta la navegación es una barra inferior, al alcance del pulgar
+// En móvil y tableta la navegación flota sobre el contenido: 40px a 8px del borde, radio 28
 .main-nav {
   position: fixed;
-  inset: auto 0 0;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  left: 12px;
   z-index: 160;
   display: flex;
-  height: var(--app-bottom-nav);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  box-sizing: border-box;
-  border-top: 1px solid var(--mat-sys-outline-variant);
-  background: var(--mat-sys-surface);
+  gap: 4px;
+  max-width: 420px;
+  margin-inline: auto;
+  padding: var(--app-inset);
+  border-radius: var(--app-radius);
+  background: var(--mat-sys-surface-container-high);
+  box-shadow: var(--mat-sys-level3);
 
-  a {
-    display: flex;
+  > * {
     flex: 1;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    color: var(--mat-sys-on-surface-variant);
-    font: var(--mat-sys-label-medium);
-    text-decoration: none;
-    transition:
-      background-color 220ms ease,
-      color 220ms ease;
+    min-width: 0;
+  }
 
-    &.active {
-      color: var(--mat-sys-primary);
-    }
+  // Los enlaces solo enseñan el icono; el texto queda para el lector de pantalla
+  span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   svg {
@@ -71,14 +70,7 @@ mat-toolbar {
   }
 }
 
-@media (hover: hover) {
-  .main-nav a:hover {
-    background: var(--mat-sys-surface-container-highest);
-    color: var(--mat-sys-on-surface);
-  }
-}
-
-// En escritorio va en el centro de la barra superior, sin iconos; los dos laterales miden lo mismo
+// En escritorio va en el centro de la barra superior, con texto y sin iconos; los dos laterales miden lo mismo
 @media (min-width: 960px) {
   mat-toolbar {
     display: grid;
@@ -95,20 +87,37 @@ mat-toolbar {
 
   .main-nav {
     position: static;
-    gap: 4px;
-    height: auto;
+    max-width: none;
+    margin: 0;
     padding: 0;
-    border: none;
+    border-radius: 0;
     background: none;
+    box-shadow: none;
+
+    > * {
+      flex: none;
+    }
+
+    span {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+    }
 
     a {
-      flex: none;
       padding: 8px 16px;
       border-radius: 20px;
+      color: var(--mat-sys-on-surface-variant);
       font: var(--mat-sys-label-large);
+      text-decoration: none;
+      transition:
+        background-color 220ms ease,
+        color 220ms ease;
 
       &.active {
         background: var(--mat-sys-surface-container-high);
+        color: var(--mat-sys-primary);
       }
     }
 
@@ -118,19 +127,29 @@ mat-toolbar {
   }
 }
 
+@media (min-width: 960px) and (hover: hover) {
+  .main-nav a:hover {
+    background: var(--mat-sys-surface-container-highest);
+    color: var(--mat-sys-on-surface);
+  }
+}
+
 main {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 16px;
+  padding: max(12px, env(safe-area-inset-top, 0px)) 12px 12px;
+  // El final de cada pantalla no queda tapado por la barra flotante
+  padding-bottom: calc(12px + var(--app-bottom-nav));
 }
 
 @media (min-width: 600px) {
   main {
-    padding: 24px;
+    padding-inline: 24px;
   }
 }
 
-// El final de cada pantalla no queda tapado por la barra inferior
-main {
-  padding-bottom: calc(24px + var(--app-bottom-nav));
+@media (min-width: 960px) {
+  main {
+    padding: 24px;
+  }
 }

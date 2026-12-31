@@ -1,5 +1,5 @@
-import { formatCurrency, formatDate } from '@angular/common';
-import { Component, ElementRef, inject, signal } from '@angular/core';
+import { NgTemplateOutlet, formatCurrency, formatDate } from '@angular/common';
+import { Component, ElementRef, inject, input, signal } from '@angular/core';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -16,10 +16,11 @@ import { Icon } from '../icon/icon';
 // Campana de la barra superior: insignia con los avisos sin leer y panel lateral con la lista
 @Component({
   selector: 'app-notification-bell',
-  imports: [Icon, MatBadgeModule, MatButtonModule, MatProgressBarModule, TranslocoDirective],
+  imports: [Icon, MatBadgeModule, MatButtonModule, MatProgressBarModule, NgTemplateOutlet, TranslocoDirective],
   templateUrl: './notification-bell.html',
   styleUrl: './notification-bell.scss',
   host: {
+    '[class.in-nav]': "placement() === 'nav'",
     '(document:click)': 'closeIfOutside($event)',
     '(document:keydown.escape)': 'closeOnEscape()',
   },
@@ -30,6 +31,8 @@ export class NotificationBell {
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly open = signal(false);
+  // Dónde está el botón: cabecera de escritorio o barra flotante de móvil
+  readonly placement = input<'bar' | 'nav'>('bar');
   private readonly instrumentsApi = inject(InstrumentsApi);
   private readonly dialog = inject(MatDialog);
   // El aviso solo guarda las siglas: el nombre sale del catálogo
