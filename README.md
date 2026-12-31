@@ -156,6 +156,8 @@ API REST con errores devueltos como código (`{"code": "..."}`) que el frontend 
 | `POST /api/auth/login` | Devuelve un access token (15 minutos) y un refresh token |
 | `POST /api/auth/refresh` | Cambia un refresh token por un par nuevo; los tokens se rotan en cada uso |
 | `POST /api/auth/logout` | Revoca el refresh token |
+| `POST /api/auth/password/forgot` | Envía por correo un enlace para restablecer la contraseña |
+| `POST /api/auth/password/reset` | Guarda la contraseña nueva con ese enlace y cierra las sesiones |
 | `GET /api/users/me` 🔒 | Perfil del usuario autenticado |
 | `PUT /api/users/me/profile` 🔒 | Nombre de usuario y foto de perfil |
 | `POST /api/users/me/password` 🔒 | Cambia la contraseña y cierra las demás sesiones |
@@ -214,7 +216,8 @@ Se aceptan arranques en frío del backend a cambio de mantener el gasto muy bajo
 
 - Contraseñas guardadas solo como hash y refresh tokens rotados en cada uso.
 - CORS limitado al dominio del frontend y cabeceras CSP.
-- Límite de registros e intentos de login por IP.
+- Límite de registros, intentos de login y correos de recuperación por IP.
+- Los enlaces de recuperación caducan a los 30 minutos, sirven una vez y se guardan solo como hash.
 - Cada usuario solo accede a sus propios datos.
 
 ## 🚧 Estado del proyecto
