@@ -4,6 +4,7 @@ import com.noemmang.yoofinans.identity.domain.EmailAlreadyRegisteredException;
 import com.noemmang.yoofinans.identity.domain.InvalidAvatarException;
 import com.noemmang.yoofinans.identity.domain.InvalidCredentialsException;
 import com.noemmang.yoofinans.identity.domain.InvalidRefreshTokenException;
+import com.noemmang.yoofinans.identity.domain.InvalidResetTokenException;
 import com.noemmang.yoofinans.identity.domain.InvalidUsernameException;
 import com.noemmang.yoofinans.identity.domain.PasswordTooLongException;
 import com.noemmang.yoofinans.identity.domain.UserNotFoundException;
@@ -41,6 +42,12 @@ public class IdentityExceptionHandler {
     @ExceptionHandler(InvalidRefreshTokenException.class)
     public ResponseEntity<ErrorResponse> handleInvalidRefreshToken() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ErrorResponse("INVALID_REFRESH_TOKEN"));
+    }
+
+    // Enlace de recuperación que no vale: 400 con código INVALID_RESET_TOKEN
+    @ExceptionHandler(InvalidResetTokenException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidResetToken() {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse("INVALID_RESET_TOKEN"));
     }
 
     // Contraseña demasiado larga en bytes: 400 con código PASSWORD_TOO_LONG

@@ -17,6 +17,23 @@ spring:
       ddl-auto: validate
     # Evita mantener la sesión de base de datos abierta durante toda la petición
     open-in-view: false
+  # Correo saliente por SMTP (Resend); sin MAIL_PASSWORD la aplicación arranca pero no envía
+  mail:
+    host: ${MAIL_HOST:smtp.resend.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:resend}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      # La conexión se cifra obligatoriamente con STARTTLS
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      # Comprueba que el certificado es del servidor al que se conecta
+      mail.smtp.ssl.checkserveridentity: true
+      # Milisegundos: sin límite, un servidor colgado dejaría el envío esperando siempre
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
 
 management:
   endpoints:
@@ -24,6 +41,10 @@ management:
       exposure:
         # Solo se expone el estado de salud
         include: health
+  health:
+    mail:
+      # Un fallo del proveedor de correo no debe marcar la API como caída
+      enabled: false
 
 yoofinans:
   security:
@@ -38,3 +59,8 @@ yoofinans:
     # Registros por IP y hora, e intentos de login por IP cada 15 minutos
     register-limit: 5
     login-limit: 20
+    # Correos de recuperación por IP y hora
+    reset-limit: 5
+  mail:
+    # Remitente; su dominio tiene que estar verificado en el proveedor
+    from: ${MAIL_FROM:YooFinans <no-reply@noemmang.com>}

@@ -14,7 +14,10 @@ import org.springframework.context.annotation.Import;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "POSTGRES_PASSWORD=unused-in-tests", "JWT_SECRET=test-only-secret-with-more-than-32-characters",
         // Todos los tests comparten IP: sin límites altos el registro se bloquearía
-        "yoofinans.security.register-limit=100000", "yoofinans.security.login-limit=100000" })
+        "yoofinans.security.register-limit=100000", "yoofinans.security.login-limit=100000",
+        "yoofinans.security.reset-limit=100000",
+        // Vacío aunque el .env local tenga clave: los tests nunca envían correos
+        "MAIL_PASSWORD=" })
 @Import(TestcontainersConfiguration.class)
 public @interface IntegrationTest {
 }

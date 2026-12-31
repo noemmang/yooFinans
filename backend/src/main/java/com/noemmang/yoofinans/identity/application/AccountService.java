@@ -19,15 +19,17 @@ public class AccountService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final RefreshTokenService refreshTokenService;
     private final AccessTokenIssuer accessTokenIssuer;
+    private final PasswordResetTokenRepository resetTokenRepository;
 
     public AccountService(UserRepository userRepository, PasswordHasher passwordHasher,
                           RefreshTokenRepository refreshTokenRepository, RefreshTokenService refreshTokenService,
-                          AccessTokenIssuer accessTokenIssuer) {
+                          AccessTokenIssuer accessTokenIssuer, PasswordResetTokenRepository resetTokenRepository) {
         this.userRepository = userRepository;
         this.passwordHasher = passwordHasher;
         this.refreshTokenRepository = refreshTokenRepository;
         this.refreshTokenService = refreshTokenService;
         this.accessTokenIssuer = accessTokenIssuer;
+        this.resetTokenRepository = resetTokenRepository;
     }
 
     // Guarda la contraseña nueva, cierra todas las sesiones y devuelve tokens nuevos para la que hace el cambio
@@ -40,6 +42,8 @@ public class AccountService {
         userRepository.updatePasswordHash(userId, passwordHasher.hash(newPassword));
         // Se borran, no se revocan: otra sesión que presentara uno revocado cerraría también la nueva
         refreshTokenRepository.deleteAllByUserId(userId);
+        // Un enlace de recuperación pendiente deja de valer
+        resetTokenRepository.deleteAllByUserId(userId);
         return new AuthTokens(accessTokenIssuer.issue(user), refreshTokenService.issueFor(userId));
     }
 

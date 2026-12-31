@@ -14,18 +14,21 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-// Limita registros e intentos de login por IP, porque el registro está abierto a cualquiera
+// Limita registros, intentos de login y correos de recuperación por IP, porque el registro está abierto a cualquiera
 @Component
 @Profile("!ingestion")
 class RateLimitFilter extends OncePerRequestFilter {
 
     private final RateLimiter registrations;
     private final RateLimiter logins;
+    private final RateLimiter resets;
 
     RateLimitFilter(@Value("${yoofinans.security.register-limit}") int registerLimit,
-                    @Value("${yoofinans.security.login-limit}") int loginLimit) {
+                    @Value("${yoofinans.security.login-limit}") int loginLimit,
+                    @Value("${yoofinans.security.reset-limit}") int resetLimit) {
         this.registrations = new RateLimiter(registerLimit, Duration.ofHours(1));
         this.logins = new RateLimiter(loginLimit, Duration.ofMinutes(15));
+        this.resets = new RateLimiter(resetLimit, Duration.ofHours(1));
     }
 
     // Responde 429 TOO_MANY_REQUESTS si la IP ha agotado su cupo; si no, la petición sigue
@@ -49,7 +52,8 @@ class RateLimitFilter extends OncePerRequestFilter {
         }
         return switch (request.getServletPath()) {
             case "/api/auth/register" -> registrations;
-            case "/api/auth/login", "/api/users/me/password", "/api/users/me/delete" -> logins;
+            case "/api/auth/password/forgot" -> resets;
+            case "/api/auth/login", "/api/auth/password/reset", "/api/users/me/password", "/api/users/me/delete" -> logins;
             default -> null;
         };
     }

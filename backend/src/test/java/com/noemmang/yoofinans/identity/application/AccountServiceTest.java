@@ -19,8 +19,9 @@ class AccountServiceTest {
     private final UserRepository users = mock(UserRepository.class);
     private final PasswordHasher hasher = mock(PasswordHasher.class);
     private final RefreshTokenRepository tokens = mock(RefreshTokenRepository.class);
+    private final PasswordResetTokenRepository resetTokens = mock(PasswordResetTokenRepository.class);
     private final AccountService service = new AccountService(users, hasher, tokens,
-            mock(RefreshTokenService.class), mock(AccessTokenIssuer.class));
+            mock(RefreshTokenService.class), mock(AccessTokenIssuer.class), resetTokens);
 
     @BeforeEach
     void existingUser() {
@@ -34,6 +35,7 @@ class AccountServiceTest {
         service.changePassword(1L, "right-pass", "new-password");
         verify(users).updatePasswordHash(1L, "new-hash");
         verify(tokens).deleteAllByUserId(1L);
+        verify(resetTokens).deleteAllByUserId(1L);
     }
 
     @Test

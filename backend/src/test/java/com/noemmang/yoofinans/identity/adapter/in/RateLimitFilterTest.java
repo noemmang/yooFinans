@@ -14,7 +14,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 // Límite por IP: ventana, rutas afectadas e IP real tras el ingress
 class RateLimitFilterTest {
 
-    private final RateLimitFilter filter = new RateLimitFilter(1, 1);
+    private final RateLimitFilter filter = new RateLimitFilter(1, 1, 1);
 
     @Test
     void allowsAgainWhenTheWindowEnds() {
@@ -32,6 +32,13 @@ class RateLimitFilterTest {
         assertEquals(200, send("/api/auth/register", "1.1.1.1, 9.9.9.9"));
         assertEquals(429, send("/api/auth/register", "2.2.2.2, 9.9.9.9"));
         assertEquals(200, send("/api/auth/register", "8.8.8.8"));
+    }
+
+    @Test
+    void limitsRecoveryEmailsSeparatelyFromRegistrations() throws Exception {
+        assertEquals(200, send("/api/auth/password/forgot", "7.7.7.7"));
+        assertEquals(429, send("/api/auth/password/forgot", "7.7.7.7"));
+        assertEquals(200, send("/api/auth/register", "7.7.7.7"));
     }
 
     @Test
