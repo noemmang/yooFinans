@@ -17,17 +17,17 @@ export class LanguageService {
   constructor() {
     const stored = this.readStored();
     if (stored) {
-      this.apply(stored);
+      this.use(stored);
     }
   }
 
   // Alterna entre español e inglés
   toggle(): void {
-    this.apply(this.current() === 'es' ? 'en' : 'es');
+    this.use(this.current() === 'es' ? 'en' : 'es');
   }
 
   // Cambia el idioma activo, el atributo lang del documento y lo guarda
-  private apply(lang: 'es' | 'en'): void {
+  use(lang: 'es' | 'en'): void {
     this.transloco.setActiveLang(lang);
     document.documentElement.lang = lang;
     try {

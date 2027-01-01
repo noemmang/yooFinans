@@ -28,11 +28,7 @@
     } @else {
       <a mat-menu-item routerLink="/login">{{ t('nav.login') }}</a>
     }
-    @if (placement() === 'nav') {
-      <button mat-menu-item type="button" (click)="language.toggle()">
-        {{ t('nav.language') }}: {{ language.otherLabel() }}
-      </button>
-    }
+    <a mat-menu-item routerLink="/settings">{{ t('nav.settings') }}</a>
     @if (auth.isAuthenticated()) {
       <mat-divider />
       <button mat-menu-item type="button" class="logout" (click)="logout()">{{ t('nav.logout') }}</button>

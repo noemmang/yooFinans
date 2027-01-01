@@ -3,7 +3,12 @@
     "loading": "Cargando datos…",
     "title": "YooFinans"
   },
+  "settings": {
+    "title": "Ajustes",
+    "language": "Idioma"
+  },
   "nav": {
+    "settings": "Ajustes",
     "market": "Mercado",
     "portfolios": "Carteras",
     "login": "Iniciar sesión",

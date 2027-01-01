@@ -7,10 +7,9 @@ import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthService } from '../../core/auth/auth.service';
 import { filter, map } from 'rxjs';
-import { LanguageService } from '../../core/i18n/language.service';
 import { Icon } from '../icon/icon';
 
-// Botón de perfil de la barra superior con su desplegable: perfil, alertas y cerrar sesión
+// Botón de perfil de la barra superior con su desplegable: perfil, alertas, ajustes y cerrar sesión
 @Component({
   selector: 'app-user-menu',
   imports: [Icon, MatButtonModule, MatDividerModule, MatMenuModule, RouterLink, TranslocoDirective],
@@ -19,7 +18,6 @@ import { Icon } from '../icon/icon';
 })
 export class UserMenu {
   protected readonly auth = inject(AuthService);
-  protected readonly language = inject(LanguageService);
   // Dónde está el botón: cabecera de escritorio o barra flotante de móvil
   readonly placement = input<'bar' | 'nav'>('bar');
   private readonly router = inject(Router);
@@ -28,9 +26,9 @@ export class UserMenu {
   protected readonly inSection = toSignal(
     this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd),
-      map((event) => /^\/(profile|alerts)/.test(event.urlAfterRedirects)),
+      map((event) => /^\/(profile|alerts|settings)/.test(event.urlAfterRedirects)),
     ),
-    { initialValue: /^\/(profile|alerts)/.test(this.router.url) },
+    { initialValue: /^\/(profile|alerts|settings)/.test(this.router.url) },
   );
 
   // Cierra la sesión y lleva al login
