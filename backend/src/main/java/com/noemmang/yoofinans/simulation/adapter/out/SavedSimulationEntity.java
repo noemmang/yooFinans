@@ -42,6 +42,10 @@ public class SavedSimulationEntity {
         this.input = input;
     }
 
+    void rename(String newName) {
+        this.name = newName;
+    }
+
     Long getId() {
         return id;
     }

@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -54,6 +55,13 @@ public class SimulationController {
                                         @Valid @RequestBody SaveSimulationRequest request) {
         var simulation = new SavedSimulation(null, userId(jwt), request.name(), request.simulation().input());
         return response(service.save(simulation));
+    }
+
+    // PUT /api/simulations/{id}/name: cambia el nombre; 404 si no es del usuario y 409 si ya lo usa otra suya
+    @PutMapping("/{id}/name")
+    public SavedSimulationResponse rename(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+                                          @Valid @RequestBody RenameSimulationRequest request) {
+        return response(service.rename(userId(jwt), id, request.name()));
     }
 
     // DELETE /api/simulations/{id}: 204; 404 si no existe o es de otro

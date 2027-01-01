@@ -43,6 +43,15 @@ public class SimulationService {
         return simulations.findAllByUserId(userId);
     }
 
+    // Cambia el nombre de una guardada del usuario, con las mismas reglas que al guardarla
+    public SavedSimulation rename(Long userId, Long id, String name) {
+        SavedSimulation saved = simulations.findByIdAndUserId(id, userId)
+                .orElseThrow(() -> new SimulationException("SIMULATION_NOT_FOUND"));
+        SavedSimulation renamed = new SavedSimulation(id, userId, name, saved.input());
+        simulations.rename(renamed);
+        return renamed;
+    }
+
     public void delete(Long userId, Long id) {
         if (!simulations.delete(userId, id)) {
             throw new SimulationException("SIMULATION_NOT_FOUND");

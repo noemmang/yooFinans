@@ -4,6 +4,7 @@ import com.noemmang.yoofinans.simulation.application.SavedSimulationRepository;
 import com.noemmang.yoofinans.simulation.domain.SavedSimulation;
 import com.noemmang.yoofinans.simulation.domain.SimulationException;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 import tools.jackson.databind.json.JsonMapper;
@@ -30,12 +31,32 @@ class JpaSavedSimulationRepository implements SavedSimulationRepository {
             return toDomain(jpa.saveAndFlush(new SavedSimulationEntity(simulation.userId(), simulation.name(),
                     simulation.input().type(), JSON.writeValueAsString(simulation.input()))));
         } catch (DataIntegrityViolationException e) {
-            String message = e.getMostSpecificCause().getMessage();
-            if (message != null && message.contains(NAME_INDEX)) {
-                throw new SimulationException("SIMULATION_NAME_ALREADY_USED");
-            }
-            throw e;
+            throw translate(e);
         }
+    }
+
+    @Override
+    public Optional<SavedSimulation> findByIdAndUserId(Long id, Long userId) {
+        return jpa.findByIdAndUserId(id, userId).map(JpaSavedSimulationRepository::toDomain);
+    }
+
+    // Cambia la fila y fuerza el UPDATE para detectar aquí un nombre repetido
+    @Override
+    public void rename(SavedSimulation simulation) {
+        try {
+            jpa.findByIdAndUserId(simulation.id(), simulation.userId()).ifPresent(row -> {
+                row.rename(simulation.name());
+                jpa.saveAndFlush(row);
+            });
+        } catch (DataIntegrityViolationException e) {
+            throw translate(e);
+        }
+    }
+
+    // Convierte el duplicado de nombre en su código de error; cualquier otro error se devuelve tal cual
+    private static RuntimeException translate(DataIntegrityViolationException e) {
+        String message = e.getMostSpecificCause().getMessage();
+        return message != null && message.contains(NAME_INDEX) ? new SimulationException("SIMULATION_NAME_ALREADY_USED") : e;
     }
 
     @Override

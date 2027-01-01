@@ -82,4 +82,19 @@ class SimulationApiIntegrationTest {
         assertEquals(404, api.send("DELETE", PATH + "/" + id, null, other).statusCode());
         assertEquals(204, api.send("DELETE", PATH + "/" + id, null, owner).statusCode());
     }
+
+    @Test
+    void renamesOnlyOwnSimulationsAndRejectsARepeatedName() throws Exception {
+        String owner = api.registerAndLogin();
+        String other = api.registerAndLogin();
+        String id = ApiTestClient.integerField(save(owner, "Primera", COMPOUND).body(), "id");
+        save(owner, "Segunda", COMPOUND);
+        String path = PATH + "/" + id + "/name";
+
+        assertEquals(404, api.send("PUT", path, "{\"name\":\"Ajena\"}", other).statusCode());
+        assertEquals(400, api.send("PUT", path, "{\"name\":\" \"}", owner).statusCode());
+        assertEquals(200, api.send("PUT", path, "{\"name\":\"Nueva\"}", owner).statusCode());
+        assertTrue(api.send("GET", PATH, null, owner).body().contains("\"name\":\"Nueva\""));
+        assertEquals(409, api.send("PUT", path, "{\"name\":\"SEGUNDA\"}", owner).statusCode());
+    }
 }
