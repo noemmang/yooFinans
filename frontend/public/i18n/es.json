@@ -281,7 +281,8 @@
     "buyPercent": "Porcentaje por compra",
     "sellFixed": "Fija por venta (EUR)",
     "sellPercent": "Porcentaje por venta",
-    "save": "Guardar comisiones"
+    "save": "Guardar comisiones",
+    "hint": "Se aplican también a las operaciones ya hechas."
   },
   "dashboard": {
     "viewTotal": "Total",
@@ -450,7 +451,11 @@
       "totalPaid": "Total pagado",
       "totalInterest": "Intereses totales",
       "monthly": "Aportación mensual",
-      "extraMonths": "Tarda de más"
+      "extraMonths": "Tarda de más",
+      "finalValueToday": "Capital final en euros de hoy",
+      "targetAtDate": "Objetivo al lograrlo",
+      "priceAtPurchase": "Precio al comprar",
+      "downAtPurchase": "Entrada al comprar"
     },
     "series": {
       "balance": "Capital",
@@ -463,7 +468,8 @@
       "byTerm": "Deuda con tu plazo",
       "byPayment": "Deuda con tu cuota",
       "a": "Plan A",
-      "b": "Plan B"
+      "b": "Plan B",
+      "real": "En euros de hoy"
     },
     "axis": {
       "AGE": "Edad",

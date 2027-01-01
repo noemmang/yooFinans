@@ -75,7 +75,7 @@
 
   <ng-template #feesDialog>
     @if (portfolio.hasValue()) {
-      <app-fees-form [portfolio]="portfolio.value()" (updated)="portfolio.reload()" />
+      <app-fees-form [portfolio]="portfolio.value()" (updated)="reload()" />
     }
   </ng-template>
 </ng-container>

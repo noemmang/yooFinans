@@ -2,6 +2,7 @@
   <h2 mat-dialog-title>{{ t('fees.title') }}</h2>
   <mat-dialog-content>
     <form id="feesForm" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <p>{{ t('fees.hint') }}</p>
       @for (field of fields; track field.name) {
         <mat-form-field>
           <mat-label>{{ t('fees.' + field.name) }}</mat-label>

@@ -11,6 +11,11 @@ describe('simulation types', () => {
     expect(valueOf(request, 'GOAL', 'planA.monthly')).toBe(100);
   });
 
+  it('sends the inflation only when it is filled in', () => {
+    expect(toRequest('COMPOUND', { inflation: null })).toEqual({ compound: {} });
+    expect(toRequest('COMPOUND', { inflation: 2 })).toEqual({ compound: { inflation: 2 } });
+  });
+
   it('asks for exactly one of price or down payment', () => {
     expect(SIMULATIONS.HOME.check({ price: 1, downPayment: 1 })).toBe('priceOrDown');
     expect(SIMULATIONS.HOME.check({ price: 1, monthlySaving: 100 })).toBeNull();

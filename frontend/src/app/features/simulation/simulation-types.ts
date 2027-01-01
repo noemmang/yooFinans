@@ -26,6 +26,8 @@ const percent = (key: string, min: number, max: number, value: FieldValue = null
   ({ key, kind: 'percent', min, max, value, optional });
 const integer = (key: string, min: number, max: number, value: FieldValue = null, optional = false): Field =>
   ({ key, kind: 'integer', min, max, value, optional });
+// Inflación anual opcional: vacía, el cálculo no cambia
+const inflation = () => percent('inflation', -10, 50, null, true);
 const given = (value: FieldValue | undefined) => value !== null && value !== undefined && value !== '';
 
 const plan = (name: 'planA' | 'planB') => ({
@@ -73,6 +75,7 @@ export const SIMULATIONS: Record<SimulationType, SimulationDefinition> = {
           { key: 'frequency', kind: 'frequency', min: 0, max: 0, value: 'MONTHLY' },
           percent('annualRate', -50, 50),
           integer('years', 1, 60),
+          inflation(),
         ],
       },
       { title: 'variations', fields: [percent('variation1', -100, 100, null, true), percent('variation2', -100, 100, null, true)] },
@@ -87,7 +90,7 @@ export const SIMULATIONS: Record<SimulationType, SimulationDefinition> = {
     groups: [
       {
         title: 'property',
-        fields: [money('price', null, true, 0.01), money('downPayment', null, true, 0.01), percent('taxPercent', 0, 30)],
+        fields: [money('price', null, true, 0.01), money('downPayment', null, true, 0.01), percent('taxPercent', 0, 30), inflation()],
       },
       {
         title: 'deposit',
@@ -116,7 +119,7 @@ export const SIMULATIONS: Record<SimulationType, SimulationDefinition> = {
   },
   GOAL: {
     requestKey: 'goal',
-    groups: [{ fields: [money('targetAmount', null, false, 0.01)] }, plan('planA'), plan('planB')],
+    groups: [{ fields: [money('targetAmount', null, false, 0.01), inflation()] }, plan('planA'), plan('planB')],
     check: () => null,
   },
 };

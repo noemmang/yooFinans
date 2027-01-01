@@ -281,7 +281,8 @@
     "buyPercent": "Percentage per buy",
     "sellFixed": "Fixed per sell (EUR)",
     "sellPercent": "Percentage per sell",
-    "save": "Save fees"
+    "save": "Save fees",
+    "hint": "They also apply to past trades."
   },
   "dashboard": {
     "viewTotal": "Total",
@@ -450,7 +451,11 @@
       "totalPaid": "Total paid",
       "totalInterest": "Total interest",
       "monthly": "Monthly contribution",
-      "extraMonths": "Takes longer by"
+      "extraMonths": "Takes longer by",
+      "finalValueToday": "Final value in today’s money",
+      "targetAtDate": "Target when reached",
+      "priceAtPurchase": "Price when buying",
+      "downAtPurchase": "Deposit when buying"
     },
     "series": {
       "balance": "Capital",
@@ -463,7 +468,8 @@
       "byTerm": "Debt with your term",
       "byPayment": "Debt with your payment",
       "a": "Plan A",
-      "b": "Plan B"
+      "b": "Plan B",
+      "real": "In today’s money"
     },
     "axis": {
       "AGE": "Age",
