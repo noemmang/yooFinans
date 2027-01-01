@@ -166,6 +166,7 @@ API REST con errores devueltos como código (`{"code": "..."}`) que el frontend 
 | `DELETE /api/portfolios/{id}` 🔒 | Elimina una cartera propia con su historial, posiciones y planes |
 | `POST /api/simulations/calculate` 🔒 | Calcula una simulación a futuro |
 | `GET/POST /api/simulations`, `DELETE .../{id}` 🔒 | Simulaciones guardadas del usuario |
+| `PUT /api/simulations/{id}/name` 🔒 | Cambia el nombre de una simulación guardada |
 | `GET /api/portfolios/{id}/tax` 🔒 | Estimación fiscal de la cartera |
 | `POST /api/portfolios/{id}/transactions/transfer` 🔒 | Traspaso entre fondos con fecha |
 | `POST /api/portfolios/{id}/orders/buy`, `/sell`, `/transfer` 🔒 | Órdenes de fondos pendientes de valoración |
