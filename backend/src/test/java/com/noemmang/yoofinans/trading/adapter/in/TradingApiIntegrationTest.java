@@ -133,7 +133,7 @@ class TradingApiIntegrationTest {
     }
 
     @Test
-    void aFeeChangeDoesNotAffectOperationsAlreadyDone() throws Exception {
+    void aFeeChangeIsAppliedToOperationsAlreadyDone() throws Exception {
         String token = api.registerAndLogin();
         String portfolioId = createPortfolio(token);
         buy(token, portfolioId, "1000", DAY_1);
@@ -141,7 +141,7 @@ class TradingApiIntegrationTest {
         setFees(token, portfolioId, "{\"buyFixed\":50,\"buyPercent\":5,\"sellFixed\":50,\"sellPercent\":5}");
 
         String history = api.send("GET", "/api/portfolios/" + portfolioId + "/transactions", null, token).body();
-        assertTrue(history.contains("\"fee\":0.00"));
+        assertTrue(history.contains("\"fee\":100.00"), history);
     }
 
     @Test
