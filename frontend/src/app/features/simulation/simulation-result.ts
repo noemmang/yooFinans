@@ -9,6 +9,7 @@ import { SimulationBlock, SimulationResult } from '../../core/api/api.models';
 import { LanguageService } from '../../core/i18n/language.service';
 import { themeColor } from '../../core/theme/theme-color';
 import { duration } from './simulation-format';
+import { CloseTooltipOutside } from '../../shared/chart-tooltip/close-tooltip-outside';
 
 // Las líneas de referencia van discontinuas; el resto toma los colores de las series en orden
 const REFERENCES: Record<string, string> = {
@@ -19,7 +20,7 @@ const REFERENCES: Record<string, string> = {
 // Pinta el resultado de cualquier tipo: una tarjeta por bloque con su tabla y su gráfico
 @Component({
   selector: 'app-simulation-result',
-  imports: [CurrencyPipe, DatePipe, DecimalPipe, MatCardModule, NgxEchartsDirective, TranslocoDirective],
+  imports: [CurrencyPipe, DatePipe, DecimalPipe, MatCardModule, CloseTooltipOutside, NgxEchartsDirective, TranslocoDirective],
   templateUrl: './simulation-result.html',
   styleUrl: './simulation-result.scss',
 })

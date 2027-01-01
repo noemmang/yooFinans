@@ -16,6 +16,7 @@ import { themeColor } from '../../core/theme/theme-color';
 import { Loading } from '../../shared/loading/loading';
 import { openCompareForm } from './compare-form';
 import { INSTRUMENT_FACTS } from './instrument-facts';
+import { CloseTooltipOutside } from '../../shared/chart-tooltip/close-tooltip-outside';
 
 // Comparación histórica: la selección va en la dirección (?ids=1,2) para poder recargarla o compartirla
 @Component({
@@ -26,6 +27,7 @@ import { INSTRUMENT_FACTS } from './instrument-facts';
     Loading,
     MatButtonModule,
     MatCardModule,
+    CloseTooltipOutside,
     NgxEchartsDirective,
     RouterLink,
     TranslocoDirective,

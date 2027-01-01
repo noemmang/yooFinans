@@ -65,7 +65,7 @@
           <mat-card-title>{{ t('compare.chart') }}</mat-card-title>
         </mat-card-header>
         <mat-card-content>
-          <div echarts class="chart" [options]="chartOptions()" [autoResize]="true"></div>
+          <div echarts appCloseTooltipOutside class="chart" [options]="chartOptions()" [autoResize]="true"></div>
         </mat-card-content>
       </mat-card>
     }

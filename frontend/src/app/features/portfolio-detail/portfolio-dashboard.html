@@ -78,7 +78,7 @@
             <app-instrument-evolution [portfolioId]="portfolioId()!" [summary]="s" />
           } @else {
             @if (evolution().points.length) {
-              <div echarts class="chart" [options]="chartOptions()" [autoResize]="true"></div>
+              <div echarts appCloseTooltipOutside class="chart" [options]="chartOptions()" [autoResize]="true"></div>
             } @else {
               <p>{{ t('dashboard.noEvolution') }}</p>
             }

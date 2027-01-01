@@ -46,7 +46,7 @@
           </table>
         </div>
         @if (block.chart; as options) {
-          <div echarts class="chart" [options]="options" [autoResize]="true"></div>
+          <div echarts appCloseTooltipOutside class="chart" [options]="options" [autoResize]="true"></div>
         }
       </mat-card-content>
     </mat-card>

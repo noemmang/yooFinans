@@ -11,6 +11,7 @@ import { LanguageService } from '../../core/i18n/language.service';
 import { Viewport } from '../../core/layout/viewport';
 import { themeColor } from '../../core/theme/theme-color';
 import { InstrumentEvolutionChart } from './instrument-evolution';
+import { CloseTooltipOutside } from '../../shared/chart-tooltip/close-tooltip-outside';
 
 type Section = 'evolution' | 'distribution' | 'returns';
 
@@ -24,6 +25,7 @@ type Section = 'evolution' | 'distribution' | 'returns';
     InstrumentEvolutionChart,
     MatButtonToggleModule,
     MatCardModule,
+    CloseTooltipOutside,
     NgxEchartsDirective,
     TranslocoDirective,
   ],

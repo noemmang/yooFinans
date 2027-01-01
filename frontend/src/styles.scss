@@ -394,3 +394,8 @@ html .mat-calendar-body-disabled > .mat-calendar-body-cell-content:not(.mat-cale
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
+
+// El detalle de ECharts trae un z-index enorme: así no sale de su gráfica ni tapa avisos, menús o ventanas
+[echarts] {
+  isolation: isolate;
+}

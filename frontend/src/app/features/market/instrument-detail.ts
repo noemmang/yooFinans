@@ -13,6 +13,7 @@ import { Viewport } from '../../core/layout/viewport';
 import { Loading } from '../../shared/loading/loading';
 import { themeColor } from '../../core/theme/theme-color';
 import { InstrumentAbout } from './instrument-about';
+import { CloseTooltipOutside } from '../../shared/chart-tooltip/close-tooltip-outside';
 
 // Detalle de un instrumento: sus datos, variaciones y gráfico de cierres diarios
 @Component({
@@ -25,6 +26,7 @@ import { InstrumentAbout } from './instrument-about';
     NgTemplateOutlet,
     MatCardModule,
     Loading,
+    CloseTooltipOutside,
     NgxEchartsDirective,
     TranslocoDirective,
   ],
@@ -68,6 +70,7 @@ export class InstrumentDetail {
       grid: { left: 0, right: 8, top: 12, bottom: mobile ? 36 : 64, containLabel: true },
       tooltip: {
         trigger: 'axis',
+        confine: true,
         backgroundColor: themeColor('--mat-sys-surface-container-high'),
         borderColor: line,
         textStyle: { color: themeColor('--mat-sys-on-surface') },

@@ -10,11 +10,12 @@ import { PortfolioSummary } from '../../core/api/api.models';
 import { LanguageService } from '../../core/i18n/language.service';
 import { themeColor } from '../../core/theme/theme-color';
 import { Loading } from '../../shared/loading/loading';
+import { CloseTooltipOutside } from '../../shared/chart-tooltip/close-tooltip-outside';
 
 // Rentabilidad de cada instrumento de la cartera, una línea de color por instrumento
 @Component({
   selector: 'app-instrument-evolution',
-  imports: [CurrencyPipe, DecimalPipe, Loading, NgxEchartsDirective, TranslocoDirective],
+  imports: [CurrencyPipe, DecimalPipe, Loading, CloseTooltipOutside, NgxEchartsDirective, TranslocoDirective],
   template: `
     <ng-container *transloco="let t">
       @if (series.isLoading()) {
@@ -23,7 +24,7 @@ import { Loading } from '../../shared/loading/loading';
       @if (errorCode(); as code) {
         <p role="alert">{{ t('errors.' + code) }}</p>
       } @else if (items().length) {
-        <div echarts class="chart" [options]="chartOptions()" [autoResize]="true"></div>
+        <div echarts appCloseTooltipOutside class="chart" [options]="chartOptions()" [autoResize]="true"></div>
         <ul>
           @for (item of items(); track item.instrumentId) {
             <li>
