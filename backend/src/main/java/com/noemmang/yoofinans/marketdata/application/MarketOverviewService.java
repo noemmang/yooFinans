@@ -32,14 +32,14 @@ public class MarketOverviewService {
                 .toList();
     }
 
-    // Lee solo lo necesario: tres meses antes del último precio, con dos semanas de margen
+    // Lee solo lo necesario: un año antes del último precio, con dos semanas de margen
     private PriceTrend trendOf(Long instrumentId) {
         MarketPrice latest = marketPriceRepository.findLatestByInstrumentId(instrumentId).orElse(null);
         if (latest == null) {
             return null;
         }
         List<MarketPrice> prices = marketPriceRepository.findByInstrumentIdBetween(instrumentId,
-                latest.priceDate().minusMonths(3).minusDays(14), latest.priceDate());
+                latest.priceDate().minusYears(1).minusDays(14), latest.priceDate());
         return PriceTrend.of(prices).orElse(null);
     }
 }

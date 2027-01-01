@@ -14,8 +14,8 @@ registerLocaleData(localeEs);
 
 const item = (instrumentId: number, ticker: string, name: string, monthChange: number | null): MarketInstrument => ({
   instrumentId, ticker, name, monthChange, isin: `IE000000000${instrumentId}`, instrumentType: 'ETF', trackedIndex: null,
-  exchangeMic: 'XETR', issuer: 'iShares', currency: 'EUR', lastDate: '2026-12-23', lastClose: 100, dayChange: null,
-  quarterChange: null,
+  exchangeMic: 'XETR', issuer: 'iShares', currency: 'EUR', lastDate: '2026-12-23', lastClose: 100, weekChange: null,
+  yearChange: null,
 });
 
 const items = [item(1, 'AAA', 'Índice mundial', -2), item(2, 'BBB', 'Bolsa americana', 3), item(3, 'CCC', 'Sin histórico', null)];

@@ -1,6 +1,6 @@
 import { MarketInstrument } from '../../core/api/api.models';
 
-export type Period = 'dayChange' | 'monthChange' | 'quarterChange';
+export type Period = 'weekChange' | 'monthChange' | 'yearChange';
 export type Trend = 'up' | 'down' | 'flat' | 'none';
 export type Sort = 'name' | 'best' | 'worst';
 

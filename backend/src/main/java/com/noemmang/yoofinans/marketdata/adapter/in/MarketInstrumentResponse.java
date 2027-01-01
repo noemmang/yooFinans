@@ -11,7 +11,7 @@ import java.time.LocalDate;
 public record MarketInstrumentResponse(Long instrumentId, String ticker, String name, String isin,
                                        InstrumentType instrumentType, String trackedIndex, String exchangeMic,
                                        String issuer, String currency, LocalDate lastDate, BigDecimal lastClose,
-                                       BigDecimal dayChange, BigDecimal monthChange, BigDecimal quarterChange) {
+                                       BigDecimal weekChange, BigDecimal monthChange, BigDecimal yearChange) {
 
     // Convierte el resultado del caso de uso en su respuesta de API
     public static MarketInstrumentResponse from(Quote quote) {
@@ -21,7 +21,7 @@ public record MarketInstrumentResponse(Long instrumentId, String ticker, String 
                 instrument.getIsin(), instrument.getInstrumentType(), instrument.getTrackedIndex(),
                 instrument.getExchangeMic(), instrument.getIssuer(), instrument.getCurrency(),
                 trend == null ? null : trend.date(), trend == null ? null : trend.closePrice(),
-                trend == null ? null : trend.dayChange(), trend == null ? null : trend.monthChange(),
-                trend == null ? null : trend.quarterChange());
+                trend == null ? null : trend.weekChange(), trend == null ? null : trend.monthChange(),
+                trend == null ? null : trend.yearChange());
     }
 }

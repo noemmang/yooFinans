@@ -131,14 +131,14 @@
     },
     "period": "Period",
     "periods": {
-      "dayChange": "1 day",
+      "weekChange": "1 week",
       "monthChange": "1 month",
-      "quarterChange": "3 months"
+      "yearChange": "1 year"
     },
     "periodsShort": {
-      "dayChange": "1D",
+      "weekChange": "1 W",
       "monthChange": "1M",
-      "quarterChange": "3M"
+      "yearChange": "1 Y"
     },
     "trends": {
       "up": "Up",

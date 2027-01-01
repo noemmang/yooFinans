@@ -36,7 +36,7 @@ export class InstrumentDetail {
   protected readonly language = inject(LanguageService);
   protected readonly viewport = inject(Viewport);
   private readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
-  protected readonly periods = ['dayChange', 'monthChange', 'quarterChange'] as const;
+  protected readonly periods = ['weekChange', 'monthChange', 'yearChange'] as const;
 
   private readonly market = rxResource({ stream: () => this.api.market() });
   protected readonly prices = rxResource({ stream: () => this.api.prices(this.id) });

@@ -7,9 +7,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 
-// Último cierre válido y su variación en % frente a la sesión anterior, un mes y tres meses antes; null si no hay referencia
-public record PriceTrend(LocalDate date, BigDecimal closePrice, BigDecimal dayChange, BigDecimal monthChange,
-                         BigDecimal quarterChange) {
+// Último cierre válido y su variación en % frente a una semana, un mes y un año antes; null si no hay referencia
+public record PriceTrend(LocalDate date, BigDecimal closePrice, BigDecimal weekChange, BigDecimal monthChange,
+                         BigDecimal yearChange) {
 
     // Días de margen que puede tener la referencia antes de considerar que hay un hueco en el histórico
     private static final long MAX_GAP_DAYS = 7;
@@ -25,9 +25,9 @@ public record PriceTrend(LocalDate date, BigDecimal closePrice, BigDecimal dayCh
         }
         MarketPrice last = valid.getLast();
         return Optional.of(new PriceTrend(last.priceDate(), last.closePrice(),
-                change(valid, last, last.priceDate().minusDays(1)),
+                change(valid, last, last.priceDate().minusWeeks(1)),
                 change(valid, last, last.priceDate().minusMonths(1)),
-                change(valid, last, last.priceDate().minusMonths(3))));
+                change(valid, last, last.priceDate().minusYears(1))));
     }
 
     // Variación respecto al último cierre en la fecha objetivo o antes; null si no existe o queda demasiado lejos

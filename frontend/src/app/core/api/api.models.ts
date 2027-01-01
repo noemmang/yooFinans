@@ -27,9 +27,9 @@ export interface MarketInstrument {
   currency: string;
   lastDate: string | null;
   lastClose: number | null;
-  dayChange: number | null;
+  weekChange: number | null;
   monthChange: number | null;
-  quarterChange: number | null;
+  yearChange: number | null;
 }
 
 // Resultado de validar un precio en el backend

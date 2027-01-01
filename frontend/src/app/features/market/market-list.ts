@@ -46,7 +46,7 @@ export class MarketList {
   private readonly bottomSheet = inject(MatBottomSheet);
   protected readonly viewport = inject(Viewport);
   protected readonly trendOf = trendOf;
-  protected readonly periods = ['dayChange', 'monthChange', 'quarterChange'] as const;
+  protected readonly periods = ['weekChange', 'monthChange', 'yearChange'] as const;
   protected readonly sorts = ['name', 'best', 'worst'] as const;
 
   protected readonly market = rxResource({ stream: () => this.api.market() });

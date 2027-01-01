@@ -36,7 +36,7 @@ class MarketOverviewServiceTest {
         when(instrumentRepository.findAll()).thenReturn(List.of(priced, empty));
         when(marketPriceRepository.findLatestByInstrumentId(1L)).thenReturn(Optional.of(latest));
         when(marketPriceRepository.findLatestByInstrumentId(2L)).thenReturn(Optional.empty());
-        when(marketPriceRepository.findByInstrumentIdBetween(1L, LocalDate.of(2026, 9, 9), latest.priceDate()))
+        when(marketPriceRepository.findByInstrumentIdBetween(1L, LocalDate.of(2025, 12, 9), latest.priceDate()))
                 .thenReturn(List.of(latest));
 
         List<MarketOverviewService.Quote> quotes =
