@@ -1,12 +1,12 @@
 package com.noemmang.yoofinans.identity.adapter.out;
 
 import com.noemmang.yoofinans.identity.application.PasswordResetMailer;
+import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.mail.MailException;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 
@@ -39,7 +39,7 @@ class SmtpPasswordResetMailer implements PasswordResetMailer {
             log.warn("Correo sin configurar (MAIL_PASSWORD vacío): no se envía la recuperación");
             return;
         }
-        SimpleMailMessage message = message(email, rawToken, language);
+        MimeMessage message = message(email, rawToken, language);
         Thread.ofVirtual().start(() -> {
             try {
                 sender.send(message);
@@ -49,19 +49,17 @@ class SmtpPasswordResetMailer implements PasswordResetMailer {
         });
     }
 
-    // Texto plano en el idioma pedido; el token va tras '#', que el navegador no envía al servidor de la web
-    SimpleMailMessage message(String email, String rawToken, String language) {
-        String link = webUrl + "/reset-password#token=" + rawToken;
-        boolean english = "en".equals(language);
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(from);
-        message.setTo(email);
-        message.setSubject(english ? "Reset your YooFinans password" : "Restablece tu contraseña de YooFinans");
-        message.setText(english
-                ? "Open this link to choose a new password. It works once and expires in 30 minutes:\n\n" + link
-                        + "\n\nIf you did not ask for it, ignore this email: your password has not changed."
-                : "Abre este enlace para elegir una contraseña nueva. Sirve una sola vez y caduca en 30 minutos:\n\n" + link
-                        + "\n\nSi no lo has pedido, ignora este correo: tu contraseña no ha cambiado.");
-        return message;
+    // Correo en el idioma pedido; el token va tras '#', que el navegador no envía al servidor de la web
+    private MimeMessage message(String email, String rawToken, String language) {
+        boolean en = "en".equals(language);
+        EmailContent content = new EmailContent("&#128274;",
+                en ? "Reset your password" : "Restablece tu contraseña",
+                en ? "The link works once and expires in 30 minutes." : "El enlace sirve una sola vez y caduca en 30 minutos.",
+                null, null, null,
+                en ? "Choose a new password" : "Elegir contraseña nueva",
+                webUrl + "/reset-password#token=" + rawToken,
+                en ? "If you did not ask for it, ignore this email." : "Si no lo has pedido, ignora este correo.");
+        String subject = en ? "Reset your YooFinans password" : "Restablece tu contraseña de YooFinans";
+        return MimeMails.create(sender, from, email, subject, content);
     }
 }

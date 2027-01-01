@@ -8,14 +8,15 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.noemmang.yoofinans.identity.domain.User;
+import com.noemmang.yoofinans.instruments.application.InstrumentRepository;
+import jakarta.mail.Session;
+import jakarta.mail.internet.MimeMessage;
 import com.noemmang.yoofinans.notifications.domain.Notification;
 import com.noemmang.yoofinans.notifications.domain.NotificationType;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 
 // Solo se envía a quien lo activó, en su idioma, y nunca la bienvenida
@@ -24,7 +25,7 @@ class SmtpNotificationMailerTest {
     private final SpringDataUserJpa users = mock(SpringDataUserJpa.class);
     private final JavaMailSender sender = mock(JavaMailSender.class);
     private final SmtpNotificationMailer mailer =
-            new SmtpNotificationMailer(users, sender, "clave", "no-reply@example.com", "https://example.com");
+            new SmtpNotificationMailer(users, mock(InstrumentRepository.class), sender, "clave", "no-reply@example.com", "https://example.com");
 
     private final Notification alert = Notification.priceReached(1L, NotificationType.PRICE_ABOVE, "SXR8",
             new BigDecimal("600"), LocalDate.of(2026, 12, 31), new BigDecimal("601.5"));
@@ -39,11 +40,14 @@ class SmtpNotificationMailerTest {
     void sendsTheAlertInTheChosenLanguage() {
         when(users.findById(1L)).thenReturn(Optional.of(user("es")));
 
+        when(sender.createMimeMessage()).thenReturn(new MimeMessage((Session) null));
+
         mailer.send(alert);
 
-        ArgumentCaptor<SimpleMailMessage> message = ArgumentCaptor.forClass(SimpleMailMessage.class);
-        verify(sender).send(message.capture());
-        assertTrue(message.getValue().getText().contains("SXR8 cerró a 601,50 EUR el 31/12/2026"));
+        verify(sender).send(any(MimeMessage.class));
+        String html = mailer.content("es", alert).html();
+        assertTrue(html.contains("601,50 €"));
+        assertTrue(html.contains("600,00 €"));
     }
 
     @Test
@@ -53,6 +57,6 @@ class SmtpNotificationMailerTest {
         mailer.send(alert);
         mailer.send(Notification.welcome(1L));
 
-        verify(sender, never()).send(any(SimpleMailMessage.class));
+        verify(sender, never()).send(any(MimeMessage.class));
     }
 }
