@@ -176,6 +176,7 @@ API REST con errores devueltos como código (`{"code": "..."}`) que el frontend 
 | `GET/POST /api/portfolios/{id}/plans`, `DELETE .../{planId}` 🔒 | Planes periódicos de compra |
 | `GET /api/portfolios` 🔒 | Carteras del usuario |
 | `GET /api/portfolios/{id}` 🔒 | Una cartera propia (404 si no existe o es de otro usuario) |
+| `PUT /api/portfolios/{id}/name` 🔒 | Cambia el nombre de una cartera propia |
 | `PUT /api/portfolios/{id}/fees` 🔒 | Comisiones de la cartera: fijo y porcentaje de compra y de venta |
 | `POST /api/portfolios/{id}/transactions/buy` 🔒 | Compra por importe al cierre de una sesión; cobra importe más comisión |
 | `POST /api/portfolios/{id}/transactions/sell` 🔒 | Venta total o parcial por participaciones o porcentaje; cobra importe menos comisión |
