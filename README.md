@@ -162,6 +162,7 @@ API REST con errores devueltos como código (`{"code": "..."}`) que el frontend 
 | `PUT /api/users/me/profile` 🔒 | Nombre de usuario y foto de perfil |
 | `POST /api/users/me/password` 🔒 | Cambia la contraseña y cierra las demás sesiones |
 | `POST /api/users/me/delete` 🔒 | Elimina la cuenta y todos sus datos |
+| `GET/PUT /api/users/me/email-notifications` 🔒 | Avisos por correo (desactivados por defecto) |
 | `POST /api/portfolios` 🔒 | Crea una cartera |
 | `DELETE /api/portfolios/{id}` 🔒 | Elimina una cartera propia con su historial, posiciones y planes |
 | `POST /api/simulations/calculate` 🔒 | Calcula una simulación a futuro |
