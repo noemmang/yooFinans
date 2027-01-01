@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthService } from '../../core/auth/auth.service';
@@ -9,7 +9,7 @@ import { EmailToggle } from '../profile/email-toggle';
 // Pantalla de ajustes: idioma para todos y avisos por correo solo con sesión
 @Component({
   selector: 'app-settings-page',
-  imports: [EmailToggle, MatButtonModule, MatCardModule, TranslocoDirective],
+  imports: [EmailToggle, MatButtonToggleModule, MatCardModule, TranslocoDirective],
   template: `
     <ng-container *transloco="let t">
       <h1 class="app-sr-only">{{ t('settings.title') }}</h1>
@@ -18,17 +18,15 @@ import { EmailToggle } from '../profile/email-toggle';
         <mat-card-content>
           <div class="row" role="group" [attr.aria-label]="t('settings.language')">
             <span>{{ t('settings.language') }}</span>
-            <div class="options">
+            <mat-button-toggle-group
+              hideSingleSelectionIndicator
+              [value]="language.current()"
+              (change)="language.use($event.value)"
+            >
               @for (option of languages; track option.code) {
-                @if (language.current() === option.code) {
-                  <button mat-flat-button type="button" aria-pressed="true">{{ option.name }}</button>
-                } @else {
-                  <button mat-button type="button" aria-pressed="false" (click)="language.use(option.code)">
-                    {{ option.name }}
-                  </button>
-                }
+                <mat-button-toggle [value]="option.code">{{ option.name }}</mat-button-toggle>
               }
-            </div>
+            </mat-button-toggle-group>
           </div>
           @if (auth.isAuthenticated()) {
             <app-email-toggle />
@@ -50,11 +48,6 @@ import { EmailToggle } from '../profile/email-toggle';
       justify-content: space-between;
       gap: 8px;
       padding-top: 16px;
-    }
-
-    .options {
-      display: flex;
-      gap: 8px;
     }
 
     app-email-toggle {

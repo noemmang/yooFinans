@@ -20,7 +20,7 @@ describe('SettingsPage', () => {
     const fixture = TestBed.createComponent(SettingsPage);
     fixture.detectChanges();
 
-    fixture.nativeElement.querySelector('button[aria-pressed="false"]').click();
+    fixture.nativeElement.querySelector('button[aria-checked="false"]').click();
 
     expect(use).toHaveBeenCalledWith('en');
     expect(fixture.nativeElement.querySelector('app-email-toggle')).toBeNull();

@@ -35,7 +35,8 @@ export class NotificationBell {
   readonly placement = input<'bar' | 'nav'>('bar');
   private readonly instrumentsApi = inject(InstrumentsApi);
   private readonly dialog = inject(MatDialog);
-  // El aviso solo guarda las siglas: el nombre sale del catálogo
+  // El aviso solo guarda las siglas: el id y el nombre salen del catálogo
+  private readonly ids = signal(new Map<string, number>());
   private readonly names = signal(new Map<string, string>());
 
   // Al abrir se recarga, porque el sondeo solo trae el número
@@ -46,7 +47,10 @@ export class NotificationBell {
       if (!this.names().size) {
         // Si falla se muestran las siglas
         this.instrumentsApi.list().subscribe({
-          next: (list) => this.names.set(new Map(list.map((i) => [i.ticker, i.name]))),
+          next: (list) => {
+            this.ids.set(new Map(list.map((i) => [i.ticker, i.id])));
+            this.names.set(new Map(list.map((i) => [i.ticker, i.name])));
+          },
           error: () => undefined,
         });
       }
@@ -133,7 +137,10 @@ export class NotificationBell {
     switch (notification.type) {
       case 'PRICE_ABOVE':
       case 'PRICE_BELOW':
-        return '/alerts';
+      {
+        const id = this.ids().get(notification.ticker ?? '');
+        return id === undefined ? '/market' : `/market/${id}`;
+      }
       case 'PLAN_EXECUTED':
       case 'ORDER_BOUGHT':
       case 'ORDER_SOLD':
@@ -141,7 +148,7 @@ export class NotificationBell {
       case 'ORDER_REJECTED':
         return `/portfolios/${notification.portfolioId}`;
       default:
-        return '/portfolios';
+        return '/market';
     }
   }
 }

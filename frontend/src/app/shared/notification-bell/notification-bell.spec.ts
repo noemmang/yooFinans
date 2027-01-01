@@ -31,9 +31,23 @@ describe('NotificationBell', () => {
       page: 0,
       totalPages: 1,
     });
+    http.expectOne('/api/instruments').flush([]);
     fixture.detectChanges();
     element.querySelector<HTMLButtonElement>('.item')!.click();
     expect(navigate).toHaveBeenCalledWith('/portfolios/7');
+
+    // Un aviso de precio lleva a la ficha del instrumento
+    element.querySelector<HTMLButtonElement>('.trigger')!.click();
+    http.expectOne('/api/instruments').flush([{ id: 3, ticker: 'SXR8', name: 'S&P 500' }]);
+    http.expectOne('/api/notifications?page=0').flush({
+      items: [{ id: 2, type: 'PRICE_ABOVE', ticker: 'SXR8', portfolioId: null, eventDate: '2026-12-30', price: 755,
+        targetPrice: 700, amount: null, purchases: null, read: true, createdAt: '2026-12-30T19:00:00Z' }],
+      page: 0,
+      totalPages: 1,
+    });
+    fixture.detectChanges();
+    element.querySelector<HTMLButtonElement>('.item')!.click();
+    expect(navigate).toHaveBeenCalledWith('/market/3');
 
     element.querySelector<HTMLButtonElement>('.trigger')!.click();
     document.body.click();
