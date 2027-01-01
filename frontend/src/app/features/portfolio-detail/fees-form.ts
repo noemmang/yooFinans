@@ -56,6 +56,14 @@ export class FeesForm implements OnInit {
     this.form.reset(this.portfolio().fees);
   }
 
+  // Un campo dejado vacío vale 0; un texto que no es un número se deja para que salga el error
+  protected fillZero(name: keyof typeof this.form.controls, event: Event): void {
+    const control = this.form.controls[name];
+    if (control.value === null && !(event.target as HTMLInputElement).validity.badInput) {
+      control.setValue(0);
+    }
+  }
+
   protected save(): void {
     const { buyFixed, buyPercent, sellFixed, sellPercent } = this.form.getRawValue();
     if (this.saving() || this.form.invalid) {

@@ -4,9 +4,10 @@
     <form id="feesForm" [formGroup]="form" (ngSubmit)="save()" novalidate>
       <p>{{ t('fees.hint') }}</p>
       @for (field of fields; track field.name) {
-        <mat-form-field>
+        <mat-form-field hideRequiredMarker>
           <mat-label>{{ t('fees.' + field.name) }}</mat-label>
-          <input matInput type="number" step="0.01" inputmode="decimal" [formControlName]="field.name" />
+          <input matInput type="number" step="0.01" inputmode="decimal" [formControlName]="field.name"
+            (blur)="fillZero(field.name, $event)" (keydown.enter)="fillZero(field.name, $event)" />
           @if (form.controls[field.name].hasError('required')) {
             <mat-error>{{ t('validation.required') }}</mat-error>
           } @else if (form.controls[field.name].hasError('decimals')) {
