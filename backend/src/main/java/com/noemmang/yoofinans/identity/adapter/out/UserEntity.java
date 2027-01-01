@@ -34,6 +34,10 @@ public class UserEntity {
     @Column(name = "avatar", length = 30000)
     private String avatar;
 
+    // Idioma de los avisos por correo ('es' o 'en'); null si están desactivados
+    @Column(name = "notification_language", length = 2)
+    private String notificationLanguage;
+
     // Fecha de alta: la rellena Hibernate al insertar y no cambia nunca
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -57,6 +61,19 @@ public class UserEntity {
     // Convierte la fila en el perfil de dominio
     public UserProfile toProfile() {
         return new UserProfile(id, email, username, avatar);
+    }
+
+    String email() {
+        return email;
+    }
+
+    String notificationLanguage() {
+        return notificationLanguage;
+    }
+
+    // Activa los avisos en un idioma o, con null, los desactiva
+    void changeNotificationLanguage(String language) {
+        this.notificationLanguage = language;
     }
 
     // Cambia nombre de usuario y foto

@@ -14,12 +14,17 @@ public class NotificationService {
 
     private final NotificationRepository notifications;
 
-    public NotificationService(NotificationRepository notifications) {
+    private final NotificationMailer mailer;
+
+    public NotificationService(NotificationRepository notifications, NotificationMailer mailer) {
         this.notifications = notifications;
+        this.mailer = mailer;
     }
 
+    // Guarda el aviso de la campana y lo manda por correo a quien lo tenga activado
     public void publish(Notification notification) {
         notifications.save(notification);
+        mailer.send(notification);
     }
 
     // Página pedida del usuario; una negativa se trata como la primera
