@@ -332,6 +332,11 @@
     "save": "Guardar simulación",
     "saveSubmit": "Guardar",
     "name": "Nombre",
+    "rename": {
+      "label": "Renombrar la simulación {{name}}",
+      "title": "Renombrar simulación",
+      "submit": "Guardar"
+    },
     "delete": {
       "label": "Eliminar la simulación {{name}}",
       "title": "¿Eliminar «{{name}}»?",

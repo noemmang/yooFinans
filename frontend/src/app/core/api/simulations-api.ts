@@ -21,6 +21,11 @@ export class SimulationsApi {
     return this.http.post<SavedSimulation>('/api/simulations', { name, simulation });
   }
 
+  // Cambia el nombre de una guardada
+  rename(id: number, name: string): Observable<SavedSimulation> {
+    return this.http.put<SavedSimulation>(`/api/simulations/${id}/name`, { name });
+  }
+
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`/api/simulations/${id}`);
   }

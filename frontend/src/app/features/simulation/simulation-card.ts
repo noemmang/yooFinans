@@ -14,10 +14,12 @@ import { duration } from './simulation-format';
       [name]="simulation().name"
       [link]="['/simulation', simulation().id]"
       [removeLabel]="t('simulation.delete.label', { name: simulation().name })"
+      [renameLabel]="t('simulation.rename.label', { name: simulation().name })"
       [label]="t('simulation.card.' + simulation().type)"
       [figures]="figures()"
       [note]="months() === null ? t('simulation.type.' + simulation().type) : t('simulation.in', { time: time(months()!, t) })"
       (remove)="remove.emit()"
+      (rename)="rename.emit()"
     />
   `,
 })
@@ -26,6 +28,7 @@ export class SimulationCard {
 
   readonly simulation = input.required<SavedSimulation>();
   readonly remove = output<void>();
+  readonly rename = output<void>();
 
   protected readonly months = computed(() => this.simulation().result.headline.months);
 

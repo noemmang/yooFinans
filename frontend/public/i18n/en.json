@@ -332,6 +332,11 @@
     "save": "Save simulation",
     "saveSubmit": "Save",
     "name": "Name",
+    "rename": {
+      "label": "Rename simulation {{name}}",
+      "title": "Rename simulation",
+      "submit": "Save"
+    },
     "delete": {
       "label": "Delete simulation {{name}}",
       "title": "Delete “{{name}}”?",

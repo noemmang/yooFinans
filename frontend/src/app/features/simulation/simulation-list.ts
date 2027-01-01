@@ -1,6 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, TemplateRef, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -9,6 +9,7 @@ import { SavedSimulation } from '../../core/api/api.models';
 import { SimulationsApi } from '../../core/api/simulations-api';
 import { confirmDelete } from '../../shared/confirm-dialog/confirm-dialog';
 import { openSimulationForm } from './open-simulation-form';
+import { RenameSimulationForm } from './rename-simulation-form';
 import { SimulationCard } from './simulation-card';
 import { SimulationDraft } from './simulation-draft';
 import { Icon } from '../../shared/icon/icon';
@@ -16,7 +17,7 @@ import { Icon } from '../../shared/icon/icon';
 // Pantalla de simulaciones: solo las tarjetas guardadas y la de «+»; cada una se abre en su propia pantalla
 @Component({
   selector: 'app-simulation-list',
-  imports: [Icon, MatProgressBarModule, SimulationCard, TranslocoDirective],
+  imports: [Icon, MatDialogModule, MatProgressBarModule, RenameSimulationForm, SimulationCard, TranslocoDirective],
   templateUrl: './simulation-list.html',
   styleUrls: ['../../shared/card-grid.scss', './simulation-list.scss'],
 })
@@ -40,6 +41,10 @@ export class SimulationList {
       this.draft.request.set(request);
       void this.router.navigateByUrl('/simulation/new');
     });
+  }
+
+  protected rename(content: TemplateRef<unknown>, simulation: SavedSimulation): void {
+    this.dialog.open(content, { width: '440px', maxWidth: '94vw', data: simulation });
   }
 
   protected delete(simulation: SavedSimulation): void {
