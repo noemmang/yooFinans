@@ -11,3 +11,5 @@ Creados con `az` CLI. Sin secretos: los valores sensibles viven como secretos de
 | Imagen | `ghcr.io/noemmang/yoofinans-backend` | Pública, sin secretos |
 | API | `ca-yoofinans-api` | Container App, de 0 a 1 réplica (el límite de intentos vive en memoria), puerto 8080, `api.yoofinans.noemmang.com` |
 | Frontend | `swa-yoofinans` | Static Web Apps Free en `eastus2`, `yoofinans.noemmang.com` |
+| Grupo de acciones | `ag-yoofinans` | Destinatario del correo de las alertas |
+| Alerta del Job | `alert-job-failed` | Métrica `Executions` con `state = Failed`; gratis hasta 10 series de métrica al mes |
