@@ -151,4 +151,44 @@ class PortfolioServiceTest {
         assertThrows(PortfolioNotFoundException.class, () -> service.delete(USER_ID, 5L));
         verify(portfolioRepository, never()).delete(any());
     }
+
+    @Test
+    void renamesAnOwnPortfolioWithTheTrimmedName() {
+        Portfolio portfolio = new Portfolio(5L, USER_ID, "Mi cartera", "EUR", FeeSchedule.NONE, Instant.now());
+        when(portfolioRepository.findByIdAndUserIdForUpdate(5L, USER_ID)).thenReturn(Optional.of(portfolio));
+
+        Portfolio renamed = service.rename(USER_ID, 5L, "  Jubilación ");
+
+        verify(portfolioRepository).rename(5L, "Jubilación");
+        assertEquals("Jubilación", renamed.name());
+    }
+
+    @Test
+    void allowsChangingOnlyTheCaseOfTheName() {
+        Portfolio portfolio = new Portfolio(5L, USER_ID, "Mi cartera", "EUR", FeeSchedule.NONE, Instant.now());
+        when(portfolioRepository.findByIdAndUserIdForUpdate(5L, USER_ID)).thenReturn(Optional.of(portfolio));
+        when(portfolioRepository.existsByUserIdAndName(USER_ID, "Mi Cartera")).thenReturn(true);
+
+        service.rename(USER_ID, 5L, "Mi Cartera");
+
+        verify(portfolioRepository).rename(5L, "Mi Cartera");
+    }
+
+    @Test
+    void doesNotRenameToTheNameOfAnotherPortfolio() {
+        Portfolio portfolio = new Portfolio(5L, USER_ID, "Mi cartera", "EUR", FeeSchedule.NONE, Instant.now());
+        when(portfolioRepository.findByIdAndUserIdForUpdate(5L, USER_ID)).thenReturn(Optional.of(portfolio));
+        when(portfolioRepository.existsByUserIdAndName(USER_ID, "Otra")).thenReturn(true);
+
+        assertThrows(PortfolioNameAlreadyUsedException.class, () -> service.rename(USER_ID, 5L, "Otra"));
+        verify(portfolioRepository, never()).rename(any(), any());
+    }
+
+    @Test
+    void doesNotRenameAForeignPortfolio() {
+        when(portfolioRepository.findByIdAndUserIdForUpdate(5L, USER_ID)).thenReturn(Optional.empty());
+
+        assertThrows(PortfolioNotFoundException.class, () -> service.rename(USER_ID, 5L, "Otra"));
+        verify(portfolioRepository, never()).rename(any(), any());
+    }
 }

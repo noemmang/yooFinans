@@ -24,6 +24,9 @@ public interface PortfolioRepository {
     // Como findByIdAndUserIdForUpdate sin filtrar por usuario; solo para procesos internos
     Optional<Portfolio> findByIdForUpdate(Long id);
 
+    // Cambia el nombre; debe llamarse con la fila bloqueada y lanza PortfolioNameAlreadyUsedException si el usuario ya lo usa
+    void rename(Long id, String name);
+
     // Fija las comisiones de la cartera; debe llamarse con la fila bloqueada
     void updateFees(Long id, FeeSchedule fees);
 

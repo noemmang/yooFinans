@@ -54,6 +54,13 @@ public class PortfolioController {
         portfolioService.delete(userId(jwt), id);
     }
 
+    // PUT /api/portfolios/{id}/name: cambia el nombre; 404 si no es del usuario y 409 si ya lo usa otra cartera suya
+    @PutMapping("/{id}/name")
+    public PortfolioResponse rename(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+                                    @Valid @RequestBody RenamePortfolioRequest request) {
+        return PortfolioResponse.from(portfolioService.rename(userId(jwt), id, request.name()));
+    }
+
     // PUT /api/portfolios/{id}/fees: sustituye las comisiones de la cartera (valen también para las operaciones ya hechas); 404 si no es del usuario
     @PutMapping("/{id}/fees")
     public PortfolioResponse updateFees(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,

@@ -68,6 +68,18 @@ public class PortfolioService {
         portfolioRepository.delete(portfolioId);
     }
 
+    // Cambia el nombre de una cartera del usuario; cambiar solo mayúsculas está permitido, repetir el de otra no
+    public Portfolio rename(Long userId, Long portfolioId, String name) {
+        Portfolio portfolio = getForUpdate(userId, portfolioId);
+        Portfolio renamed = portfolio.renamed(name);
+        if (!renamed.name().equalsIgnoreCase(portfolio.name())
+                && portfolioRepository.existsByUserIdAndName(userId, renamed.name())) {
+            throw new PortfolioNameAlreadyUsedException();
+        }
+        portfolioRepository.rename(portfolioId, renamed.name());
+        return renamed;
+    }
+
     // Cambia las comisiones de una cartera del usuario; valen para todo el historial y para las operaciones futuras
     public Portfolio updateFees(Long userId, Long portfolioId, FeeSchedule fees) {
         Portfolio portfolio = getForUpdate(userId, portfolioId);

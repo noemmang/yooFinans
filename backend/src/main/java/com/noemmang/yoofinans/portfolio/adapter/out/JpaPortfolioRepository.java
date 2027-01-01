@@ -30,12 +30,24 @@ class JpaPortfolioRepository implements PortfolioRepository {
         try {
             return jpa.saveAndFlush(new PortfolioEntity(portfolio)).toDomain();
         } catch (DataIntegrityViolationException e) {
-            String message = e.getMostSpecificCause().getMessage();
-            if (message != null && message.contains(NAME_INDEX)) {
-                throw new PortfolioNameAlreadyUsedException();
-            }
-            throw e;
+            throw translate(e);
         }
+    }
+
+    @Override
+    @Transactional
+    public void rename(Long id, String name) {
+        try {
+            jpa.rename(id, name);
+        } catch (DataIntegrityViolationException e) {
+            throw translate(e);
+        }
+    }
+
+    // Convierte el duplicado de nombre en su excepción de dominio; cualquier otro error se devuelve tal cual
+    private static RuntimeException translate(DataIntegrityViolationException e) {
+        String message = e.getMostSpecificCause().getMessage();
+        return message != null && message.contains(NAME_INDEX) ? new PortfolioNameAlreadyUsedException() : e;
     }
 
     @Override

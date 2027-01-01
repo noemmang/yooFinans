@@ -203,4 +203,13 @@ class PortfolioRepositoryIntegrationTest {
     void rejectsANegativeSellPercentFeeInDatabase() {
         assertFeeRejected("update portfolios set sell_fee_percent = -0.0001 where id = ?");
     }
+
+    @Test
+    void translatesARepeatedNameWhenRenaming() {
+        Long userId = newUserId();
+        savePortfolio(userId, "Primera");
+        Portfolio second = savePortfolio(userId, "Segunda");
+
+        assertThrows(PortfolioNameAlreadyUsedException.class, () -> portfolioRepository.rename(second.id(), "PRIMERA"));
+    }
 }

@@ -151,4 +151,19 @@ class PortfolioApiIntegrationTest {
         assertEquals("{\"code\":\"UNAUTHORIZED\"}", list.body());
         assertEquals(401, create.statusCode());
     }
+
+    @Test
+    void renamesOnlyAnOwnPortfolioAndRejectsARepeatedName() throws Exception {
+        String owner = api.registerAndLogin();
+        String other = api.registerAndLogin();
+        String id = ApiTestClient.integerField(create(owner, "Primera").body(), "id");
+        create(owner, "Segunda");
+        String path = "/api/portfolios/" + id + "/name";
+
+        assertEquals(404, api.send("PUT", path, portfolioJson("Ajena"), other).statusCode());
+        assertEquals(409, api.send("PUT", path, portfolioJson("SEGUNDA"), owner).statusCode());
+        assertEquals(400, api.send("PUT", path, portfolioJson(" "), owner).statusCode());
+        assertEquals(200, api.send("PUT", path, portfolioJson("Nueva"), owner).statusCode());
+        assertTrue(api.send("GET", "/api/portfolios/" + id, null, owner).body().contains("\"name\":\"Nueva\""));
+    }
 }
