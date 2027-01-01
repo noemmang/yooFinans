@@ -39,11 +39,21 @@ article {
   }
 }
 
-.remove {
+.remove,
+.rename {
   position: absolute;
   top: var(--app-inset);
   right: var(--app-inset);
   z-index: 1;
+}
+
+// Renombrar va a la izquierda de borrar y el nombre deja sitio a los dos
+.rename {
+  right: calc(var(--app-inset) + var(--app-control));
+}
+
+.renamable .open {
+  padding-right: calc(var(--app-control) * 2);
 }
 
 @media (hover: hover) {
@@ -64,7 +74,7 @@ article {
   font: var(--mat-sys-label-medium);
 }
 
-.open + button + .label {
+.open ~ button + .label {
   margin-top: 4px;
 }
 

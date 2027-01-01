@@ -28,6 +28,11 @@ export class PortfoliosApi {
     return this.http.delete<void>(`/api/portfolios/${id}`);
   }
 
+  // Cambia el nombre y devuelve la cartera actualizada
+  rename(id: number, name: string): Observable<Portfolio> {
+    return this.http.put<Portfolio>(`/api/portfolios/${id}/name`, { name });
+  }
+
   // Sustituye las comisiones y devuelve la cartera actualizada
   updateFees(id: number, fees: Fees): Observable<Portfolio> {
     return this.http.put<Portfolio>(`/api/portfolios/${id}/fees`, fees);

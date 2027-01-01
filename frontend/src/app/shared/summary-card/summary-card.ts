@@ -33,6 +33,8 @@ export class SummaryCard {
   readonly name = input.required<string>();
   readonly link = input.required<(string | number)[]>();
   readonly removeLabel = input.required<string>();
+  // Con texto aparece además el botón de renombrar
+  readonly renameLabel = input('');
   readonly label = input.required<string>();
   // Sin cifras se muestra «calculando», o el error si lo hay
   readonly figures = input<CardFigures | null>(null);
@@ -42,6 +44,7 @@ export class SummaryCard {
   readonly note = input('');
   readonly slices = input<CardSlice[]>([]);
   readonly remove = output<void>();
+  readonly rename = output<void>();
 
   // De más a menos peso, cada tramo con su color
   protected readonly mix = computed(() =>

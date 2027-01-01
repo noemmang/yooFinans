@@ -3,6 +3,7 @@ import { Component, input } from '@angular/core';
 const PATHS = {
   close: 'M6 6l12 12M18 6L6 18',
   plus: 'M12 5v14M5 12h14',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
   filter: 'M4 6h16M7 12h10M10 18h4',
   compare: 'M5 21V11h4v10zM15 21V3h4v18z',
   more: 'M5 12h.01M12 12h.01M19 12h.01',

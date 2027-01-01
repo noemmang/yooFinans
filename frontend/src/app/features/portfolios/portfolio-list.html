@@ -12,7 +12,7 @@
   @if (portfolios.hasValue()) {
     <div class="cards">
       @for (portfolio of portfolios.value(); track portfolio.id) {
-        <app-portfolio-card [portfolio]="portfolio" (remove)="delete(portfolio)" />
+        <app-portfolio-card [portfolio]="portfolio" (remove)="delete(portfolio)" (rename)="open(renameDialog, portfolio)" />
       }
       <button type="button" class="add-tile" (click)="open(createDialog)">
         <app-icon name="plus" />
@@ -20,6 +20,10 @@
       </button>
     </div>
   }
+
+  <ng-template #renameDialog let-portfolio>
+    <app-rename-portfolio-form [portfolio]="portfolio" (renamed)="portfolios.reload()" />
+  </ng-template>
 
   <ng-template #createDialog>
     <app-create-portfolio-form (created)="portfolios.reload()" />

@@ -1,0 +1,31 @@
+<ng-container *transloco="let t">
+  <h2 mat-dialog-title>{{ t('portfolios.rename.title') }}</h2>
+  <mat-dialog-content>
+    <form id="renameForm" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <mat-form-field>
+        <mat-label>{{ t('portfolios.create.name') }}</mat-label>
+        <input matInput formControlName="name" autocomplete="off" />
+        @if (form.controls.name.hasError('required') || form.controls.name.hasError('pattern')) {
+          <mat-error>{{ t('validation.required') }}</mat-error>
+        } @else if (form.controls.name.hasError('maxlength')) {
+          <mat-error>{{ t('validation.maxLength', { max: 50 }) }}</mat-error>
+        }
+      </mat-form-field>
+
+      @if (errorCode(); as code) {
+        <p class="error" role="alert">{{ t('errors.' + code) }}</p>
+      }
+
+      @if (saving()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+
+    </form>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    @if (dialogRef) {
+      <button mat-button type="button" mat-dialog-close [disabled]="saving()">{{ t('dialog.close') }}</button>
+    }
+    <button mat-flat-button type="submit" form="renameForm" [disabled]="saving()">{{ t('portfolios.rename.submit') }}</button>
+  </mat-dialog-actions>
+</ng-container>

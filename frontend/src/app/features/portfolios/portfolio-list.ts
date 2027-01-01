@@ -10,12 +10,13 @@ import { PortfoliosApi } from '../../core/api/portfolios-api';
 import { confirmDelete } from '../../shared/confirm-dialog/confirm-dialog';
 import { CreatePortfolioForm } from './create-portfolio-form';
 import { PortfolioCard } from './portfolio-card';
+import { RenamePortfolioForm } from './rename-portfolio-form';
 import { Icon } from '../../shared/icon/icon';
 
 // Pantalla de carteras: una tarjeta por cartera y otra con «+» para crear; borrar pide confirmación
 @Component({
   selector: 'app-portfolio-list',
-  imports: [Icon, CreatePortfolioForm, MatDialogModule, MatProgressBarModule, PortfolioCard, TranslocoDirective],
+  imports: [Icon, CreatePortfolioForm, MatDialogModule, MatProgressBarModule, PortfolioCard, RenamePortfolioForm, TranslocoDirective],
   templateUrl: './portfolio-list.html',
   styleUrls: ['../../shared/card-grid.scss', './portfolio-list.scss'],
 })
@@ -32,8 +33,9 @@ export class PortfolioList {
     this.portfolios.error() ? errorCodeOf(this.portfolios.error()) : this.deleteError(),
   );
 
-  protected open(content: TemplateRef<unknown>): void {
-    this.dialog.open(content, { width: '720px', maxWidth: '94vw', maxHeight: '96vh' });
+  // Abre una ventana; la cartera, si se da, llega a la plantilla
+  protected open(content: TemplateRef<unknown>, portfolio?: Portfolio): void {
+    this.dialog.open(content, { width: '720px', maxWidth: '94vw', maxHeight: '96vh', data: portfolio });
   }
 
   protected delete(portfolio: Portfolio): void {

@@ -15,11 +15,13 @@ import { CardFigures, SummaryCard } from '../../shared/summary-card/summary-card
       [name]="portfolio().name"
       [link]="['/portfolios', portfolio().id]"
       [removeLabel]="t('portfolios.delete.label', { name: portfolio().name })"
+      [renameLabel]="t('portfolios.rename.label', { name: portfolio().name })"
       [label]="t('dashboard.value')"
       [figures]="figures()"
       [failed]="!!summary.error()"
       [slices]="slices()"
       (remove)="remove.emit()"
+      (rename)="rename.emit()"
     />
   `,
 })
@@ -28,6 +30,7 @@ export class PortfolioCard {
 
   readonly portfolio = input.required<Portfolio>();
   readonly remove = output<void>();
+  readonly rename = output<void>();
 
   protected readonly summary = rxResource({
     params: () => this.portfolio().id,

@@ -47,6 +47,11 @@
     "more": "y {{count}} más",
     "summaryError": "No se ha podido calcular el valor",
     "loading": "Calculando…",
+    "rename": {
+      "label": "Renombrar la cartera {{name}}",
+      "title": "Renombrar cartera",
+      "submit": "Guardar"
+    },
     "delete": {
       "label": "Eliminar la cartera {{name}}",
       "title": "¿Eliminar «{{name}}»?",

@@ -1,6 +1,11 @@
 <ng-container *transloco="let t">
-  <article>
+  <article [class.renamable]="renameLabel()">
     <a class="open" [routerLink]="link()">{{ name() }}</a>
+    @if (renameLabel()) {
+      <button mat-icon-button type="button" class="rename" [attr.aria-label]="renameLabel()" (click)="rename.emit()">
+        <app-icon name="edit" />
+      </button>
+    }
     <button mat-icon-button type="button" class="remove" [attr.aria-label]="removeLabel()" (click)="remove.emit()">
       <app-icon />
     </button>

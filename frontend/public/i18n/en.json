@@ -47,6 +47,11 @@
     "more": "and {{count}} more",
     "summaryError": "The value could not be calculated",
     "loading": "Calculating…",
+    "rename": {
+      "label": "Rename portfolio {{name}}",
+      "title": "Rename portfolio",
+      "submit": "Save"
+    },
     "delete": {
       "label": "Delete portfolio {{name}}",
       "title": "Delete “{{name}}”?",
