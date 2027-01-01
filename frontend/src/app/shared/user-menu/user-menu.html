@@ -1,12 +1,20 @@
 <ng-container *transloco="let t">
+  <ng-template #icon>
+    @if (auth.user()?.avatar; as avatar) {
+      <img class="photo" [src]="avatar" alt="" />
+    } @else {
+      <app-icon name="user" />
+    }
+  </ng-template>
+
   @if (placement() === 'nav') {
     <button type="button" class="app-nav-item" [class.active]="inSection()" [matMenuTriggerFor]="menu" [attr.aria-label]="t('nav.account')">
-      <app-icon name="user" />
+      <ng-container [ngTemplateOutlet]="icon" />
     </button>
   } @else {
     <button mat-button type="button" class="trigger" [matMenuTriggerFor]="menu" [attr.aria-label]="t('nav.account')">
       <span class="content">
-        <app-icon name="user" />
+        <ng-container [ngTemplateOutlet]="icon" />
         <span class="name">{{ auth.user()?.username ?? auth.user()?.email }}</span>
       </span>
     </button>

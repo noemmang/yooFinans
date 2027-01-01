@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
@@ -12,7 +13,7 @@ import { Icon } from '../icon/icon';
 // Botón de perfil de la barra superior con su desplegable: perfil, alertas, ajustes y cerrar sesión
 @Component({
   selector: 'app-user-menu',
-  imports: [Icon, MatButtonModule, MatDividerModule, MatMenuModule, RouterLink, TranslocoDirective],
+  imports: [Icon, MatButtonModule, MatDividerModule, MatMenuModule, NgTemplateOutlet, RouterLink, TranslocoDirective],
   templateUrl: './user-menu.html',
   styleUrl: './user-menu.scss',
 })
