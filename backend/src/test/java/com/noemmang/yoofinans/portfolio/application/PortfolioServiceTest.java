@@ -33,12 +33,13 @@ class PortfolioServiceTest {
     private static final Long USER_ID = 1L;
 
     @Mock PortfolioRepository portfolioRepository;
+    @Mock PastTradeFees pastTradeFees;
 
     private PortfolioService service;
 
     @BeforeEach
     void setUp() {
-        service = new PortfolioService(portfolioRepository);
+        service = new PortfolioService(portfolioRepository, pastTradeFees);
     }
 
     @Test
@@ -121,6 +122,7 @@ class PortfolioServiceTest {
         Portfolio updated = service.updateFees(USER_ID, 5L, fees);
 
         verify(portfolioRepository).updateFees(5L, fees);
+        verify(pastTradeFees).recalculate(5L, fees);
         assertEquals(fees, updated.fees());
     }
 

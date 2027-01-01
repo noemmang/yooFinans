@@ -18,8 +18,11 @@ public class PortfolioService {
 
     private final PortfolioRepository portfolioRepository;
 
-    public PortfolioService(PortfolioRepository portfolioRepository) {
+    private final PastTradeFees pastTradeFees;
+
+    public PortfolioService(PortfolioRepository portfolioRepository, PastTradeFees pastTradeFees) {
         this.portfolioRepository = portfolioRepository;
+        this.pastTradeFees = pastTradeFees;
     }
 
     // Crea una cartera; lanza si se supera el límite o el nombre ya está en uso
@@ -65,10 +68,11 @@ public class PortfolioService {
         portfolioRepository.delete(portfolioId);
     }
 
-    // Cambia las comisiones de una cartera del usuario; solo afectan a las operaciones futuras
+    // Cambia las comisiones de una cartera del usuario; valen para todo el historial y para las operaciones futuras
     public Portfolio updateFees(Long userId, Long portfolioId, FeeSchedule fees) {
         Portfolio portfolio = getForUpdate(userId, portfolioId);
         portfolioRepository.updateFees(portfolioId, fees);
+        pastTradeFees.recalculate(portfolioId, fees);
         return portfolio.withFees(fees);
     }
 }

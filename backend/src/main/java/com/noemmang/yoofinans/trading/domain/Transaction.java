@@ -26,6 +26,19 @@ public record Transaction(Long id, Long portfolioId, Long instrumentId, Transact
                 shares, grossAmount, fee, currency, sourceId);
     }
 
+    // Comisión que le corresponde con esas tarifas; los traspasos no tienen
+    public BigDecimal feeUnder(FeeSchedule fees) {
+        BigDecimal result = switch (type) {
+            case BUY -> fees.buyFee(grossAmount);
+            case SELL -> fees.sellFee(grossAmount);
+            case TRANSFER_OUT, TRANSFER_IN -> fee;
+        };
+        if (type == TransactionType.SELL && result.compareTo(grossAmount) > 0) {
+            throw new CommissionExceedsProceedsException();
+        }
+        return result;
+    }
+
     public static final int SHARES_SCALE = 6;
     public static final int MONEY_SCALE = 2;
 

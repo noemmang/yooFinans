@@ -54,7 +54,7 @@ public class PortfolioController {
         portfolioService.delete(userId(jwt), id);
     }
 
-    // PUT /api/portfolios/{id}/fees: sustituye las comisiones de la cartera (solo cuentan para las operaciones nuevas); 404 si no es del usuario
+    // PUT /api/portfolios/{id}/fees: sustituye las comisiones de la cartera (valen también para las operaciones ya hechas); 404 si no es del usuario
     @PutMapping("/{id}/fees")
     public PortfolioResponse updateFees(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
                                         @Valid @RequestBody UpdateFeesRequest request) {

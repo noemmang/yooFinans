@@ -4,6 +4,7 @@ import com.noemmang.yoofinans.trading.application.TransactionRepository;
 import com.noemmang.yoofinans.trading.domain.Transaction;
 import com.noemmang.yoofinans.trading.domain.TransactionPage;
 import com.noemmang.yoofinans.trading.domain.TransactionType;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.EnumSet;
 import java.util.List;
@@ -27,6 +28,11 @@ class JpaTransactionRepository implements TransactionRepository {
     @Override
     public Transaction save(Transaction transaction) {
         return jpa.saveAndFlush(new TransactionEntity(transaction)).toDomain();
+    }
+
+    @Override
+    public void updateFee(Long id, BigDecimal fee) {
+        jpa.updateFee(id, fee);
     }
 
     @Override

@@ -7,10 +7,10 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-// Interés compuesto, con hasta 2 variaciones opcionales en puntos sobre el interés base
+// Interés compuesto, con hasta 2 variaciones opcionales en puntos sobre el interés base e inflación opcional
 public record CompoundInput(BigDecimal initial, BigDecimal contribution, ContributionFrequency frequency,
                             BigDecimal annualRate, Integer years, BigDecimal variation1,
-                            BigDecimal variation2) implements SimulationInput {
+                            BigDecimal variation2, BigDecimal inflation) implements SimulationInput {
 
     @Override
     public SimulationType type() {
@@ -24,6 +24,7 @@ public record CompoundInput(BigDecimal initial, BigDecimal contribution, Contrib
         Checks.require(frequency != null);
         Checks.number(annualRate, "-50", "50", 4);
         Checks.integer(years, 1, 60);
+        Checks.inflation(inflation);
         for (BigDecimal variation : new BigDecimal[] {variation1, variation2}) {
             if (variation != null) {
                 Checks.number(variation, "-100", "100", 4);
@@ -62,6 +63,11 @@ public record CompoundInput(BigDecimal initial, BigDecimal contribution, Contrib
                     java.util.Arrays.stream(finals).map(v -> v.subtract(finals[0])).toArray(BigDecimal[]::new)));
         }
 
+        if (inflation != null) {
+            rows.add(row("finalValueToday", SimulationResult.Unit.MONEY,
+                    java.util.Arrays.stream(finals).map(v -> today(v, years)).toArray(BigDecimal[]::new)));
+        }
+
         List<SimulationResult.Series> series = new ArrayList<>();
         for (int i = 0; i < columns.size(); i++) {
             series.add(new SimulationResult.Series(columns.get(i),
@@ -69,10 +75,21 @@ public record CompoundInput(BigDecimal initial, BigDecimal contribution, Contrib
         }
         series.add(new SimulationResult.Series("contributed",
                 Projection.yearlyContributed(initial, contribution, period, years)));
+        if (inflation != null) {
+            series.add(new SimulationResult.Series("real", java.util.stream.IntStream.rangeClosed(0, years)
+                    .mapToObj(year -> Projection.cents(today(
+                            Projection.balance(initial, contribution, period, annualRate, year * 12), year)))
+                    .toList()));
+        }
 
         var headline = new SimulationResult.Headline(Projection.cents(finals[0]), Projection.cents(interests[0]),
                 Projection.percentOf(interests[0], put), null);
         return new SimulationResult(headline, List.of(new SimulationResult.Block("compound", columns, rows,
                 SimulationResult.Axis.YEAR, today.getYear(), series)));
+    }
+
+    // Importe de dentro de unos años expresado en euros de hoy
+    private BigDecimal today(BigDecimal amount, int year) {
+        return amount.divide(Projection.inflate(BigDecimal.ONE, inflation, year), Projection.MC);
     }
 }

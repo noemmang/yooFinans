@@ -29,6 +29,13 @@ final class Checks {
                 && value.stripTrailingZeros().scale() <= decimals);
     }
 
+    // La inflación es opcional; si llega, con el mismo rango que en la jubilación
+    static void inflation(BigDecimal value) {
+        if (value != null) {
+            number(value, "-10", "50", 4);
+        }
+    }
+
     static void integer(Integer value, int min, int max) {
         require(value != null && value >= min && value <= max);
     }

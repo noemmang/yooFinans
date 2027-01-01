@@ -43,8 +43,9 @@ final class Projection {
         return initial.add(contribution.multiply(BigDecimal.valueOf(times)));
     }
 
-    // Meses hasta llegar al objetivo con aportación mensual; null si no llega en 100 años
-    static Integer monthsToReach(BigDecimal target, BigDecimal initial, BigDecimal monthly, BigDecimal annualRate) {
+    // Meses hasta llegar al objetivo (en euros de hoy, sube cada año con la inflación); null si no llega en 100 años
+    static Integer monthsToReach(BigDecimal target, BigDecimal initial, BigDecimal monthly, BigDecimal annualRate,
+                                 BigDecimal inflation) {
         if (initial.compareTo(target) >= 0) {
             return 0;
         }
@@ -52,11 +53,11 @@ final class Projection {
         BigDecimal balance = initial;
         for (int month = 0; month < MAX_MONTHS; month++) {
             balance = balance.add(monthly);
-            if (balance.compareTo(target) >= 0) {
+            if (balance.compareTo(inflate(target, inflation, month / 12)) >= 0) {
                 return month;
             }
             balance = balance.multiply(growth, MC);
-            if (balance.compareTo(target) >= 0) {
+            if (balance.compareTo(inflate(target, inflation, (month + 1) / 12)) >= 0) {
                 return month + 1;
             }
         }
@@ -90,6 +91,9 @@ final class Projection {
 
     // Importe de hoy llevado a dentro de unos años con la inflación anual
     static BigDecimal inflate(BigDecimal amount, BigDecimal inflation, int years) {
+        if (inflation == null) {
+            return amount;
+        }
         return amount.multiply(BigDecimal.ONE.add(inflation.divide(HUNDRED, MC)).pow(years, MC), MC);
     }
 

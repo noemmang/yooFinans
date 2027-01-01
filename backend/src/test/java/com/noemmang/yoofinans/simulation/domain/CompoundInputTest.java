@@ -17,8 +17,16 @@ class CompoundInputTest {
     }
 
     @Test
+    void expressesTheFinalValueInTodaysMoney() {
+        var rows = new CompoundInput(n("1100"), n("0"), ContributionFrequency.MONTHLY, n("0"), 1, null, null, n("10"))
+                .calculate(TODAY).blocks().getFirst().rows();
+
+        assertEquals(n("1000.00"), rows.getLast().cells().getFirst().number());
+    }
+
+    @Test
     void compoundsMonthlyWithOneColumnPerVariation() {
-        var input = new CompoundInput(n("1000"), n("0"), ContributionFrequency.MONTHLY, n("12"), 1, n("-12"), null);
+        var input = new CompoundInput(n("1000"), n("0"), ContributionFrequency.MONTHLY, n("12"), 1, n("-12"), null, null);
 
         var block = input.calculate(TODAY).blocks().getFirst();
 
@@ -29,14 +37,14 @@ class CompoundInputTest {
 
     @Test
     void contributesAtTheStartOfEachPeriod() {
-        var input = new CompoundInput(n("0"), n("300"), ContributionFrequency.QUARTERLY, n("0"), 2, null, null);
+        var input = new CompoundInput(n("0"), n("300"), ContributionFrequency.QUARTERLY, n("0"), 2, null, null, null);
 
         assertEquals(n("2400.00"), input.calculate(TODAY).headline().value());
     }
 
     @Test
     void rejectsAVariationThatLeavesTheRateOutOfRange() {
-        var input = new CompoundInput(n("0"), n("1"), ContributionFrequency.MONTHLY, n("40"), 5, n("20"), null);
+        var input = new CompoundInput(n("0"), n("1"), ContributionFrequency.MONTHLY, n("40"), 5, n("20"), null, null);
 
         assertThrows(SimulationException.class, input::validate);
     }

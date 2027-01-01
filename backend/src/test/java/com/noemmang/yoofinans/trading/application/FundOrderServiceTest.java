@@ -79,7 +79,7 @@ class FundOrderServiceTest {
     }
 
     @Test
-    void executesAtTheFirstNetAssetValueWithTheFeeOfTheOrder() {
+    void executesAtTheFirstNetAssetValueWithTheCurrentFeeOfThePortfolio() {
         prices(DAY.plusDays(1), ValidationStatus.VALID);
 
         service.execute(5L, 7L);
@@ -88,7 +88,7 @@ class FundOrderServiceTest {
         verify(tradingService).record(transaction.capture());
         assertEquals(DAY.plusDays(1), transaction.getValue().executionDate());
         assertEquals(new BigDecimal("2.000000"), transaction.getValue().shares());
-        assertEquals(new BigDecimal("1.00"), transaction.getValue().fee());
+        assertEquals(new BigDecimal("10.00"), transaction.getValue().fee());
         assertEquals(FundOrderStatus.EXECUTED, savedOrder().status());
     }
 

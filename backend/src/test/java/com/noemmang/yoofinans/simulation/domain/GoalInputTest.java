@@ -22,7 +22,7 @@ class GoalInputTest {
 
     @Test
     void comparesHowLongEachPlanTakes() {
-        var result = new GoalInput(n("1200"), plan("100"), plan("200")).calculate(TODAY);
+        var result = new GoalInput(n("1200"), plan("100"), plan("200"), null).calculate(TODAY);
         var rows = result.blocks().getFirst().rows();
 
         assertEquals(n("11"), rows.get(1).cells().get(0).number());
@@ -32,8 +32,17 @@ class GoalInputTest {
     }
 
     @Test
+    void raisesTheTargetWithInflation() {
+        var rows = new GoalInput(n("2400"), plan("100"), plan("200"), n("10")).calculate(TODAY)
+                .blocks().getFirst().rows();
+
+        assertEquals(n("29"), rows.get(1).cells().get(0).number());
+        assertEquals(n("2904.00"), rows.get(5).cells().get(0).number());
+    }
+
+    @Test
     void leavesEmptyThePlanThatNeverArrives() {
-        var rows = new GoalInput(n("1200"), plan("0"), plan("200")).calculate(TODAY).blocks().getFirst().rows();
+        var rows = new GoalInput(n("1200"), plan("0"), plan("200"), null).calculate(TODAY).blocks().getFirst().rows();
 
         assertNull(rows.get(1).cells().get(0).number());
     }

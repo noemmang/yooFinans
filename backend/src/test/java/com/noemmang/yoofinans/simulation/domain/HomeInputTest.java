@@ -24,7 +24,16 @@ class HomeInputTest {
 
     private static HomeInput input(BigDecimal price, BigDecimal down, BigDecimal saving, Integer years,
                                    BigDecimal payment) {
-        return new HomeInput(price, down, n("10"), n("0"), saving, null, n("0"), n("0"), years, payment);
+        return new HomeInput(price, down, n("10"), n("0"), saving, null, n("0"), n("0"), years, payment, null);
+    }
+
+    @Test
+    void raisesThePriceWithInflationUntilThePurchase() {
+        var rows = new HomeInput(n("100000"), null, n("10"), n("0"), null, 2, n("0"), null, null, null, n("10"))
+                .calculate(LocalDate.of(2026, 1, 15)).blocks().getFirst().rows();
+
+        assertEquals(n("121000.00"), rows.get(rows.size() - 2).cells().getFirst().number());
+        assertEquals(n("36300.00"), rows.getLast().cells().getFirst().number());
     }
 
     @Test
@@ -53,7 +62,7 @@ class HomeInputTest {
 
     @Test
     void leavesTheTermEmptyWhenThePaymentNeverCoversTheInterest() {
-        var input = new HomeInput(n("150000"), null, n("10"), n("0"), null, null, n("0"), n("12"), null, n("100"));
+        var input = new HomeInput(n("150000"), null, n("10"), n("0"), null, null, n("0"), n("12"), null, n("100"), null);
 
         assertNull(cell(input.calculate(TODAY).blocks().get(1), "months"));
     }

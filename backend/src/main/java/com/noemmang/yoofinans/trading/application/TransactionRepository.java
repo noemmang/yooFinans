@@ -3,15 +3,19 @@ package com.noemmang.yoofinans.trading.application;
 import com.noemmang.yoofinans.trading.domain.Transaction;
 import com.noemmang.yoofinans.trading.domain.TransactionPage;
 import com.noemmang.yoofinans.trading.domain.TransactionType;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-// Puerto de persistencia del historial de operaciones; solo se añaden operaciones, nunca se cambian ni se borran
+// Puerto de persistencia del historial de operaciones; las operaciones no se borran y solo cambia su comisión
 public interface TransactionRepository {
 
     // Guarda una operación nueva y la devuelve con id y fecha de solicitud
     Transaction save(Transaction transaction);
+
+    // Cambia la comisión de una operación ya guardada
+    void updateFee(Long id, BigDecimal fee);
 
     // Operaciones de una cartera, de la más reciente a la más antigua (por fecha de ejecución y, a igual fecha, por orden de alta)
     List<Transaction> findAllByPortfolioId(Long portfolioId);

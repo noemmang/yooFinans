@@ -13,7 +13,7 @@ import java.util.List;
 // Vivienda: reunir la entrada (20 % más impuestos) y pagar la hipoteca del 80 % restante
 public record HomeInput(BigDecimal price, BigDecimal downPayment, BigDecimal taxPercent, BigDecimal savings,
                         BigDecimal monthlySaving, Integer savingYears, BigDecimal savingRate, BigDecimal mortgageRate,
-                        Integer mortgageYears, BigDecimal monthlyPayment) implements SimulationInput {
+                        Integer mortgageYears, BigDecimal monthlyPayment, BigDecimal inflation) implements SimulationInput {
 
     private static final BigDecimal DOWN_SHARE = new BigDecimal("0.20");
 
@@ -31,6 +31,7 @@ public record HomeInput(BigDecimal price, BigDecimal downPayment, BigDecimal tax
         Checks.positiveMoney(price != null ? price : downPayment);
         Checks.number(taxPercent, "0", "30", 4);
         Checks.money(savings);
+        Checks.inflation(inflation);
         Checks.number(savingRate, "-50", "50", 4);
         if (monthlySaving != null) {
             Checks.money(monthlySaving);
@@ -58,11 +59,13 @@ public record HomeInput(BigDecimal price, BigDecimal downPayment, BigDecimal tax
         BigDecimal down = price != null ? Projection.cents(home.multiply(share)) : Projection.cents(downPayment);
 
         Integer months = monthlySaving == null ? null
-                : Projection.monthsToReach(down, savings, monthlySaving, savingRate);
+                : Projection.monthsToReach(down, savings, monthlySaving, savingRate, inflation);
         List<SimulationResult.Block> blocks = new ArrayList<>();
         blocks.add(deposit(today, home, down, months));
         if (mortgageYears != null || monthlyPayment != null) {
-            blocks.add(mortgage(home.multiply(LOAN_SHARE).setScale(2, RoundingMode.HALF_UP)));
+            // El préstamo se calcula sobre el precio que tendrá la vivienda al comprarla
+            BigDecimal atPurchase = Projection.inflate(home, inflation, purchaseYears(months));
+            blocks.add(mortgage(atPurchase.multiply(LOAN_SHARE).setScale(2, RoundingMode.HALF_UP)));
         }
         return new SimulationResult(new SimulationResult.Headline(down, null, null, months), blocks);
     }
@@ -80,8 +83,15 @@ public record HomeInput(BigDecimal price, BigDecimal downPayment, BigDecimal tax
         }
         BigDecimal required = null;
         if (savingYears != null) {
-            required = Projection.requiredMonthly(down, savings, savingRate, savingYears * 12);
+            required = Projection.requiredMonthly(Projection.inflate(down, inflation, savingYears), savings,
+                    savingRate, savingYears * 12);
             rows.add(row("requiredMonthly", SimulationResult.Unit.MONEY, required));
+        }
+
+        if (inflation != null && (savingYears != null || months != null)) {
+            int years = purchaseYears(months);
+            rows.add(row("priceAtPurchase", SimulationResult.Unit.MONEY, Projection.inflate(home, inflation, years)));
+            rows.add(row("downAtPurchase", SimulationResult.Unit.MONEY, Projection.inflate(down, inflation, years)));
         }
 
         List<SimulationResult.Series> series = new ArrayList<>();
@@ -99,10 +109,19 @@ public record HomeInput(BigDecimal price, BigDecimal downPayment, BigDecimal tax
                         Projection.yearly(savings, required, 1, savingRate, horizon)));
             }
             series.add(new SimulationResult.Series("target",
-                    java.util.Collections.nCopies(horizon + 1, down)));
+                    java.util.stream.IntStream.rangeClosed(0, horizon)
+                            .mapToObj(year -> Projection.cents(Projection.inflate(down, inflation, year))).toList()));
         }
         return new SimulationResult.Block("deposit", List.of("plan"), rows, SimulationResult.Axis.YEAR,
                 today.getYear(), series);
+    }
+
+    // Años hasta comprar: el plazo de ahorro elegido o, si no, lo que se tarde; 0 si no se sabe
+    private int purchaseYears(Integer months) {
+        if (savingYears != null) {
+            return savingYears;
+        }
+        return months == null ? 0 : months / 12;
     }
 
     // Cuadro de una hipoteca de cuota fija: meses, total pagado y deuda al final de cada año

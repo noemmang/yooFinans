@@ -10,6 +10,7 @@ import com.noemmang.yoofinans.marketdata.domain.ValidationStatus;
 import com.noemmang.yoofinans.notifications.application.NotificationService;
 import com.noemmang.yoofinans.notifications.domain.Notification;
 import com.noemmang.yoofinans.portfolio.application.PortfolioService;
+import com.noemmang.yoofinans.portfolio.domain.FeeSchedule;
 import com.noemmang.yoofinans.portfolio.domain.Portfolio;
 import com.noemmang.yoofinans.trading.domain.AmountTooSmallException;
 import com.noemmang.yoofinans.trading.domain.CommissionExceedsProceedsException;
@@ -166,7 +167,7 @@ public class FundOrderService {
         // El cálculo se hace aquí, con el dominio: un rechazo no debe deshacer la transacción
         Transaction transaction;
         try {
-            transaction = calculate(order, price);
+            transaction = calculate(order, price, portfolio.fees());
         } catch (AmountTooSmallException e) {
             reject(portfolio, order, RejectionReason.AMOUNT_TOO_SMALL);
             return;
@@ -250,16 +251,17 @@ public class FundOrderService {
         return own.isBefore(target) ? own : target;
     }
 
-    private Transaction calculate(FundOrder order, MarketPrice price) {
+    // Usa las comisiones actuales de la cartera, no las que había al enviar la orden
+    private Transaction calculate(FundOrder order, MarketPrice price, FeeSchedule fees) {
         if (order.type() == TransactionType.BUY) {
             return Transaction.buy(order.portfolioId(), order.instrumentId(), price.priceDate(), price.closePrice(),
-                    price.source(), price.currency(), order.amount(), order.fees());
+                    price.source(), price.currency(), order.amount(), fees);
         }
         if (tradingService.heldShares(order.portfolioId(), order.instrumentId()).compareTo(order.shares()) < 0) {
             throw new InsufficientSharesException();
         }
         return Transaction.sell(order.portfolioId(), order.instrumentId(), price.priceDate(), price.closePrice(),
-                price.source(), price.currency(), order.shares(), order.fees());
+                price.source(), price.currency(), order.shares(), fees);
     }
 
     private void reject(Portfolio portfolio, FundOrder order, RejectionReason reason) {
