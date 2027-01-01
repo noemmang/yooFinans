@@ -14,11 +14,13 @@ import { resizeToAvatar } from '../../core/profile/avatar-image';
 import { UserAvatar } from '../../shared/user-avatar/user-avatar';
 import { ChangePasswordForm } from './change-password-form';
 import { DeleteAccountForm } from './delete-account-form';
+import { EmailToggle } from './email-toggle';
 
 // Pantalla de perfil: nombre de usuario y foto (se reduce en el navegador y se guarda como texto en la base de datos)
 @Component({
   selector: 'app-profile-page',
   imports: [
+    EmailToggle,
     MatButtonModule,
     MatCardModule,
     MatFormFieldModule,

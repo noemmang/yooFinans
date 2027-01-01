@@ -70,6 +70,7 @@
     "imageError": "That image could not be used. Try another one",
     "save": "Save changes",
     "saved": "Changes saved",
+    "emailNotifications": "Email alerts",
     "removeTitle": "Remove the photo?",
     "removeMessage": "It will be removed from your profile when you save."
   },
