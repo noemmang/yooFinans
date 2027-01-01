@@ -124,4 +124,18 @@ class RefreshTokenRepositoryIntegrationTest {
                 "select count(*) from refresh_tokens where user_id = ?", Integer.class, userId);
         assertEquals(0, remaining);
     }
+
+    @Test
+    void deletesExpiredTokensButKeepsRevokedOnesStillAlive() {
+        Long userId = newUserId();
+        RefreshToken revoked = saveToken(userId, HASH_A);
+        refreshTokenRepository.revokeIfActive(revoked.id(), Instant.now());
+        refreshTokenRepository.save(
+                new RefreshToken(null, userId, HASH_B, Instant.now().minusSeconds(60), null, null));
+
+        refreshTokenRepository.deleteExpiredBefore(Instant.now());
+
+        assertTrue(refreshTokenRepository.findByTokenHash(HASH_A).isPresent());
+        assertTrue(refreshTokenRepository.findByTokenHash(HASH_B).isEmpty());
+    }
 }

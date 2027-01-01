@@ -1,5 +1,8 @@
 package com.noemmang.yoofinans.notifications.adapter.out;
 
+import com.noemmang.yoofinans.notifications.domain.NotificationType;
+import java.time.Instant;
+import java.time.LocalDate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -29,4 +32,12 @@ interface SpringDataNotificationJpa extends JpaRepository<NotificationEntity, Lo
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from NotificationEntity n where n.userId = :userId")
     int deleteAllOwned(@Param("userId") Long userId);
+
+    boolean existsByUserIdAndTypeAndPortfolioIdAndTickerAndEventDate(Long userId, NotificationType type,
+                                                                     Long portfolioId, String ticker,
+                                                                     LocalDate eventDate);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from NotificationEntity n where n.createdAt < :limit")
+    int deleteCreatedBefore(@Param("limit") Instant limit);
 }

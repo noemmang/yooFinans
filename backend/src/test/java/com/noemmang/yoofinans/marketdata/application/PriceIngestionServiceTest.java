@@ -34,6 +34,7 @@ class PriceIngestionServiceTest {
     @Mock InstrumentRepository instrumentRepository;
     @Mock PriceProvider priceProvider;
     @Mock MarketPriceRepository marketPriceRepository;
+    @Mock PriceCorrectionListener correctionListener;
 
     private PriceIngestionService service;
     private Instrument instrument;
@@ -44,7 +45,7 @@ class PriceIngestionServiceTest {
         when(instrumentRepository.findAll()).thenReturn(List.of(instrument));
         when(priceProvider.sourceName()).thenReturn("TEST");
         when(priceProvider.supports("XETR")).thenReturn(true);
-        service = new PriceIngestionService(instrumentRepository, List.of(priceProvider), marketPriceRepository);
+        service = new PriceIngestionService(instrumentRepository, List.of(priceProvider), marketPriceRepository, correctionListener);
     }
 
     // Crea un instrumento simulado de Xetra en euros con ese id y ticker
@@ -64,7 +65,7 @@ class PriceIngestionServiceTest {
         when(fund.getExchangeMic()).thenReturn("XXXX");
         when(funds.supports("XXXX")).thenReturn(true);
         when(instrumentRepository.findAll()).thenReturn(List.of(fund));
-        service = new PriceIngestionService(instrumentRepository, List.of(priceProvider, funds), marketPriceRepository);
+        service = new PriceIngestionService(instrumentRepository, List.of(priceProvider, funds), marketPriceRepository, correctionListener);
 
         service.ingestAll();
 
@@ -77,7 +78,7 @@ class PriceIngestionServiceTest {
         PriceProvider fixed = mock(PriceProvider.class);
         when(fixed.sourceName()).thenReturn("EODHD");
         when(instrument.getPriceSource()).thenReturn("EODHD");
-        service = new PriceIngestionService(instrumentRepository, List.of(priceProvider, fixed), marketPriceRepository);
+        service = new PriceIngestionService(instrumentRepository, List.of(priceProvider, fixed), marketPriceRepository, correctionListener);
 
         service.ingestAll();
 
@@ -216,5 +217,19 @@ class PriceIngestionServiceTest {
         verify(marketPriceRepository).saveAll(saved.capture());
         assertEquals(1, failures);
         assertEquals(2L, saved.getValue().get(0).instrumentId());
+    }
+
+    @Test
+    void reportsTheLatestCorrectionAndHowManySessionsChanged() {
+        LocalDate day1 = LocalDate.of(2026, 12, 1);
+        LocalDate day2 = LocalDate.of(2026, 12, 2);
+        when(priceProvider.fetchDailyCloses("SXR8", "XETR")).thenReturn(List.of(
+                new DailyClose(day2, new BigDecimal("103")), new DailyClose(day1, new BigDecimal("101"))));
+        when(marketPriceRepository.findClosesByInstrumentId(1L)).thenReturn(Map.of(
+                day1, new BigDecimal("100"), day2, new BigDecimal("102")));
+
+        service.ingestAll();
+
+        verify(correctionListener).pricesCorrected(instrument, day2, new BigDecimal("102"), new BigDecimal("103"), 2);
     }
 }

@@ -247,4 +247,17 @@ class TradingRepositoryIntegrationTest {
         assertThrows(DataIntegrityViolationException.class, () -> jdbcTemplate.update(
                 "insert into holdings (portfolio_id, instrument_id, shares) values (-1, ?, 1)", instrumentId));
     }
+
+    @Test
+    void findsTheOwnersOfAnInstrumentWithoutRepeatingThem() {
+        Long userId = jdbcTemplate.queryForObject("select user_id from portfolios where id = ?", Long.class,
+                portfolioId);
+        Long secondPortfolioId = portfolioRepository.save(Portfolio.open(userId, "Otra cartera")).id();
+        holdingRepository.save(Holding.open(portfolioId, instrumentId, BigDecimal.ONE));
+        holdingRepository.save(Holding.open(secondPortfolioId, instrumentId, BigDecimal.ONE));
+
+        List<Long> owners = holdingRepository.findUserIdsByInstrumentId(instrumentId);
+
+        assertEquals(1, owners.stream().filter(userId::equals).count());
+    }
 }

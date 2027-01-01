@@ -580,6 +580,18 @@
     "ORDER_TRANSFERRED": {
       "title": "Traspaso a {{name}} ejecutado",
       "message": "{{amount}} traspasados con el valor del {{date}}."
+    },
+    "PRICE_CORRECTED": {
+      "title": "Precio corregido de {{name}}",
+      "message": "El cierre del {{date}} pasa de {{previous}} a {{price}}. Sesiones corregidas: {{count}}."
+    },
+    "PLAN_SKIPPED": {
+      "title": "Tu plan de {{name}} se ha saltado periodos",
+      "message": "Sin precio en 7 días. Periodos saltados: {{count}}, de {{amount}} cada uno. El último, del {{date}}."
+    },
+    "PLAN_FAILED": {
+      "title": "Tu plan de {{name}} no ha podido comprar",
+      "message": "Ha fallado la compra de {{amount}} prevista el {{date}}. Se reintentará."
     }
   },
   "confirm": {

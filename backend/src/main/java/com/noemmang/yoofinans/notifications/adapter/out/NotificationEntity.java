@@ -46,6 +46,9 @@ public class NotificationEntity {
     @Column(name = "target_price", precision = 19, scale = 6)
     private BigDecimal targetPrice;
 
+    @Column(name = "previous_price", precision = 19, scale = 6)
+    private BigDecimal previousPrice;
+
     @Column(name = "amount", precision = 19, scale = 2)
     private BigDecimal amount;
 
@@ -74,10 +77,11 @@ public class NotificationEntity {
         this.amount = notification.amount();
         this.purchases = notification.purchases();
         this.read = notification.read();
+        this.previousPrice = notification.previousPrice();
     }
 
     Notification toDomain() {
         return new Notification(id, userId, type, ticker, portfolioId, eventDate, price, targetPrice, amount,
-                purchases, read, createdAt);
+                purchases, read, createdAt, previousPrice);
     }
 }

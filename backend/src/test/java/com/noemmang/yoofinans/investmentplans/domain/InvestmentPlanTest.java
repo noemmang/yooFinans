@@ -52,6 +52,7 @@ class InvestmentPlanTest {
         // El periodo del 8 no tiene sesión en 7 días y se omite; el del 15 tampoco
         assertEquals(List.of(price("2026-12-02"), price("2026-12-22")), due.sessions());
         assertEquals(4, due.plan().executions());
+        assertEquals(List.of(LocalDate.of(2026, 12, 8), LocalDate.of(2026, 12, 15)), due.skipped());
     }
 
     @Test

@@ -36,4 +36,9 @@ class JpaHoldingRepository implements HoldingRepository {
     public void delete(Long id) {
         jpa.deleteById(id);
     }
+
+    @Override
+    public List<Long> findUserIdsByInstrumentId(Long instrumentId) {
+        return jpa.findUserIdsByInstrumentId(instrumentId);
+    }
 }

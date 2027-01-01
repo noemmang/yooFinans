@@ -580,6 +580,18 @@
     "ORDER_TRANSFERRED": {
       "title": "Transfer to {{name}} completed",
       "message": "{{amount}} transferred at the value of {{date}}."
+    },
+    "PRICE_CORRECTED": {
+      "title": "{{name}} price corrected",
+      "message": "The close of {{date}} changed from {{previous}} to {{price}}. Corrected sessions: {{count}}."
+    },
+    "PLAN_SKIPPED": {
+      "title": "Your {{name}} plan skipped periods",
+      "message": "No price within 7 days. Skipped periods: {{count}}, {{amount}} each. The last one: {{date}}."
+    },
+    "PLAN_FAILED": {
+      "title": "Your {{name}} plan could not invest",
+      "message": "The {{amount}} purchase due on {{date}} failed. It will be retried."
     }
   },
   "confirm": {

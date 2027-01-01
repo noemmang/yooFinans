@@ -93,7 +93,8 @@ class SmtpNotificationMailer implements NotificationMailer {
         String price = money(n.price(), locale);
         Instrument instrument = instruments.findAll().stream()
                 .filter(i -> i.getTicker().equals(n.ticker())).findFirst().orElse(null);
-        boolean market = n.type() == NotificationType.PRICE_ABOVE || n.type() == NotificationType.PRICE_BELOW;
+        boolean market = n.type() == NotificationType.PRICE_ABOVE || n.type() == NotificationType.PRICE_BELOW
+                || n.type() == NotificationType.PRICE_CORRECTED;
         String link = webUrl;
         if (market && instrument != null) {
             link += "/market/" + instrument.getId();
@@ -103,7 +104,8 @@ class SmtpNotificationMailer implements NotificationMailer {
         String icon = switch (n.type()) {
             case PRICE_ABOVE -> "&#9650;";
             case PRICE_BELOW -> "&#9660;";
-            case ORDER_REJECTED -> "&#10005;";
+            case ORDER_REJECTED, PLAN_SKIPPED, PLAN_FAILED -> "&#10005;";
+            case PRICE_CORRECTED -> "&#8635;";
             default -> "&#10003;";
         };
         String title = switch (n.type()) {
@@ -113,6 +115,9 @@ class SmtpNotificationMailer implements NotificationMailer {
             case ORDER_SOLD -> en ? "Sale executed" : "Venta ejecutada";
             case ORDER_TRANSFERRED -> en ? "Transfer executed" : "Traspaso ejecutado";
             case ORDER_REJECTED -> en ? "Order rejected" : "Orden rechazada";
+            case PRICE_CORRECTED -> en ? "Price corrected" : "Precio corregido";
+            case PLAN_SKIPPED -> en ? "Your plan skipped periods" : "Tu plan se ha saltado periodos";
+            case PLAN_FAILED -> en ? "Your plan could not invest" : "Tu plan no ha podido comprar";
             case WELCOME -> throw new IllegalArgumentException("La bienvenida no se envía por correo");
         };
         String subtitle = switch (n.type()) {
@@ -126,6 +131,13 @@ class SmtpNotificationMailer implements NotificationMailer {
             case ORDER_TRANSFERRED -> (en ? "On " : "El ") + date + ".";
             case ORDER_REJECTED -> en ? "Your order dated " + date + " was not executed."
                     : "Tu orden con fecha " + date + " no se ha ejecutado.";
+            case PRICE_CORRECTED -> (en ? "The close of " + date + " changed from " : "El cierre del " + date + " pasa de ")
+                    + money(n.previousPrice(), locale) + (en ? " to " : " a ") + price
+                    + (en ? ". Corrected sessions: " : ". Sesiones corregidas: ") + n.purchases() + ".";
+            case PLAN_SKIPPED -> en ? "No price within 7 days. Skipped periods: " + n.purchases() + ", the last on " + date + "."
+                    : "Sin precio en 7 días. Periodos saltados: " + n.purchases() + ", el último del " + date + ".";
+            case PLAN_FAILED -> en ? "The purchase due on " + date + " failed. It will be retried."
+                    : "Ha fallado la compra prevista el " + date + ". Se reintentará.";
             case WELCOME -> "";
         };
         return new EmailContent(icon, title, subtitle,

@@ -49,6 +49,18 @@ describe('NotificationBell', () => {
     element.querySelector<HTMLButtonElement>('.item')!.click();
     expect(navigate).toHaveBeenCalledWith('/market/3');
 
+    // Un precio corregido también lleva a la ficha; el catálogo ya está cargado
+    element.querySelector<HTMLButtonElement>('.trigger')!.click();
+    http.expectOne('/api/notifications?page=0').flush({
+      items: [{ id: 3, type: 'PRICE_CORRECTED', ticker: 'SXR8', portfolioId: null, eventDate: '2026-12-03', price: 739.66,
+        targetPrice: null, previousPrice: 738.36, amount: null, purchases: 1, read: true, createdAt: '2026-12-30T19:00:00Z' }],
+      page: 0,
+      totalPages: 1,
+    });
+    fixture.detectChanges();
+    element.querySelector<HTMLButtonElement>('.item')!.click();
+    expect(navigate).toHaveBeenLastCalledWith('/market/3');
+
     element.querySelector<HTMLButtonElement>('.trigger')!.click();
     document.body.click();
     fixture.detectChanges();

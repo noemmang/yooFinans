@@ -106,7 +106,19 @@ public class PlanService {
             if (!due.sessions().isEmpty()) {
                 notifyPurchases(portfolio, plan, due.sessions());
             }
+            if (!due.skipped().isEmpty()) {
+                notificationService.publish(Notification.planSkipped(portfolio.userId(), portfolio.id(), ticker(plan),
+                        due.skipped().size(), plan.amount(), due.skipped().getLast()));
+            }
         });
+    }
+
+    // Avisa de que un plan no ha podido comprar; va en otra transacción porque la de run ya se ha deshecho
+    // El plan no ha avanzado, así que cada periodo atascado avisa una sola vez
+    public void notifyFailure(Long portfolioId, Long planId) {
+        Portfolio portfolio = portfolioService.lockById(portfolioId);
+        planRepository.findById(planId).ifPresent(plan -> notificationService.publishOnce(Notification.planFailed(
+                portfolio.userId(), portfolio.id(), ticker(plan), plan.nextDate(), plan.amount())));
     }
 
     // Periodos del plan que ya tienen sesión para comprar
@@ -123,9 +135,12 @@ public class PlanService {
 
     // Un solo aviso por ejecución, aunque se hayan recuperado varios periodos
     private void notifyPurchases(Portfolio portfolio, InvestmentPlan plan, List<MarketPrice> sessions) {
-        String ticker = instrumentRepository.findById(plan.instrumentId()).orElseThrow().getTicker();
-        notificationService.publish(Notification.planExecuted(portfolio.userId(), portfolio.id(), ticker,
+        notificationService.publish(Notification.planExecuted(portfolio.userId(), portfolio.id(), ticker(plan),
                 sessions.size(), plan.amount().multiply(BigDecimal.valueOf(sessions.size())),
                 sessions.getLast().priceDate()));
+    }
+
+    private String ticker(InvestmentPlan plan) {
+        return instrumentRepository.findById(plan.instrumentId()).orElseThrow().getTicker();
     }
 }

@@ -15,8 +15,8 @@ public record InvestmentPlan(Long id, Long portfolioId, Long instrumentId, BigDe
     // Días de espera a partir de los cuales un periodo se omite por falta de precios
     private static final long MAX_WAIT_DAYS = 7;
 
-    // Sesiones en las que hay que comprar y el plan ya avanzado
-    public record Due(List<MarketPrice> sessions, InvestmentPlan plan) {
+    // Sesiones en las que hay que comprar, el plan ya avanzado y las fechas de los periodos omitidos
+    public record Due(List<MarketPrice> sessions, InvestmentPlan plan, List<LocalDate> skipped) {
     }
 
     // Fecha prevista del siguiente periodo; se calcula desde el inicio para no desplazar el día del mes (31 de enero, 28 de febrero, 31 de marzo)
@@ -38,6 +38,7 @@ public record InvestmentPlan(Long id, Long portfolioId, Long instrumentId, BigDe
                 .filter(price -> price.validationStatus() != ValidationStatus.SUSPECT)
                 .toList();
         List<MarketPrice> sessions = new ArrayList<>();
+        List<LocalDate> skipped = new ArrayList<>();
         InvestmentPlan plan = this;
         int index = 0;
         while (true) {
@@ -46,12 +47,14 @@ public record InvestmentPlan(Long id, Long portfolioId, Long instrumentId, BigDe
                 index++;
             }
             if (index == reliable.size()) {
-                return new Due(sessions, plan);
+                return new Due(sessions, plan, skipped);
             }
             MarketPrice price = reliable.get(index);
             boolean daily = frequency == Frequency.DAILY;
             if (daily || ChronoUnit.DAYS.between(date, price.priceDate()) < MAX_WAIT_DAYS) {
                 sessions.add(price);
+            } else {
+                skipped.add(date);
             }
             // En el diario se dan por resueltos todos los días hasta la sesión comprada
             int next = daily ? (int) ChronoUnit.DAYS.between(startDate, price.priceDate()) + 1 : plan.executions + 1;

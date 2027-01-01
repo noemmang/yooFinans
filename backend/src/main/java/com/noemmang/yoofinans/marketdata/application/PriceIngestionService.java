@@ -32,11 +32,15 @@ public class PriceIngestionService {
     private final List<PriceProvider> priceProviders;
     private final MarketPriceRepository marketPriceRepository;
 
+    private final PriceCorrectionListener correctionListener;
+
     public PriceIngestionService(InstrumentRepository instrumentRepository, List<PriceProvider> priceProviders,
-                                 MarketPriceRepository marketPriceRepository) {
+                                 MarketPriceRepository marketPriceRepository,
+                                 PriceCorrectionListener correctionListener) {
         this.instrumentRepository = instrumentRepository;
         this.priceProviders = priceProviders;
         this.marketPriceRepository = marketPriceRepository;
+        this.correctionListener = correctionListener;
     }
 
     // Ingiere todos los instrumentos del catálogo; un fallo no corta a los demás. Devuelve cuántos han fallado
@@ -73,7 +77,7 @@ public class PriceIngestionService {
                     instrument.getCurrency(), priceProvider.sourceName(), statusOf(previous, close));
             if (storedClose == null) {
                 newPrices.add(price);
-            } else if (storedClose.compareTo(close.closePrice()) != 0) {
+            } else if (storedClose.compareTo(close.closePrice().setScale(6, RoundingMode.HALF_UP)) != 0) {
                 log.warn("La fuente corrige {} del {}: guardado {}, ahora {}", instrument.getTicker(), close.date(),
                         storedClose, close.closePrice());
                 corrections.add(price);
@@ -82,6 +86,12 @@ public class PriceIngestionService {
         }
         marketPriceRepository.saveAll(newPrices);
         marketPriceRepository.saveCorrections(corrections);
+        if (!corrections.isEmpty()) {
+            // La serie va ordenada por fecha: la última corrección es la más reciente
+            MarketPrice latest = corrections.getLast();
+            correctionListener.pricesCorrected(instrument, latest.priceDate(), stored.get(latest.priceDate()),
+                    latest.closePrice(), corrections.size());
+        }
         log.info("{}: {} precios recibidos, {} nuevos, {} corregidos", instrument.getTicker(), closes.size(),
                 newPrices.size(), corrections.size());
     }

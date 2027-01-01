@@ -34,10 +34,20 @@ class InvestmentPlanJob implements ApplicationRunner {
             } catch (RuntimeException e) {
                 failures++;
                 LOG.error("No se ha podido ejecutar el plan {}", plan.id(), e);
+                notifyFailure(plan);
             }
         }
         if (failures > 0) {
             throw new IllegalStateException("Han fallado " + failures + " plan(es)");
+        }
+    }
+
+    // Si tampoco se puede avisar, queda en el log y se sigue con el resto
+    private void notifyFailure(InvestmentPlan plan) {
+        try {
+            planService.notifyFailure(plan.portfolioId(), plan.id());
+        } catch (RuntimeException e) {
+            LOG.error("No se ha podido avisar del fallo del plan {}", plan.id(), e);
         }
     }
 }

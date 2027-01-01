@@ -18,4 +18,7 @@ public interface HoldingRepository {
 
     // Borra una posición por su id
     void delete(Long id);
+
+    // Usuarios con participaciones del instrumento en alguna cartera, sin repetir
+    List<Long> findUserIdsByInstrumentId(Long instrumentId);
 }

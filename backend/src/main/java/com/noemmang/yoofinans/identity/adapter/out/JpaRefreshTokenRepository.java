@@ -5,6 +5,7 @@ import com.noemmang.yoofinans.identity.domain.RefreshToken;
 import java.time.Instant;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 // Implementa el puerto de refresh tokens con JPA y traduce entre entidad y dominio
 @Repository
@@ -39,5 +40,11 @@ class JpaRefreshTokenRepository implements RefreshTokenRepository {
     @Override
     public void deleteAllByUserId(Long userId) {
         jpa.deleteAllOfUser(userId);
+    }
+
+    @Override
+    @Transactional
+    public int deleteExpiredBefore(Instant instant) {
+        return jpa.deleteExpiredBefore(instant);
     }
 }

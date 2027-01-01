@@ -1,6 +1,9 @@
 package com.noemmang.yoofinans.notifications.application;
 
 import com.noemmang.yoofinans.notifications.domain.Notification;
+import com.noemmang.yoofinans.notifications.domain.NotificationType;
+import java.time.Instant;
+import java.time.LocalDate;
 
 // Puerto de persistencia de las notificaciones; toda consulta va limitada al usuario
 public interface NotificationRepository {
@@ -22,4 +25,10 @@ public interface NotificationRepository {
     boolean delete(Long userId, Long id);
 
     void deleteAll(Long userId);
+
+    // Indica si el usuario ya tiene ese mismo aviso
+    boolean exists(Long userId, NotificationType type, Long portfolioId, String ticker, LocalDate eventDate);
+
+    // Borra los avisos de cualquier usuario creados antes de ese instante; devuelve cuántos
+    int deleteCreatedBefore(Instant limit);
 }

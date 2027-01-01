@@ -2,6 +2,8 @@ package com.noemmang.yoofinans.notifications.application;
 
 import com.noemmang.yoofinans.notifications.domain.Notification;
 import com.noemmang.yoofinans.notifications.domain.NotificationNotFoundException;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,6 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class NotificationService {
 
     public static final int PAGE_SIZE = 20;
+
+    // Meses que se conserva un aviso
+    private static final int RETENTION_MONTHS = 2;
 
     private final NotificationRepository notifications;
 
@@ -25,6 +30,20 @@ public class NotificationService {
     public void publish(Notification notification) {
         notifications.save(notification);
         mailer.send(notification);
+    }
+
+    // Publica solo si no hay ya un aviso igual: evita repetirlo cada día mientras dure el problema
+    public void publishOnce(Notification notification) {
+        if (!notifications.exists(notification.userId(), notification.type(), notification.portfolioId(),
+                notification.ticker(), notification.eventDate())) {
+            publish(notification);
+        }
+    }
+
+    // Borra los avisos con más de dos meses, leídos o no; devuelve cuántos
+    public int deleteExpired(Instant now) {
+        return notifications.deleteCreatedBefore(
+                now.atOffset(ZoneOffset.UTC).minusMonths(RETENTION_MONTHS).toInstant());
     }
 
     // Página pedida del usuario; una negativa se trata como la primera

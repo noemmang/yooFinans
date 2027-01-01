@@ -21,4 +21,7 @@ public interface RefreshTokenRepository {
 
     // Borra todos los tokens de un usuario
     void deleteAllByUserId(Long userId);
+
+    // Borra los tokens que caducaron antes de ese instante; devuelve cuántos
+    int deleteExpiredBefore(Instant instant);
 }

@@ -74,6 +74,7 @@ export class NotificationBell {
       name: this.names().get(n.ticker ?? '') ?? n.ticker ?? '',
       price: money(n.price),
       target: money(n.targetPrice),
+      previous: money(n.previousPrice ?? null),
       amount: money(n.amount),
       count: n.purchases ?? 0,
       date: n.eventDate ? formatDate(n.eventDate, 'mediumDate', lang) : '',
@@ -137,6 +138,7 @@ export class NotificationBell {
     switch (notification.type) {
       case 'PRICE_ABOVE':
       case 'PRICE_BELOW':
+      case 'PRICE_CORRECTED':
       {
         const id = this.ids().get(notification.ticker ?? '');
         return id === undefined ? '/market' : `/market/${id}`;
@@ -146,6 +148,8 @@ export class NotificationBell {
       case 'ORDER_SOLD':
       case 'ORDER_TRANSFERRED':
       case 'ORDER_REJECTED':
+      case 'PLAN_SKIPPED':
+      case 'PLAN_FAILED':
         return `/portfolios/${notification.portfolioId}`;
       default:
         return '/market';
