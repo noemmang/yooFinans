@@ -18,7 +18,7 @@ import { FeesForm } from './fees-form';
 import { FundOrders } from './fund-orders';
 import { InvestmentPlans } from './investment-plans';
 import { PortfolioDashboard } from './portfolio-dashboard';
-import { PortfolioReport } from './portfolio-report';
+import { ReportForm } from './report-form';
 import { TaxSummary } from './tax-summary';
 import { TradeForm } from './trade-form';
 import { TransactionHistory } from './transaction-history';
@@ -37,6 +37,7 @@ import { TransactionHistory } from './transaction-history';
     MatMenuModule,
     MatProgressBarModule,
     PortfolioDashboard,
+    ReportForm,
     TaxSummary,
     TradeForm,
     TransactionHistory,
@@ -52,10 +53,6 @@ export class PortfolioDetail {
   private readonly dialog = inject(MatDialog);
   private readonly instrumentsApi = inject(InstrumentsApi);
   private readonly analyticsApi = inject(AnalyticsApi);
-  private readonly report = inject(PortfolioReport);
-  // Informe PDF en marcha y, si falla, el código del error
-  protected readonly exporting = signal(false);
-  protected readonly reportError = signal<string | null>(null);
   protected readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
 
   protected readonly portfolio = rxResource({ stream: () => this.portfoliosApi.get(this.id) });
@@ -85,22 +82,6 @@ export class PortfolioDetail {
     this.version.update((v) => v + 1);
     this.summary.reload();
     this.evolution.reload();
-  }
-
-  // Descarga el informe; mientras se genera no admite otra petición
-  protected async downloadReport(): Promise<void> {
-    if (this.exporting() || !this.portfolio.hasValue() || !this.instruments.hasValue()) {
-      return;
-    }
-    this.exporting.set(true);
-    this.reportError.set(null);
-    try {
-      await this.report.download(this.portfolio.value(), this.instruments.value());
-    } catch (error) {
-      this.reportError.set(errorCodeOf(error));
-    } finally {
-      this.exporting.set(false);
-    }
   }
 
   protected open(content: TemplateRef<unknown>): void {

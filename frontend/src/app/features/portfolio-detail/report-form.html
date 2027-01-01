@@ -1,0 +1,25 @@
+<ng-container *transloco="let t">
+  <h2 mat-dialog-title>{{ t('report.download') }}</h2>
+  <mat-dialog-content>
+    <mat-form-field class="wide" subscriptSizing="dynamic">
+      <mat-label>{{ t('tax.year') }}</mat-label>
+      <mat-select [value]="year()" (selectionChange)="year.set($event.value)">
+        @for (option of years(); track option) {
+          <mat-option [value]="option">{{ option }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (busy()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    @if (errorCode(); as code) {
+      <p class="error" role="alert">{{ t('errors.' + code) }}</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    @if (dialogRef) {
+      <button mat-button type="button" mat-dialog-close>{{ t('dialog.close') }}</button>
+    }
+    <button mat-flat-button type="button" [disabled]="busy()" (click)="download()">{{ t('report.generate') }}</button>
+  </mat-dialog-actions>
+</ng-container>

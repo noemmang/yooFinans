@@ -13,7 +13,7 @@ registerLocaleData(localeEs);
 
 const portfolio = { id: 3, name: 'Cartera', currency: 'EUR' } as Portfolio;
 const transaction = {
-  id: 1, instrumentId: 7, type: 'BUY', executionDate: '2026-12-01', price: 10, shares: 2,
+  id: 1, instrumentId: 7, type: 'BUY', executionDate: `${new Date().getFullYear()}-01-01`, price: 10, shares: 2,
   grossAmount: 20, fee: 1, currency: 'EUR',
 } as Transaction;
 
@@ -25,7 +25,7 @@ describe('portfolio report', () => {
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     const http = TestBed.inject(HttpTestingController);
-    const loading = TestBed.inject(PortfolioReport).load(portfolio, []);
+    const loading = TestBed.inject(PortfolioReport).load(portfolio, [], new Date().getFullYear());
 
     http.expectOne('/api/portfolios/3/summary').flush({ currency: 'EUR', positions: [] });
     http.expectOne('/api/portfolios/3/tax').flush({ currency: 'EUR', years: [] });
@@ -36,8 +36,32 @@ describe('portfolio report', () => {
     expect((await loading).transactions).toHaveLength(2);
   });
 
+  it('keeps only the chosen year and takes its closing figures', async () => {
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule.forRoot({ langs: { es: {} } })],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const loading = TestBed.inject(PortfolioReport).load(portfolio, [], 2025);
+    const point = (date: string) => ({ date, invested: 0, withdrawn: 0, marketValue: 0, gain: 0 });
+
+    http.expectOne('/api/portfolios/3/summary').flush({ currency: 'EUR', positions: [] });
+    http.expectOne('/api/portfolios/3/tax').flush({ currency: 'EUR', years: [{ year: 2026 }, { year: 2025 }] });
+    http.expectOne('/api/portfolios/3/evolution').flush({ points: [point('2025-12-31'), point('2026-01-02')] });
+    http.expectOne('/api/portfolios/3/transactions?page=0').flush({
+      items: [{ ...transaction, executionDate: '2026-01-02' }, { ...transaction, executionDate: '2025-03-01' }],
+      totalPages: 1,
+    });
+
+    const data = await loading;
+    expect(data.transactions).toHaveLength(1);
+    expect(data.tax.years).toHaveLength(1);
+    expect(data.yearEnd?.date).toBe('2025-12-31');
+  });
+
   it('formats the figures and always warns that the tax is an estimate', () => {
     const data: ReportData = {
+      year: 2026,
       portfolio,
       instruments: [],
       transactions: [transaction],

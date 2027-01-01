@@ -621,6 +621,10 @@
     "gain": "Ganancia",
     "weight": "Peso",
     "date": "Fecha",
-    "type": "Tipo"
+    "type": "Tipo",
+    "generate": "Descargar",
+    "valueAt": "Valor a {{date}}",
+    "noTrades": "Sin operaciones en {{year}}",
+    "noSales": "Sin ventas en {{year}}"
   }
 }

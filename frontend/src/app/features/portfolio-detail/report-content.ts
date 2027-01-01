@@ -1,8 +1,11 @@
 import { formatCurrency, formatDate, formatNumber, getCurrencySymbol } from '@angular/common';
-import { Instrument, Portfolio, PortfolioSummary, TaxReport, Transaction } from '../../core/api/api.models';
+import { Instrument, Portfolio, PortfolioEvolution, PortfolioSummary, TaxReport, Transaction } from '../../core/api/api.models';
 
 // Datos del informe, tal como llegan del backend
 export interface ReportData {
+  year: number;
+  // Solo en un año pasado: cifras de su última sesión, o null si no hay ninguna
+  yearEnd?: PortfolioEvolution['points'][number] | null;
   portfolio: Portfolio;
   summary: PortfolioSummary;
   transactions: Transaction[];
@@ -38,7 +41,10 @@ export function reportSections(data: ReportData, t: Translate, lang: string): Re
   const instruments = new Map(data.instruments.map((i) => [i.id, i]));
   const pairs = (rows: [string, string][]): ReportTable => ({ head: [], body: rows, numericFrom: 1 });
 
-  const overview: ReportSection = {
+  const { year: selected, yearEnd } = data;
+  const past = yearEnd !== undefined;
+
+  const today: ReportSection = {
     title: t('report.summary'),
     notes: summary.positions.some((p) => p.priceSuspect) ? [t('dashboard.suspect')] : [],
     tables: [
@@ -52,6 +58,22 @@ export function reportSections(data: ReportData, t: Translate, lang: string): Re
         [t('dashboard.fees'), money(summary.feesPaid)],
       ]),
     ],
+  };
+
+  // De un año pasado solo se conocen las cifras de cierre, no las posiciones
+  const closed: ReportSection = {
+    title: t('report.summary'),
+    notes: yearEnd ? [] : [t('dashboard.noPositions')],
+    tables: yearEnd
+      ? [
+          pairs([
+            [t('report.valueAt', { date: day(yearEnd.date) }), money(yearEnd.marketValue)],
+            [t('report.totalGain'), money(yearEnd.gain)],
+            [t('dashboard.invested'), money(yearEnd.invested)],
+            [t('dashboard.withdrawn'), money(yearEnd.withdrawn)],
+          ]),
+        ]
+      : [],
   };
 
   const positions: ReportSection = {
@@ -86,7 +108,7 @@ export function reportSections(data: ReportData, t: Translate, lang: string): Re
 
   const history: ReportSection = {
     title: t('detail.history'),
-    notes: data.transactions.length ? [] : [t('detail.noHistory')],
+    notes: data.transactions.length ? [] : [t('report.noTrades', { year: selected })],
     tables: data.transactions.length
       ? [
           {
@@ -164,16 +186,16 @@ export function reportSections(data: ReportData, t: Translate, lang: string): Re
 
   // El aviso de que es orientativa acompaña siempre a la estimación
   const closing: ReportSection = {
-    title: tax.years.length ? '' : t('tax.title'),
+    title: tax.years.length ? '' : `${t('tax.title')} ${selected}`,
     tables: [],
     notes: [
-      ...(tax.years.length ? [] : [t('tax.empty')]),
-      ...(tax.pendingDeferredLoss > 0
+      ...(tax.years.length ? [] : [t('report.noSales', { year: selected })]),
+      ...(!past && tax.pendingDeferredLoss > 0
         ? [t('tax.deferred', { amount: money(tax.pendingDeferredLoss, tax.currency) })]
         : []),
       t('tax.disclaimer'),
     ],
   };
 
-  return [overview, positions, history, ...years, closing];
+  return [...(past ? [closed] : [today, positions]), history, ...years, closing];
 }
