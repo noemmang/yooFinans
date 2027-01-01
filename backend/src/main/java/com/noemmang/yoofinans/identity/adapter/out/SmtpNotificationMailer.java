@@ -82,8 +82,8 @@ class SmtpNotificationMailer implements NotificationMailer {
         message.setSubject((english ? "YooFinans alert" : "Aviso de YooFinans")
                 + (notification.ticker() == null ? "" : ": " + notification.ticker()));
         message.setText(text(notification, english) + "\n\n" + webUrl + "\n\n"
-                + (english ? "You can turn these emails off in your profile."
-                        : "Puedes desactivar estos correos en tu perfil."));
+                + (english ? "You can turn these emails off in Settings."
+                        : "Puedes desactivar estos correos en Ajustes."));
         return message;
     }
 
